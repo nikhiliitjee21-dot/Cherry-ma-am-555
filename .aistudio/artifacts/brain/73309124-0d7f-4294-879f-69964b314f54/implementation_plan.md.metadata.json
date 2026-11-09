@@ -1,0 +1,6 @@
+{
+  "summary": "Implementation Plan for fixing extractIntroChalkNotes table truncation, removing literal '---' collision with markdown table separators, and adding table boundary protection.",
+  "updatedAt": "2026-11-05T14:30:47.361400652Z",
+  "requestFeedback": true,
+  "userFacing": true
+}

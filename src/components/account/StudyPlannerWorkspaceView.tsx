@@ -1,0 +1,132 @@
+/**
+ * StudyPlannerWorkspaceView.tsx
+ * Dedicated Workspace for Personalized AI Study Timetable & Daily Planner (< 150 LOC).
+ * Features Motivational HUD, active streak tracking, touch ergonomics, and safe mobile padding.
+ */
+import React, { useState, useMemo, useEffect } from "react";
+import { Calendar, Sparkles, BookOpen } from "lucide-react";
+import { WeeklySmartStudyPlannerTile } from "./macro/WeeklySmartStudyPlannerTile";
+import { PlannerMotivationalHud } from "./planner/PlannerMotivationalHud";
+import { calculateWeeklyStats, getTodayDayIndex } from "./planner/plannerUtils";
+import { getStudyDaysPlan } from "./macro/plannerData";
+
+export interface StudyPlannerWorkspaceViewProps {
+  subject: string;
+  studentName?: string;
+  grade?: any;
+  board?: string;
+  isEnglish?: boolean;
+  onEnterClassroom?: () => void;
+  onDiscussWithCherry?: (topic: any) => void;
+}
+
+export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps> = ({
+  subject = "Mathematics",
+  studentName = "Student",
+  grade = "Class 10",
+  board = "CBSE",
+  isEnglish = false,
+  onEnterClassroom,
+}) => {
+  const todayIdx = useMemo(() => getTodayDayIndex(), []);
+  const [activeDayIndex, setActiveDayIndex] = useState<number>(todayIdx);
+
+  const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>(() => {
+    try {
+      const saved =
+        typeof window !== "undefined"
+          ? localStorage.getItem("cherry_study_planner_tasks")
+          : null;
+      return saved ? JSON.parse(saved) : {};
+    } catch (_) {
+      return {};
+    }
+  });
+
+  const days = useMemo(() => getStudyDaysPlan(subject), [subject]);
+
+  const stats = useMemo(
+    () => calculateWeeklyStats(days, completedTasks),
+    [days, completedTasks]
+  );
+
+  const handleToggleTask = (taskId: string) => {
+    setCompletedTasks((prev) => {
+      const updated = { ...prev, [taskId]: !prev[taskId] };
+      try {
+        localStorage.setItem("cherry_study_planner_tasks", JSON.stringify(updated));
+      } catch (_) {}
+      return updated;
+    });
+  };
+
+  const handleJumpToToday = () => {
+    setActiveDayIndex(todayIdx);
+  };
+
+  return (
+    <div className="space-y-4 text-left select-none max-w-4xl mx-auto w-full pb-32 sm:pb-16">
+      {/* 1. Header Banner: AI Study Plan Status & Academic Context */}
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-indigo-100/50 via-transparent to-transparent pointer-events-none rounded-bl-full" />
+        
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-indigo-50 text-[#796AEF] border border-indigo-100/80">
+                <Sparkles className="w-3 h-3 text-[#796AEF]" />
+                {isEnglish ? "AI Adaptive Engine" : "AI अडैप्टिव शेड्यूलर"}
+              </span>
+              <span className="text-[10.5px] font-mono font-bold text-slate-500">
+                {grade} • {board}
+              </span>
+            </div>
+            
+            <h2 className="text-base sm:text-lg font-sans font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
+              <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#796AEF]" />
+              {isEnglish ? "7-Day Smart Study Timetable" : "7-दिवसीय स्मार्ट स्टडी टाइमटेबल"}
+            </h2>
+            
+            <p className="text-xs text-slate-500 font-sans leading-relaxed">
+              {isEnglish
+                ? `Custom weekly study roadmap for ${subject}. Mark tasks complete as you practice.`
+                : `${subject} के लिए कस्टमाइज़्ड साप्ताहिक अभ्यास योजना। पूरा होने पर चेक करें।`}
+            </p>
+          </div>
+
+          {/* Quick Classroom Reconnect CTA */}
+          {onEnterClassroom && (
+            <button
+              type="button"
+              onClick={onEnterClassroom}
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#796AEF] hover:bg-[#6857ea] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>{isEnglish ? "Open Classroom" : "क्लासरूम खोलें"}</span>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* 2. Motivational HUD: Weekly Completion, Streak, and XP Meter */}
+      <PlannerMotivationalHud
+        stats={stats}
+        isEnglish={isEnglish}
+        onJumpToToday={handleJumpToToday}
+        isViewingToday={activeDayIndex === todayIdx}
+      />
+
+      {/* 3. Interactive Weekly 7-Day Study Planner Tile */}
+      <WeeklySmartStudyPlannerTile
+        subject={subject}
+        onEnterClassroom={onEnterClassroom}
+        controlledActiveDay={activeDayIndex}
+        onSelectDay={setActiveDayIndex}
+        completedTasksMap={completedTasks}
+        onToggleTask={handleToggleTask}
+      />
+    </div>
+  );
+};
+
+export default StudyPlannerWorkspaceView;

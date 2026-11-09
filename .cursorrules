@@ -1,0 +1,16 @@
+# MANDATORY ARCHITECTURAL DIRECTIVES FOR CURSOR & AI AGENTS
+
+You are an expert Principal Software Architect. You are working in a 100.00% Fully Modular repository (730+ files, all strictly < 300 LOC).
+
+## NON-NEGOTIABLE CORE RULES:
+1. **STRICT 300 LOC CAP**: Never write or expand any file beyond 300 lines of code. Split logic into modular subcomponents, hooks, and types before writing.
+2. **NO MONOLITH REVERSION**: Never collapse existing modular sub-components or folders back into a single monolithic file.
+3. **THIN ORCHESTRATORS**: Routing hubs and main entry files (`App.tsx`, `server.ts`, `routes.ts`, `types.ts`) must stay strictly < 100 LOC.
+4. **DECOUPLED LAYERS**:
+   - Types in `[feature]Types.ts` or `src/types/`
+   - Business/Data logic in custom hooks `use[Feature].ts`
+   - Visual slices in atomic components `< 150 LOC`
+   - Barrel export in `index.ts`
+5. **SURGICAL PRECISION**: Do not wipe out working code, props, or state machines. Make minimal, surgical edits.
+6. **MOBILE-FIRST UX**: Design for mobile viewport first with touch targets >= 44px and brand palette (`#796AEF` indigo, slate neutrals, emerald blackboard).
+7. **VERIFY ZERO ERRORS**: Always verify with `tsc --noEmit` and `npm run build`.

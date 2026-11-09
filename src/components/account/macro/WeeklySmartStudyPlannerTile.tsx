@@ -1,0 +1,164 @@
+/**
+ * WeeklySmartStudyPlannerTile.tsx
+ * Personalized 7-Day AI Study Timetable & Daily Revision Planner with interactive task completion.
+ * Fully Modular and Touch-Ergonomic (< 200 LOC).
+ */
+import React, { useState, useMemo } from "react";
+import { Sparkles, Lightbulb } from "lucide-react";
+import { getStudyDaysPlan } from "./plannerData";
+import { PlannerDaySelector } from "../planner/PlannerDaySelector";
+import { PlannerTaskItem } from "../planner/PlannerTaskItem";
+import { getTodayDayIndex } from "../planner/plannerUtils";
+
+export interface WeeklySmartStudyPlannerTileProps {
+  subject: string;
+  onEnterClassroom?: () => void;
+  controlledActiveDay?: number;
+  onSelectDay?: (idx: number) => void;
+  completedTasksMap?: Record<string, boolean>;
+  onToggleTask?: (taskId: string) => void;
+}
+
+export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTileProps> = ({
+  subject,
+  onEnterClassroom,
+  controlledActiveDay,
+  onSelectDay,
+  completedTasksMap,
+  onToggleTask,
+}) => {
+  const todayIdx = useMemo(() => getTodayDayIndex(), []);
+  const [internalDayIndex, setInternalDayIndex] = useState<number>(todayIdx);
+  const [internalCompletedTasks, setInternalCompletedTasks] = useState<
+    Record<string, boolean>
+  >(() => {
+    try {
+      const saved =
+        typeof window !== "undefined"
+          ? localStorage.getItem("cherry_study_planner_tasks")
+          : null;
+      return saved ? JSON.parse(saved) : {};
+    } catch (_) {
+      return {};
+    }
+  });
+
+  const activeDayIndex = controlledActiveDay !== undefined ? controlledActiveDay : internalDayIndex;
+  const completedTasks = completedTasksMap || internalCompletedTasks;
+
+  const handleSelectDay = (idx: number) => {
+    if (onSelectDay) {
+      onSelectDay(idx);
+    } else {
+      setInternalDayIndex(idx);
+    }
+  };
+
+  const handleToggleTask = (taskId: string) => {
+    if (onToggleTask) {
+      onToggleTask(taskId);
+    } else {
+      setInternalCompletedTasks((prev) => {
+        const updated = { ...prev, [taskId]: !prev[taskId] };
+        try {
+          localStorage.setItem("cherry_study_planner_tasks", JSON.stringify(updated));
+        } catch (_) {}
+        return updated;
+      });
+    }
+  };
+
+  const days = useMemo(() => getStudyDaysPlan(subject), [subject]);
+  const currentDayPlan = days[activeDayIndex] || days[0];
+
+  return (
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs text-left space-y-4">
+      {/* 1. Header with Focus pill */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+        <div className="flex items-center gap-2.5">
+          <span className="p-2 rounded-xl bg-indigo-50 text-[#796AEF] border border-indigo-100/80 text-base">
+            📅
+          </span>
+          <div>
+            <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider font-sans flex items-center gap-1.5">
+              <span>Personalized AI Study Timetable</span>
+            </h4>
+            <p className="text-[11px] text-slate-500 font-sans">
+              Structured 7-day revision regimen aligned with your{" "}
+              <strong className="text-[#796AEF] font-bold">Cognitive Radar</strong> deficits
+            </p>
+          </div>
+        </div>
+
+        {/* Current Day Focus Badge */}
+        <div className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 shrink-0 self-start sm:self-auto shadow-2xs">
+          <div className="text-right">
+            <span className="text-[9.5px] font-sans uppercase font-bold text-slate-400 block leading-tight">
+              Focus Goal
+            </span>
+            <span className="text-xs font-bold text-slate-800">
+              {currentDayPlan.theme}
+            </span>
+          </div>
+          <div className="w-7 h-7 rounded-lg bg-indigo-50 text-[#796AEF] flex items-center justify-center text-sm font-bold border border-indigo-100">
+            {currentDayPlan.icon}
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Touch-friendly Day Selector Strip (>= 44px targets) */}
+      <PlannerDaySelector
+        days={days}
+        activeDayIndex={activeDayIndex}
+        todayIndex={todayIdx}
+        completedTasks={completedTasks}
+        onSelectDay={handleSelectDay}
+      />
+
+      {/* 3. Selected Day Revision Panel */}
+      <div className="bg-slate-50/70 border border-slate-200/70 rounded-2xl p-4 space-y-3.5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2.5">
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10.5px] font-extrabold uppercase text-[#796AEF] tracking-wider font-sans">
+                {currentDayPlan.day} • {currentDayPlan.theme}
+              </span>
+              {activeDayIndex === todayIdx && (
+                <span className="text-[9px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full">
+                  TODAY
+                </span>
+              )}
+            </div>
+            <h5 className="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+              {currentDayPlan.title}
+            </h5>
+          </div>
+          <span className="text-[11px] text-slate-500 italic font-sans">
+            Focus: {currentDayPlan.focus}
+          </span>
+        </div>
+
+        {/* Interactive Tasks Checklist with tactile feedback */}
+        <div className="space-y-2.5">
+          {currentDayPlan.tasks.map((task) => (
+            <PlannerTaskItem
+              key={task.id}
+              task={task}
+              isDone={!!completedTasks[task.id]}
+              onToggle={handleToggleTask}
+              onEnterClassroom={onEnterClassroom}
+            />
+          ))}
+        </div>
+
+        {/* Socratic Study Advice & Strategy */}
+        <div className="pt-2 flex items-start gap-2 text-slate-500 text-[11px] font-medium leading-relaxed bg-white/70 border border-slate-200/50 rounded-xl p-2.5">
+          <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
+          <span>
+            <strong>Daily Study Tip:</strong> Practice step-by-step active recall without checking solutions first to maximize cognitive retention and board exam confidence.
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+};

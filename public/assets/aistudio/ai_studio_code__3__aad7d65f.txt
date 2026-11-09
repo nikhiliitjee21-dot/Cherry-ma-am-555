@@ -1,0 +1,21 @@
+[User Input: PDF / JPG / Notes / Topic]
+                  │
+                  ▼
+[Vision OCR / Text Extraction] (Stripping camera file IDs, isolating true subject)
+                  │
+                  ▼
+[Stage 1: Content Distillation Filter]
+  - 100% Source-Bound: Strips conversational filler and irrelevant fluff.
+  - Extracts 6 Core Cognitive Pillars (Taxonomy, Master Formulas, Hero Visual, 4 Scenarios, Exam Traps, Mnemonic).
+                  │
+                  ▼
+[Stage 2: Universal JSON Synthesis]
+  - Enforces strict structured output via Gemini Schema.
+  - Maps data into Universal Bento Grid format (Science, Math, Commerce, Humanities).
+                  │
+                  ▼
+[React ConceptInfographicPoster Component]
+  - Displays high-contrast Bento cards.
+  - KaTeX / MathJax instant LaTeX formula blocks ($$ ... $$).
+  - Inline SVG vector schematics & reaction flows.
+  - "Start Live Lecture" CTA & Export / Print buttons.

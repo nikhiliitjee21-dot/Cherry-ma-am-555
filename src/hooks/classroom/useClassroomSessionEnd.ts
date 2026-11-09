@@ -1,0 +1,229 @@
+import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from "react";
+import { doc, updateDoc, serverTimestamp } from "firebase/firestore";
+import { db, auth } from "../../lib/firebase";
+import { safeSavePastSessions } from "../../utils/safeStorage";
+import { triggerCelebrationConfetti } from "../../utils/confetti";
+
+interface UseClassroomSessionEndProps {
+  sessionId: string | null;
+  setSessionId: (id: string | null) => void;
+  user: any;
+  state: string;
+  connect: () => void;
+  disconnect: () => void;
+  customBoardContent: string;
+  setCustomBoardContent: Dispatch<SetStateAction<string>>;
+  topicBoardsContent: Record<number, string>;
+  setTopicBoardsContent: Dispatch<SetStateAction<Record<number, string>>>;
+  topics: string[];
+  activeTopicIndex: number;
+  studentDetails: { subject?: string; grade?: string; [key: string]: any };
+  currentScreen: any;
+  setCurrentScreen: any;
+  setPastSessions: Dispatch<SetStateAction<any[]>>;
+  setPostLessonSession: (data: any) => void;
+  setShowPostLessonModal: (show: boolean) => void;
+  setDialogueHistory: Dispatch<SetStateAction<Array<{ id: string; sender: "user" | "cherry"; text: string }>>>;
+  setUploadedButWaitingWakeup: (val: boolean) => void;
+  uploadedButWaitingWakeup?: boolean;
+  addToast: (message: string, type: "info" | "success" | "error") => void;
+}
+
+export function useClassroomSessionEnd({
+  sessionId,
+  setSessionId,
+  user,
+  state,
+  connect,
+  disconnect,
+  customBoardContent,
+  setCustomBoardContent,
+  topicBoardsContent,
+  setTopicBoardsContent,
+  topics,
+  activeTopicIndex,
+  studentDetails,
+  currentScreen,
+  setCurrentScreen,
+  setPastSessions,
+  setPostLessonSession,
+  setShowPostLessonModal,
+  setDialogueHistory,
+  setUploadedButWaitingWakeup,
+  uploadedButWaitingWakeup = false,
+  addToast,
+}: UseClassroomSessionEndProps) {
+  const hasManuallyEndedRef = useRef(false);
+
+  // Gracefully end, compile, and archive the active session
+  const handleEndAndArchiveSession = useCallback(
+    async (targetSessionId?: unknown) => {
+      hasManuallyEndedRef.current = true;
+
+      // 1. Immediately terminate audio playback and websocket stream
+      try {
+        disconnect();
+      } catch (err) {
+        console.warn("Disconnect error during session end:", err);
+      }
+
+      const effectiveSessionId =
+        typeof targetSessionId === "string" && targetSessionId.trim().length > 0
+          ? targetSessionId
+          : sessionId || ("session_" + Math.random().toString(36).substring(2, 9) + "_" + Date.now().toString(36));
+
+      const currentUser = auth.currentUser || user;
+      const effectiveUid = currentUser?.uid || "local_guest_student";
+
+      try {
+        const sanitizedTopicBoards: Record<string, string> = {};
+        if (topicBoardsContent && typeof topicBoardsContent === "object") {
+          Object.entries(topicBoardsContent).forEach(([k, v]) => {
+            sanitizedTopicBoards[String(k)] = v as string;
+          });
+        }
+
+        // 2. Persist to past sessions state and local storage safely
+        setPastSessions((prevSessions = []) => {
+          const sessionsArr = Array.isArray(prevSessions) ? prevSessions : [];
+          const existingIdx = sessionsArr.findIndex((sess) => sess.sessionId === effectiveSessionId);
+          const sessionRecord = {
+            sessionId: effectiveSessionId,
+            customBoardContent: customBoardContent || "",
+            topicBoardsContent: sanitizedTopicBoards,
+            topics: topics || [],
+            subject: studentDetails?.subject || "Study Session",
+            grade: studentDetails?.grade || "Class 10",
+            updatedAt: new Date().toISOString(),
+            createdAt: existingIdx >= 0 ? sessionsArr[existingIdx].createdAt : new Date().toISOString(),
+          };
+
+          const updated =
+            existingIdx >= 0
+              ? sessionsArr.map((sess, idx) => (idx === existingIdx ? { ...sess, ...sessionRecord } : sess))
+              : [sessionRecord, ...sessionsArr];
+
+          try {
+            safeSavePastSessions(effectiveUid, updated);
+          } catch (storageErr) {
+            console.warn("Local past sessions save failed:", storageErr);
+          }
+          return updated;
+        });
+
+        // 3. Sync to Firestore if authenticated user
+        if (currentUser && currentUser.uid !== "local_guest_student" && !currentUser.uid.startsWith("local_")) {
+          const sessionRef = doc(db, "classSessions", effectiveSessionId);
+          try {
+            await updateDoc(sessionRef, {
+              customBoardContent: customBoardContent || "",
+              topicBoardsContent: sanitizedTopicBoards,
+              topics: topics || [],
+              updatedAt: serverTimestamp(),
+            });
+          } catch (dbErr) {
+            console.warn("Immediate cloud blackboard sync failed on archiving:", dbErr);
+          }
+        }
+
+        // 4. Show post lesson modal if substantial notes exist
+        if (customBoardContent && customBoardContent.trim().length > 15) {
+          try {
+            setPostLessonSession({
+              topic: (topics && topics[activeTopicIndex]) || studentDetails?.subject || "Classroom Lecture",
+              subject: studentDetails?.subject || "Science",
+              grade: studentDetails?.grade || "Class 10-12",
+              customBoardContent,
+              sessionId: effectiveSessionId,
+            });
+            setShowPostLessonModal(true);
+          } catch (_) {}
+        }
+      } catch (archiveErr) {
+        console.warn("Session archiving error:", archiveErr);
+      } finally {
+        // 5. Clean up active session state and return to study desk ALWAYS
+        setSessionId(null);
+        setDialogueHistory([]);
+        setCustomBoardContent("");
+        setTopicBoardsContent({});
+
+        addToast("Class session ended. Notes archived! 📁🎓", "success");
+        if (typeof setCurrentScreen === "function") {
+          setCurrentScreen("syllabus");
+        }
+      }
+    },
+
+    [
+      sessionId,
+      user,
+      disconnect,
+      customBoardContent,
+      topicBoardsContent,
+      topics,
+      activeTopicIndex,
+      studentDetails,
+      setPastSessions,
+      setPostLessonSession,
+      setShowPostLessonModal,
+      setSessionId,
+      setDialogueHistory,
+      setCustomBoardContent,
+      setTopicBoardsContent,
+      addToast,
+      setCurrentScreen,
+    ]
+  );
+
+  const handleEndAndArchiveSessionRef = useRef(handleEndAndArchiveSession);
+  handleEndAndArchiveSessionRef.current = handleEndAndArchiveSession;
+  const disconnectRef = useRef(disconnect);
+  disconnectRef.current = disconnect;
+
+  // Disconnect & Auto-Archive session if student navigates away from the Classroom screen
+  useEffect(() => {
+    if (currentScreen !== "classroom") {
+      if (hasManuallyEndedRef.current) {
+        hasManuallyEndedRef.current = false;
+        return;
+      }
+      if (sessionId) {
+        handleEndAndArchiveSessionRef.current(sessionId);
+      } else if (state !== "disconnected") {
+        disconnectRef.current();
+      }
+    }
+  }, [currentScreen, sessionId, state]);
+
+  const handlePowerToggle = useCallback(() => {
+    if (state === "disconnected") {
+      hasManuallyEndedRef.current = false;
+      setUploadedButWaitingWakeup(false);
+      if (!sessionId) {
+        const fallbackSessionId = "session_" + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
+        setSessionId(fallbackSessionId);
+      }
+      connect();
+    } else {
+      hasManuallyEndedRef.current = true;
+      handleEndAndArchiveSession(sessionId);
+    }
+  }, [state, sessionId, connect, handleEndAndArchiveSession, setUploadedButWaitingWakeup, setSessionId]);
+
+  const handleClassComplete = useCallback(() => {
+    triggerCelebrationConfetti();
+    if (sessionId) {
+      handleEndAndArchiveSession(sessionId);
+    } else {
+      disconnect();
+    }
+    addToast("Congratulations! Class is complete. Cherry is heading to the staff room! 🎓🎉☕", "success");
+  }, [sessionId, handleEndAndArchiveSession, disconnect, addToast]);
+
+  return {
+    handleEndAndArchiveSession,
+    handlePowerToggle,
+    handleClassComplete,
+  };
+}

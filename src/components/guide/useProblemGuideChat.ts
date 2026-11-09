@@ -1,0 +1,287 @@
+import React, { useState, useEffect, useRef } from "react";
+import { fetchWithKeyFailover } from "../../utils/geminiKeyStorage";
+import { ChatMessage } from "./types";
+
+interface UseProblemGuideChatProps {
+  studentName: string;
+  grade: string;
+  subject?: string;
+  board?: string;
+  mediumOfLearning?: string;
+  addToast: (msg: string, type: "success" | "error" | "info") => void;
+}
+
+export function useProblemGuideChat({
+  studentName,
+  grade,
+  subject = "Mathematics",
+  board = "CBSE",
+  mediumOfLearning = "Hinglish",
+  addToast,
+}: UseProblemGuideChatProps) {
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [inputText, setInputText] = useState("");
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const [taraVoiceModalOpen, setTaraVoiceModalOpen] = useState(false);
+  const [activeVoiceReplyContext, setActiveVoiceReplyContext] = useState("");
+  const [activeVoiceProblemText, setActiveVoiceProblemText] = useState("");
+  const [rawImageForCrop, setRawImageForCrop] = useState<string | null>(null);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const chatBottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const firstName = studentName ? studentName.split(" ")[0] : "Student";
+    const subjectTitle = subject || "Mathematics & Science";
+    const greetingMsg: ChatMessage = {
+      id: "init-guide-1",
+      sender: "ai",
+      text:
+        `Namaste ${firstName}! 🧭 Welcome to **Problem Guide (गाइड)**!\n\n` +
+        `Main hoon aapki **Tara Ma'am (तारा मैम)**, an interactive Socratic Guide for **${subjectTitle}** (Maths, Physics & Chemistry Numericals) for **${grade} (${board})**.\n\n` +
+        `### 🎯 How this Guide works:\n` +
+        `1. 📸 **Upload photo** or ✍️ **Type** your numerical / analytical question.\n` +
+        `2. 🔍 **Problem Breakdown**: I will first deconstruct the question (**Given Values**, **To Find**, & **Core Concept**) so you understand the problem 100%!\n` +
+        `3. 🚀 **Try Solving**: Then you attempt to solve it.\n` +
+        `4. 🔄 **Update Me**:\n` +
+        `   - Agar solve ho gaya: Mujhe batao, main useful **Pro-Tips & Exam Instructions** dungi! 🎉\n` +
+        `   - Agar nahi hua: Main direct answer nahi balki **Step-by-Step Guidance & Micro-hints** dungi jisse aap khud solve kar sako! 💡\n` +
+        `5. 🎙️ **Live Voice Discussion**: Kisi bhi step par mere reply ke niche **Speaker (🎙️ Live Discuss)** icon click karke aap direct mujhse real-time bolkar guidance le sakte hain!\n\n` +
+        `Aapka numerical / question kya hai? Photo upload karein ya niche type karein! ✨`,
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+    setMessages([greetingMsg]);
+  }, [studentName, grade, board, subject]);
+
+  useEffect(() => {
+    chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, isLoading]);
+
+  const handleGallerySelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.size > 10 * 1024 * 1024) {
+        addToast("Please select an image smaller than 10MB.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const dataUrl = reader.result as string;
+        setImagePreview(dataUrl);
+        setSelectedImage(file);
+        addToast("Problem photo attached from gallery! 🖼️", "success");
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+  };
+
+  const handleCameraSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      if (file.size > 10 * 1024 * 1024) {
+        addToast("Please capture an image smaller than 10MB.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setRawImageForCrop(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+      e.target.value = "";
+    }
+  };
+
+  const handleCropComplete = (croppedDataUrl: string, croppedFile: File) => {
+    setImagePreview(croppedDataUrl);
+    setSelectedImage(croppedFile);
+    setRawImageForCrop(null);
+    addToast("Problem photo cropped & attached! 📸", "success");
+  };
+
+  const handleCropCancel = () => {
+    setRawImageForCrop(null);
+  };
+
+  const removeAttachedImage = () => {
+    setSelectedImage(null);
+    setImagePreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    if (cameraInputRef.current) cameraInputRef.current.value = "";
+  };
+
+  const handleSendMessage = async (textToSend?: string) => {
+    const queryText = (textToSend !== undefined ? textToSend : inputText).trim();
+    if ((!queryText && !selectedImage) || isLoading) return;
+
+    let base64Data: string | undefined = undefined;
+    let mimeType: string | undefined = undefined;
+
+    if (imagePreview) {
+      base64Data = imagePreview.split(",")[1];
+      mimeType = selectedImage?.type || "image/jpeg";
+    }
+
+    const userMsg: ChatMessage = {
+      id: `user-guide-${Date.now()}`,
+      sender: "user",
+      text: queryText || "Please guide me on the attached numerical question.",
+      imagePreview: imagePreview || undefined,
+      timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+    };
+
+    setMessages((prev) => [...prev, userMsg]);
+    setInputText("");
+    setSelectedImage(null);
+    setImagePreview(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+    setIsLoading(true);
+
+    try {
+      const isSlash = queryText.trim().toLowerCase().startsWith("/insight") || queryText.trim().toLowerCase().startsWith("/infographic");
+
+      let replyText = "";
+      if (isSlash) {
+        const slashRes = await fetchWithKeyFailover("/api/chat/slash-command", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            text: queryText,
+            subject,
+            grade,
+            fileBase64: base64Data,
+            fileMimeType: mimeType,
+          }),
+        });
+
+        if (!slashRes.ok) throw new Error("Slash command service error");
+        const slashJson = await slashRes.json();
+        const data = slashJson.data;
+
+        if (data.command === "insight") {
+          replyText = data.markdown || `### 💡 Chapter Insights: ${data.topic}\n\n${data.keyTakeaways?.join("\n• ")}`;
+        } else {
+          replyText = `🎨 **One-Page Infographic Poster Synthesized for ${data.topic}!**\n\nAap **Visual Cheat Sheet** tab ya Syllabus Desk par jakar iska complete high-density visual poster open kar sakte hain.`;
+        }
+      } else {
+        const history = messages
+          .filter((m) => m.id !== "init-guide-1" && !m.id.startsWith("err-guide-"))
+          .slice(-10)
+          .map((m) => ({
+            role: m.sender === "user" ? "user" : "model",
+            text: m.text,
+          }));
+
+        const res = await fetchWithKeyFailover("/api/problem-guide", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userMessage: queryText,
+            imageBase64: base64Data,
+            mimeType,
+            studentName,
+            grade,
+            subject,
+            board,
+            mediumOfLearning,
+            chatHistory: history,
+          }),
+        });
+
+        if (!res.ok) throw new Error("Problem guide service error");
+        const data = await res.json();
+        if (data.success && data.reply) {
+          replyText = data.reply;
+        } else {
+          throw new Error("Invalid response format");
+        }
+      }
+
+      if (replyText) {
+        const aiMsg: ChatMessage = {
+          id: `ai-guide-${Date.now()}`,
+          sender: "ai",
+          text: replyText,
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        };
+        setMessages((prev) => [...prev, aiMsg]);
+        addToast("Problem guide updated! 🧭", "success");
+      } else {
+        throw new Error("Invalid response format");
+      }
+    } catch (err: any) {
+      console.error("Problem Guide error:", err);
+      const errorMsg: ChatMessage = {
+        id: `err-guide-${Date.now()}`,
+        sender: "ai",
+        text: `Network issue aa gaya hai! 😅 Please ek baar try-again karein ya question dobara bhejein. Problem Guide is ready! 🧭`,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      };
+      setMessages((prev) => [...prev, errorMsg]);
+      addToast("Failed to get response from Problem Guide", "error");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const copyToClipboard = (text: string, msgId: string) => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(() => {});
+    }
+    setCopiedId(msgId);
+    addToast("Text copied to clipboard! 📋", "success");
+    setTimeout(() => setCopiedId(null), 2500);
+  };
+
+  const clearChat = () => {
+    const firstName = studentName ? studentName.split(" ")[0] : "Student";
+    setMessages([
+      {
+        id: `init-guide-${Date.now()}`,
+        sender: "ai",
+        text: `Chat cleared! Ready for your next numerical problem, ${firstName}! 🧭\n\nUpload a new question photo or type it below!`,
+        timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+      },
+    ]);
+    addToast("Chat history reset", "info");
+  };
+
+  const handleStartTaraVoiceDiscussion = (replyText: string) => {
+    const latestUserMsg = [...messages].reverse().find((m) => m.sender === "user")?.text || "";
+    setActiveVoiceReplyContext(replyText);
+    setActiveVoiceProblemText(latestUserMsg);
+    setTaraVoiceModalOpen(true);
+  };
+
+  return {
+    messages,
+    inputText,
+    setInputText,
+    selectedImage,
+    imagePreview,
+    isLoading,
+    copiedId,
+    taraVoiceModalOpen,
+    setTaraVoiceModalOpen,
+    activeVoiceReplyContext,
+    activeVoiceProblemText,
+    rawImageForCrop,
+    fileInputRef,
+    cameraInputRef,
+    chatBottomRef,
+    handleGallerySelect,
+    handleCameraSelect,
+    handleCropComplete,
+    handleCropCancel,
+    removeAttachedImage,
+    handleSendMessage,
+    copyToClipboard,
+    clearChat,
+    handleStartTaraVoiceDiscussion,
+  };
+}

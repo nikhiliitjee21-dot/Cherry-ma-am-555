@@ -1,0 +1,309 @@
+/**
+ * QuickQuizView.tsx
+ * Ultra-Lean Orchestrator for Interactive & Battle Quizzes
+ * Domain: Student Practice & Exam Arena
+ */
+import React, { useState, useMemo, useEffect } from "react";
+import { RefreshCw } from "lucide-react";
+import { BattleRoomData } from "../../../services/battleRoomService";
+import { BattleRoomLobbyModal } from "./BattleRoomLobbyModal";
+import { getTranslations } from "../../../utils/i18n";
+import { QuickQuizViewProps } from "../../../components/quiz/quizTypes";
+import { useQuizSetupTopics } from "../../../components/quiz/useQuizSetupTopics";
+import { useQuizBattleSync } from "../../../components/quiz/useQuizBattleSync";
+import { useQuizEngine } from "../../../components/quiz/useQuizEngine";
+import { QuizConfigBranch } from "../../../components/quiz/QuizConfigBranch";
+import { QuizActiveQuestionView } from "../../../components/quiz/QuizActiveQuestionView";
+import { QuizResultView } from "../../../components/quiz/QuizResultView";
+import { QuizLeaderboard } from "../../../components/quiz/QuizLeaderboard";
+
+export { QuizLeaderboard } from "../../../components/quiz/QuizLeaderboard";
+
+export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
+  subject = "Mathematics",
+  grade = "Class 10",
+  state,
+  onInjectPrompt,
+  onToast,
+  topics = [],
+  activeTopicIndex = 0,
+  customBoardContent = "",
+  topicBoardsContent = {},
+  sessionId = null,
+  mediumOfLearning = "hinglish",
+  onViewModeChange,
+  backToHubTrigger
+}) => {
+  const t = useMemo(() => getTranslations(mediumOfLearning), [mediumOfLearning]);
+
+  const [activeTab, setActiveTab] = useState<"quiz" | "leaderboard">("quiz");
+  const [isConfiguring, setIsConfiguring] = useState(true);
+  const [isSoloSetupActive, setIsSoloSetupActive] = useState(false);
+  const [numQuestions, setNumQuestions] = useState<number>(5);
+  const [timePerQuestion, setTimePerQuestion] = useState<number>(30);
+  const [examLevel, setExamLevel] = useState<"Board" | "Competition">("Board");
+  const [difficulty, setDifficulty] = useState<"Easy" | "Medium" | "Hard">("Medium");
+  const [quizHubMode, setQuizHubMode] = useState<"solo" | "battle">("solo");
+  const [isBattleLobbyOpen, setIsBattleLobbyOpen] = useState(false);
+  const [activeBattleRoom, setActiveBattleRoom] = useState<BattleRoomData | null>(null);
+  const [leaderboardRefreshTrigger, setLeaderboardRefreshTrigger] = useState(0);
+
+  useEffect(() => {
+    if (!backToHubTrigger) return;
+    setActiveTab("quiz"); setQuizHubMode("solo"); setIsSoloSetupActive(false); setIsConfiguring(true);
+  }, [backToHubTrigger]);
+
+  useEffect(() => {
+    if (!onViewModeChange) return;
+    if (activeTab === "leaderboard") onViewModeChange("leaderboard");
+    else if (quizHubMode === "battle") onViewModeChange("battle");
+    else if (isSoloSetupActive || !isConfiguring) onViewModeChange("solo");
+    else onViewModeChange("hub");
+  }, [activeTab, quizHubMode, isSoloSetupActive, isConfiguring, onViewModeChange]);
+
+  // Lifted real-time multiplayer battle scoring & feedback states
+  const [battleScore, setBattleScore] = useState<number>(0);
+  const [speedBonusTotal, setSpeedBonusTotal] = useState<number>(0);
+  const [scorePopup, setScorePopup] = useState<{
+    points: number; speedBonus: number; streakBonus: number; streak: number;
+  } | null>(null);
+
+  const {
+    selectedSubject,
+    setSelectedSubject,
+    extractedTopics,
+    selectedTopicIndices,
+    handleToggleTopic,
+    handleSelectAllTopics,
+    handleSelectActiveTopicOnly,
+    handleSelectDiscussedOnly,
+    selectedTopicTitles,
+    compiledDiscussedNotes,
+    topicSource,
+    setTopicSource,
+    uploadedChapterName,
+    uploadedMarkdown,
+    handleChapterUploaded,
+    handleClearUploadedChapter
+  } = useQuizSetupTopics({
+    subject,
+    topics,
+    activeTopicIndex,
+    topicBoardsContent,
+    customBoardContent,
+    onToast
+  });
+
+  const {
+    questions,
+    loading,
+    currentQuestionIndex,
+    selectedOption,
+    setSelectedOption,
+    isQuizCompleted,
+    streak,
+    timeLeft,
+    answersHistory,
+    isSavingToDb,
+    dbStatus,
+    loadQuiz,
+    handleManualNext,
+    microCategoryData,
+    conceptualStrengths,
+    conceptualGrowthAreas,
+    groupBlindspots
+  } = useQuizEngine({
+    selectedSubject,
+    grade,
+    examLevel,
+    activeTopicIndex,
+    topics,
+    selectedTopicTitles,
+    selectedTopicIndices,
+    compiledDiscussedNotes,
+    customBoardContent,
+    topicBoardsContent,
+    timePerQuestion,
+    difficulty,
+    sessionId,
+    onToast,
+    activeBattleRoom,
+    battleScore,
+    setBattleScore,
+    speedBonusTotal,
+    setSpeedBonusTotal,
+    setScorePopup,
+    onAttemptSaved: () => setLeaderboardRefreshTrigger(prev => prev + 1),
+    uploadedMarkdown: topicSource === "upload" ? uploadedMarkdown : null,
+    uploadedChapterName: topicSource === "upload" ? uploadedChapterName : null
+  });
+
+  const {
+    rankedBattleParticipants
+  } = useQuizBattleSync({
+    activeBattleRoom,
+    isQuizCompleted,
+    questions,
+    currentQuestionIndex,
+    answersHistory,
+    battleScore,
+    setBattleScore,
+    speedBonusTotal,
+    setSpeedBonusTotal,
+    scorePopup,
+    setScorePopup
+  });
+
+  const handleStartQuiz = async () => {
+    setIsConfiguring(false);
+    await loadQuiz(numQuestions);
+  };
+
+  const handleVoiceQuizRequest = () => {
+    if (!questions[currentQuestionIndex]) return;
+    const q = questions[currentQuestionIndex];
+    const chapterRef = uploadedChapterName ? ` from our uploaded chapter "${uploadedChapterName}"` : "";
+    onInjectPrompt(
+      `Cherry Ma'am, please read this question${chapterRef} and help me think through the intuition without giving the final option directly: "${q.question}"`
+    );
+    onToast("Asked Cherry Ma'am to guide you on this question! 🎙️", "success");
+  };
+
+  const handleReviewWithCherryMaam = () => {
+    const chapterRef = uploadedChapterName ? ` from our uploaded chapter "${uploadedChapterName}"` : "";
+    const acc = Math.round((answersHistory.filter(a => a.isCorrect).length / Math.max(1, questions.length)) * 100);
+    onInjectPrompt(`Cherry Ma'am, please review my recent quiz performance${chapterRef} in ${selectedSubject}. My accuracy was ${acc}%. Explain the main mistakes I made!`);
+    onToast("Sent review request to Cherry Ma'am! 👩‍🏫", "success");
+  };
+
+  const currentQuestion = questions[currentQuestionIndex];
+
+  const isHubMode = isConfiguring && !isSoloSetupActive && quizHubMode === "solo" && activeTab === "quiz";
+
+  return (
+    <div
+      className={
+        isHubMode
+          ? "w-full select-none text-left"
+          : "bg-white rounded-3xl border border-[#EFF1F5] shadow-xs overflow-hidden flex flex-col min-h-[420px] select-none text-left"
+      }
+    >
+      <div
+        className={
+          isHubMode
+            ? "w-full"
+            : "p-3 sm:p-4 md:p-6 flex-1 flex flex-col justify-between"
+        }
+      >
+        {activeTab === "leaderboard" ? (
+          <QuizLeaderboard
+            subject={selectedSubject}
+            grade={grade}
+            refreshTrigger={leaderboardRefreshTrigger}
+            currentSessionId={sessionId || undefined}
+            onBackToHub={() => { setActiveTab("quiz"); setQuizHubMode("solo"); setIsSoloSetupActive(false); }}
+          />
+        ) : loading ? (
+          <div className="flex-1 flex flex-col items-center justify-center py-12 space-y-4">
+            <RefreshCw className="w-8 h-8 text-[#796AEF] animate-spin" />
+            <div className="text-center space-y-1">
+              <h4 className="text-sm font-bold text-[#1E293B]">{t.craftingQuiz}</h4>
+              <p className="text-xs text-[#4A4E5A]">{t.analyzingChalkboard}</p>
+            </div>
+          </div>
+        ) : isConfiguring ? (
+          <QuizConfigBranch
+            quizHubMode={quizHubMode}
+            isSoloSetupActive={isSoloSetupActive}
+            setIsSoloSetupActive={setIsSoloSetupActive}
+            setQuizHubMode={setQuizHubMode}
+            setActiveTab={setActiveTab}
+            selectedSubject={selectedSubject}
+            setSelectedSubject={setSelectedSubject}
+            grade={grade}
+            activeBattleRoom={activeBattleRoom}
+            onEnterLobby={(room) => {
+              setActiveBattleRoom(room);
+              setIsBattleLobbyOpen(true);
+            }}
+            onToast={onToast}
+            extractedTopics={extractedTopics}
+            selectedTopicIndices={selectedTopicIndices}
+            handleToggleTopic={handleToggleTopic}
+            handleSelectAllTopics={handleSelectAllTopics}
+            handleSelectDiscussedOnly={handleSelectDiscussedOnly}
+            handleSelectActiveTopicOnly={handleSelectActiveTopicOnly}
+            numQuestions={numQuestions}
+            setNumQuestions={setNumQuestions}
+            timePerQuestion={timePerQuestion}
+            setTimePerQuestion={setTimePerQuestion}
+            examLevel={examLevel}
+            setExamLevel={setExamLevel}
+            difficulty={difficulty}
+            setDifficulty={setDifficulty}
+            handleStartQuiz={handleStartQuiz}
+            t={t}
+            topicSource={topicSource}
+            setTopicSource={setTopicSource}
+            handleChapterUploaded={handleChapterUploaded}
+            uploadedChapterName={uploadedChapterName}
+            handleClearUploadedChapter={handleClearUploadedChapter}
+            sessionId={sessionId}
+          />
+        ) : !isQuizCompleted && currentQuestion ? (
+          <QuizActiveQuestionView
+            activeBattleRoom={activeBattleRoom}
+            rankedBattleParticipants={rankedBattleParticipants}
+            questions={questions}
+            currentQuestionIndex={currentQuestionIndex}
+            scorePopup={scorePopup}
+            timePerQuestion={timePerQuestion}
+            timeLeft={timeLeft}
+            currentQuestion={currentQuestion}
+            selectedOption={selectedOption}
+            handleSelectOption={(idx) => setSelectedOption(idx)}
+            handleManualNext={handleManualNext}
+            handleVoiceQuizRequest={handleVoiceQuizRequest}
+          />
+        ) : (
+          <QuizResultView
+            activeBattleRoom={activeBattleRoom}
+            selectedSubject={selectedSubject}
+            rankedBattleParticipants={rankedBattleParticipants}
+            questions={questions}
+            answersHistory={answersHistory}
+            battleScore={battleScore}
+            speedBonusTotal={speedBonusTotal}
+            streak={streak}
+            groupBlindspots={groupBlindspots}
+            handleReviewWithCherryMaam={handleReviewWithCherryMaam}
+            handleReturnToSetup={() => {
+              setIsConfiguring(true);
+              setIsSoloSetupActive(false);
+            }}
+            microCategoryData={microCategoryData}
+            conceptualStrengths={conceptualStrengths}
+            conceptualGrowthAreas={conceptualGrowthAreas}
+            isSavingToDb={isSavingToDb}
+            dbStatus={dbStatus}
+          />
+        )}
+      </div>
+
+      <BattleRoomLobbyModal
+        isOpen={isBattleLobbyOpen}
+        room={activeBattleRoom}
+        currentStudentName="You"
+        onClose={() => setIsBattleLobbyOpen(false)}
+        onStartQuiz={async () => {
+          setIsBattleLobbyOpen(false);
+          setIsConfiguring(false);
+          await loadQuiz(numQuestions);
+        }}
+        onToast={onToast}
+      />
+    </div>
+  );
+};
+
+export default QuickQuizView;

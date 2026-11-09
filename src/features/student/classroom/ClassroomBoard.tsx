@@ -1,0 +1,334 @@
+/**
+ * ClassroomBoard.tsx
+ * Thin orchestrator for the interactive digital blackboard & live classroom session
+ * Domain: Student Classroom Feature
+ */
+import React, { useState, useEffect } from "react";
+import { Sparkles } from "lucide-react";
+import { ClassroomBoardProps, getDetectedSubject } from "../../../components/board/boardTypes";
+import { ChalkboardTopicBlock } from "../../../components/board/ChalkboardTopicBlock";
+import { TeachingPhaseTracker } from "../../../components/board/TeachingPhaseTracker";
+import { BoardConnectingState } from "../../../components/board/BoardEmptyStates";
+import { PreClassClassroomHub } from "../../../components/board/PreClassClassroomHub";
+import { useAmbientSynth } from "../../../components/board/useAmbientSynth";
+import { useChalkCanvas } from "../../../components/board/useChalkCanvas";
+import { useBoardSyncAndScroll } from "../../../components/board/useBoardSyncAndScroll";
+import { FullScreenBoardControls } from "./FullScreenBoardControls";
+import { ChalkTypewriter } from "./ChalkTypewriter";
+import { filterBoardContentByPhase } from "../../../utils/boardFilter";
+import { useLanguage } from "../../../context/LanguageContext";
+import { isExplainerDocumentMode } from "../../../utils/documentModeUtils";
+import { BoardSurfacePattern } from "../../../components/board/BoardSurfacePattern";
+import { BoardLedgeBar } from "../../../components/board/BoardLedgeBar";
+import { StudentAcousticPulse } from "../../../components/board/StudentAcousticPulse";
+import {
+  getIsNotebook,
+  getIsLightBg,
+  getBoardContainerStyle,
+  getBoardContainerClasses,
+  getBoardInnerPaddingClasses,
+} from "../../../components/board/boardThemeHelper";
+
+export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
+  latestSpeech, state, primaryColor, accentColor, onClearBoard, onSelectPrompt,
+  overrideBlank = false, activeDocumentText, hasActiveDocument = false,
+  studentAskedForWritingOrDrawing = false, isFullScreen = false,
+  onToggleFullScreen = () => {}, cherryVolume = 0, userVolume = 0, onOpenSyllabus, onWakeUp,
+  teachingPhase = "intro", customBoardContent, onSaveSnapshot, topics,
+  activeTopicIndex = 0, topicBoardsContent = {}, onSyncBoardContent, detectedSubject,
+  onCanvasRef, lessonTitle, isPaused = false, onTogglePause, speechSpeed,
+  isOpenBoard = false, activeDocumentMode, onOpenPYQReports, onPrevTopic, onNextTopic,
+  choreographyStyle = "write_then_read", onToggleChoreographyStyle,
+  getAudioClock,
+}) => {
+  const { t: translate } = useLanguage();
+  const isNotebook = getIsNotebook(primaryColor);
+  const isLightBg = getIsLightBg(primaryColor);
+  const containerStyle = getBoardContainerStyle(primaryColor, accentColor, isLightBg, isNotebook);
+  const containerClasses = getBoardContainerClasses(isFullScreen, isLightBg, isNotebook);
+
+  // Exit full-screen floating button controls
+  const [showExitButton, setShowExitButton] = useState<boolean>(true);
+
+  useEffect(() => {
+    if (!isFullScreen) return;
+    setShowExitButton(true);
+    const timer = setTimeout(() => setShowExitButton(false), 3500);
+    return () => clearTimeout(timer);
+  }, [isFullScreen]);
+
+  const handleSlateClick = () => {
+    if (isFullScreen) setShowExitButton(true);
+  };
+
+  // Focus ambient synthesizer
+  const { isSynthPlaying, stopSynth, toggleSynth } = useAmbientSynth();
+
+  // Blackboard content sync & scroll management
+  const isExplainerSession = activeDocumentMode !== "open_board" && (hasActiveDocument || !!activeDocumentText);
+  const currentTopicChunk = topics && topics.length > activeTopicIndex ? topics[activeTopicIndex] : undefined;
+
+  const {
+    activeBoardContent,
+    boardSliceRef,
+    activeBlockRef,
+    handleScroll,
+    handleUserInteraction
+  } = useBoardSyncAndScroll({
+    latestSpeech,
+    state,
+    teachingPhase,
+    customBoardContent,
+    activeTopicIndex,
+    onSyncBoardContent,
+    primaryColor,
+    onClearBoard,
+    isExplainer: isExplainerSession,
+    hasActiveDocument,
+    activeTopicChunkContent: currentTopicChunk,
+    detectedSubject,
+  });
+
+  const defaultOpenBoardContent = `# 🎙️ Live 1-on-1 Socratic Blackboard\n\nWelcome to your direct interactive session with Cherry Ma'am!\n\n• **Microphone Active**: Ask any topic, formula derivation, or numerical problem via your mic.\n• **Digital Chalkboard**: Steps and formulas will appear right here as we discuss!`;
+  const effectiveBoardContent = (isOpenBoard && state !== "disconnected" && (!activeBoardContent || activeBoardContent.trim() === ""))
+    ? defaultOpenBoardContent
+    : activeBoardContent;
+
+  // Canvas drawing hooks
+  useChalkCanvas({
+    primaryColor,
+    isLightBg,
+    state,
+    onCanvasRef
+  });
+
+  return (
+    <div className="flex flex-col h-full w-full select-none" id="classroom-whiteboard-main">
+      {/* Active Teaching Flow Phase Progress Tracker */}
+      <TeachingPhaseTracker teachingPhase={teachingPhase} />
+
+      {/* Blackboard Content Area */}
+      <div
+        className={containerClasses}
+        id="chalkboard-main-slate"
+        style={containerStyle}
+        onClick={handleSlateClick}
+        onTouchStart={handleSlateClick}
+      >
+        {/* Surface Texture & Notebook Page Ruled Margin Pattern */}
+        <BoardSurfacePattern isNotebook={isNotebook} isLightBg={isLightBg} />
+        {/* Floating Full Screen Controls (Exit & Pause/Resume) */}
+        {isFullScreen && (
+          <FullScreenBoardControls
+            showExitButton={showExitButton}
+            isPaused={isPaused}
+            onTogglePause={onTogglePause}
+            onToggleFullScreen={onToggleFullScreen}
+          />
+        )}
+
+        {/* Inner Scrollable Slate Sheet */}
+        <div
+          ref={boardSliceRef}
+          onScroll={handleScroll}
+          onTouchStart={handleUserInteraction}
+          onTouchMove={handleUserInteraction}
+          onWheel={handleUserInteraction}
+          className={`flex-1 overflow-y-auto ${getBoardInnerPaddingClasses(isNotebook)} flex flex-col items-center ${
+            state === "disconnected"
+              ? "justify-start"
+              : effectiveBoardContent || hasActiveDocument || (activeDocumentText && !overrideBlank) || (topics && topics.length > 0)
+                ? "justify-start"
+                : "justify-center"
+          } select-text scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent w-full touch-pan-y`}
+        >
+          <div className="w-full max-w-4xl lg:max-w-5xl text-center space-y-4 z-10 relative pointer-events-auto">
+            {state === "disconnected" ? (
+              <PreClassClassroomHub
+                state={state}
+                detectedSubject={detectedSubject}
+                isSynthPlaying={isSynthPlaying}
+                toggleSynth={toggleSynth}
+                stopSynth={stopSynth}
+                onWakeUp={onWakeUp}
+                onOpenSyllabus={onOpenSyllabus}
+                onSelectPrompt={onSelectPrompt}
+                isLightBg={isLightBg}
+                hasActiveDocument={hasActiveDocument}
+                activeTopicTitle={
+                  hasActiveDocument && topics && topics.length > activeTopicIndex
+                    ? topics[activeTopicIndex]
+                    : undefined
+                }
+                totalTopicsCount={hasActiveDocument && topics ? topics.length : 0}
+                isOpenBoard={isOpenBoard}
+                activeDocumentMode={activeDocumentMode}
+                onOpenPYQReports={onOpenPYQReports}
+              />
+            ) : topics && topics.length > 0 && hasActiveDocument && !isOpenBoard ? (
+              <div className="w-full text-left space-y-4 sm:space-y-5 py-1.5 animate-chalk-fade">
+                {state === "connecting" && !effectiveBoardContent && !customBoardContent && (!topics || topics.length === 0) ? (
+                  <BoardConnectingState isLightBg={isLightBg} />
+                ) : (
+                  <>
+                    {state === "connecting" && (
+                      <div className="flex items-center justify-center gap-2 py-1.5 px-3 bg-[#796AEF]/10 border border-[#796AEF]/20 rounded-xl text-[#796AEF] text-xs font-mono mb-2 animate-pulse mx-auto max-w-sm">
+                        <span className="w-2 h-2 rounded-full bg-[#796AEF] animate-ping" />
+                        <span>{translate("connecting") || "Reconnecting live voice stream... 🔄"}</span>
+                      </div>
+                    )}
+                    {topics.slice(0, activeTopicIndex + 1).map((topicText, idx) => {
+                      const isCurrent = idx === activeTopicIndex;
+                      const isExplainerDoc = isExplainerDocumentMode(activeDocumentMode);
+                      const fallbackContent = isExplainerDoc && topicText ? topicText : "";
+                      const blockContent = isCurrent
+                        ? (effectiveBoardContent || topicBoardsContent[idx] || fallbackContent)
+                        : (topicBoardsContent[idx] || fallbackContent);
+
+                      return (
+                        <ChalkboardTopicBlock
+                          key={`topic-block-${idx}`}
+                          idx={idx}
+                          isCurrent={isCurrent}
+                          topicText={topicText}
+                          detectedSubject={detectedSubject}
+                          blockContent={blockContent}
+                          accentColor={accentColor}
+                          teachingPhase={teachingPhase || "intro"}
+                          lessonTitle={lessonTitle}
+                          customBoardContent={customBoardContent}
+                          state={state}
+                          cherryVolume={cherryVolume}
+                          latestSpeech={latestSpeech}
+                          isPaused={isPaused || false}
+                          onTogglePause={onTogglePause}
+                          speechSpeed={speechSpeed}
+                          activeBlockRef={isCurrent ? activeBlockRef : null}
+                          isLightBg={isLightBg}
+                          isNotebook={isNotebook}
+                          activeDocumentMode={activeDocumentMode}
+                          onPrevTopic={onPrevTopic}
+                          onNextTopic={onNextTopic}
+                          totalChunks={topics?.length || 1}
+                          choreographyStyle={choreographyStyle}
+                          onToggleChoreographyStyle={onToggleChoreographyStyle}
+                          getAudioClock={getAudioClock}
+                        />
+                      );
+                    })}
+                  </>
+                )}
+              </div>
+            ) : effectiveBoardContent ? (
+              <div className="animate-chalk-fade text-left w-full space-y-4">
+                <div
+                  className={`chalk-font px-2 md:px-4 leading-loose tracking-wide ${
+                    isNotebook
+                      ? "text-[#1e3a8a]"
+                      : isLightBg
+                        ? "text-[#1E293B]"
+                        : "text-zinc-100/95"
+                  } select-text w-full`}
+                >
+                  <ChalkTypewriter
+                    text={filterBoardContentByPhase(
+                      effectiveBoardContent,
+                      teachingPhase,
+                      true,
+                      true
+                    )}
+                    state={state}
+                    cherryVolume={cherryVolume}
+                    latestSpeech={latestSpeech}
+                    isAcademicNotes={false}
+                    isPaused={isPaused}
+                    teachingPhase={teachingPhase || "intro"}
+                    speechSpeed={speechSpeed}
+                    isExplainer={true}
+                    choreographyStyle={choreographyStyle}
+                    getAudioClock={getAudioClock}
+                  />
+                </div>
+
+                {isOpenBoard && (
+                  <div className="w-full pt-4 border-t border-white/10 flex flex-col gap-2.5 animate-chalk-fade select-none px-2 md:px-4">
+                    <div className="flex items-center gap-2 text-xs font-mono font-bold uppercase tracking-wider text-[#796AEF]">
+                      <Sparkles className="w-3.5 h-3.5" />
+                      <span>Quick Topics (Tap or Speak via Mic):</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {[
+                        "Newton's 2nd Law of Motion 🍎",
+                        "Solve Quadratic Equation 📐",
+                        "Trigonometric Identities 📊",
+                        "Ohm's Law & Circuit Diagram ⚡",
+                        "Photosynthesis Mechanism 🌿",
+                        "Bohr's Model of Atom ⚛️",
+                      ].map((chipPrompt, cIdx) => (
+                        <button
+                          key={`openboard-chip-${cIdx}`}
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onSelectPrompt?.(chipPrompt);
+                          }}
+                          className={`px-3 py-1.5 text-xs font-sans font-bold rounded-xl border transition-all duration-200 cursor-pointer active:scale-95 hover:scale-105 shadow-2xs ${
+                            isNotebook
+                              ? "bg-white hover:bg-blue-50 text-[#1e3a8a] border-blue-200"
+                              : isLightBg
+                              ? "bg-white hover:bg-indigo-50 text-[#1E293B] border-[#EFF1F5]"
+                              : "bg-white/5 hover:bg-emerald-500/20 text-emerald-300 border-white/10 hover:border-emerald-400/30"
+                          }`}
+                        >
+                          {chipPrompt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : state === "connecting" && !effectiveBoardContent ? (
+              <BoardConnectingState isLightBg={isLightBg} />
+            ) : overrideBlank ? (
+              <div className="text-[#4A4E5A]/50 py-10 space-y-3 text-center animate-pulse">
+                <span className="text-2xl">⚡</span>
+                <p className="font-sans text-[11px] uppercase tracking-widest font-bold">
+                  {translate("wakeCherryMaam") || "Cherry is ready. Waiting for 'Wake Up' click..."}
+                </p>
+              </div>
+            ) : (
+              <PreClassClassroomHub
+                state={state}
+                detectedSubject={detectedSubject}
+                isSynthPlaying={isSynthPlaying}
+                toggleSynth={toggleSynth}
+                stopSynth={stopSynth}
+                onWakeUp={onWakeUp}
+                onOpenSyllabus={onOpenSyllabus}
+                onSelectPrompt={onSelectPrompt}
+                isLightBg={isLightBg}
+                hasActiveDocument={hasActiveDocument}
+                activeTopicTitle={
+                  hasActiveDocument && topics && topics.length > activeTopicIndex
+                    ? topics[activeTopicIndex]
+                    : undefined
+                }
+                totalTopicsCount={hasActiveDocument && topics ? topics.length : 0}
+                activeDocumentMode={activeDocumentMode}
+                onOpenPYQReports={onOpenPYQReports}
+              />
+            )}
+          </div>
+        </div>
+
+        {/* Subtle Visual Acoustic Pulse for student speech & thinking buffer */}
+        <StudentAcousticPulse userVolume={userVolume} state={state} isNotebook={isNotebook} isPaused={isPaused} />
+
+        {/* Minimal Chalk Ledge / Notebook Pen Rest bottom bar */}
+        <BoardLedgeBar isNotebook={isNotebook} />
+      </div>
+    </div>
+  );
+};
+
+export default ClassroomBoard;
