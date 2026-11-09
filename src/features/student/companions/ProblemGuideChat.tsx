@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ImageCropRotateModal } from "../../../components/ImageCropRotateModal";
-import { TaraGuideVoiceModal } from "./TaraGuideVoiceModal";
+import { TaraGuideFloatingVoiceBar } from "./TaraGuideFloatingVoiceBar";
 import { ProblemGuideChatProps } from "./types";
 import { ProblemGuideHeader } from "../../../components/guide/ProblemGuideHeader";
 import { ProblemGuideMessageBubble } from "../../../components/guide/ProblemGuideMessageBubble";
@@ -168,6 +168,21 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         fileInputRef={fileInputRef}
         cameraInputRef={cameraInputRef}
       />
+
+      {/* Non-Blocking Floating Live Voice Bar */}
+      {taraVoiceModalOpen && (
+        <TaraGuideFloatingVoiceBar
+          isOpen={taraVoiceModalOpen}
+          onClose={() => setTaraVoiceModalOpen(false)}
+          studentName={studentName}
+          grade={grade}
+          board={board}
+          subject={subject}
+          problemText={activeVoiceProblemText}
+          replyContext={activeVoiceReplyContext}
+          autoStart={true}
+        />
+      )}
     </div>
   );
 
@@ -179,20 +194,6 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
           onCropComplete={handleCropComplete}
           onCancel={handleCropCancel}
           addToast={addToast}
-        />
-      )}
-
-      {taraVoiceModalOpen && (
-        <TaraGuideVoiceModal
-          isOpen={taraVoiceModalOpen}
-          onClose={() => setTaraVoiceModalOpen(false)}
-          studentName={studentName}
-          grade={grade}
-          board={board}
-          subject={subject}
-          problemText={activeVoiceProblemText}
-          replyContext={activeVoiceReplyContext}
-          autoStart={true}
         />
       )}
 

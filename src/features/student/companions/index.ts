@@ -6,6 +6,7 @@ export { KiaraCounselor } from "./KiaraCounselor";
 export { KiaraLiveVoiceModal } from "./KiaraLiveVoiceModal";
 export { ConciergeAssistant } from "./ConciergeAssistant";
 export { TaraGuideVoiceModal } from "./TaraGuideVoiceModal";
+export { TaraGuideFloatingVoiceBar } from "./TaraGuideFloatingVoiceBar";
 export { ProblemGuideChat } from "./ProblemGuideChat";
 export { QuickDoubtWidget } from "./QuickDoubtWidget";
 
