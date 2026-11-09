@@ -23,6 +23,7 @@ export interface TaraGuideFloatingVoiceBarProps {
   problemText?: string;
   replyContext?: string;
   autoStart?: boolean;
+  onSyncVoiceToChat?: (voiceSummary: string) => void;
 }
 
 export const TaraGuideFloatingVoiceBar: React.FC<TaraGuideFloatingVoiceBarProps> = ({
@@ -35,6 +36,7 @@ export const TaraGuideFloatingVoiceBar: React.FC<TaraGuideFloatingVoiceBarProps>
   problemText = "Let's discuss this problem step-by-step.",
   replyContext = "",
   autoStart = true,
+  onSyncVoiceToChat,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
   const [toastMsg, setToastMsg] = useState<{ text: string; type: "info" | "success" | "error" } | null>(null);
@@ -78,6 +80,14 @@ export const TaraGuideFloatingVoiceBar: React.FC<TaraGuideFloatingVoiceBarProps>
   if (!isOpen) return null;
 
   const handleEndCall = () => {
+    // If live discussion took place, sync key summary into the chat history
+    if (onSyncVoiceToChat && (taraTranscript.text || userTranscript.text)) {
+      const summary =
+        `[🎙️ Voice Discussion Notes with Tara Ma'am]:\n` +
+        (userTranscript.text ? `You asked: "${userTranscript.text}"\n` : "") +
+        (taraTranscript.text ? `Tara Ma'am explained: "${taraTranscript.text}"` : "");
+      onSyncVoiceToChat(summary);
+    }
     disconnect();
     onClose();
   };
@@ -268,6 +278,23 @@ export const TaraGuideFloatingVoiceBar: React.FC<TaraGuideFloatingVoiceBarProps>
               <p className="text-[11px] text-slate-500 italic text-center py-2">
                 Listening to audio... The conversation subtitles will appear here in real-time.
               </p>
+            )}
+
+            {(taraTranscript.text || userTranscript.text) && onSyncVoiceToChat && (
+              <button
+                type="button"
+                onClick={() => {
+                  const summary =
+                    `[🎙️ Voice Discussion Notes with Tara Ma'am]:\n` +
+                    (userTranscript.text ? `You asked: "${userTranscript.text}"\n` : "") +
+                    (taraTranscript.text ? `Tara Ma'am explained: "${taraTranscript.text}"` : "");
+                  onSyncVoiceToChat(summary);
+                  showToast("Voice notes added to chat! 📋", "success");
+                }}
+                className="w-full mt-2 py-1.5 px-3 bg-indigo-600/70 hover:bg-indigo-600 active:scale-95 text-white rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              >
+                <span>Pin Notes to Chat 📌</span>
+              </button>
             )}
           </div>
         )}

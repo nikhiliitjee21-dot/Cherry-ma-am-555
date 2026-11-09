@@ -181,6 +181,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
           problemText={activeVoiceProblemText}
           replyContext={activeVoiceReplyContext}
           autoStart={true}
+          onSyncVoiceToChat={(summary) => handleSendMessage(summary)}
         />
       )}
     </div>
