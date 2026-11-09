@@ -16,7 +16,11 @@ export async function problemGuideHandler(req: Request, res: Response) {
       return res.status(400).json({ error: "userMessage or imageBase64 is required" });
     }
 
-    const reply = await handleProblemGuideRequest(req.body);
+    const apiKey = resolveApiKey(req);
+    const reply = await handleProblemGuideRequest({
+      ...req.body,
+      apiKey,
+    });
     return res.json({ success: true, reply });
   } catch (err: any) {
     console.error("[Guide Controller] Error in problemGuideHandler:", err);

@@ -55,6 +55,8 @@ export function sanitizeRawBoardData(data: string): string {
   cleaned = cleaned.replace(/<\/?board>/gi, "");
   // Strip markdown code fences if output is wrapped inside ```markdown ... ```
   cleaned = cleaned.replace(/^```(?:markdown|md)?\s*\n?/i, "").replace(/\n?```\s*$/i, "");
+  // Strip accidental raw JSON blocks or simulation schemas leaked into prose
+  cleaned = cleaned.replace(/```(?:json)?\s*\{[\s\S]*?\}\s*```/gi, "");
   // Replace escaped \n with newline ONLY when NOT followed by a letter (preserves LaTeX commands like \neq, \nabla, \notin, \nu)
   cleaned = cleaned.replace(/\\n(?![a-zA-Z])/g, "\n");
   cleaned = cleaned.replace(/\r\n/g, "\n");

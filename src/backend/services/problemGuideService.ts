@@ -4,6 +4,9 @@ export interface ProblemGuideParams {
   userMessage?: string;
   imageBase64?: string;
   mimeType?: string;
+  persistedImageBase64?: string;
+  persistedMimeType?: string;
+  apiKey?: string;
   studentName?: string;
   grade?: string;
   subject?: string;
@@ -12,11 +15,38 @@ export interface ProblemGuideParams {
   chatHistory?: Array<{ role: string; text: string }>;
 }
 
+/**
+ * Pre-flight server-side response sanitizer.
+ * Ensures diagrams are properly enveloped in ```xml ... ``` and raw code/XML does not leak as prose.
+ */
+function sanitizeGuideResponse(rawText: string): string {
+  if (!rawText) return "";
+  let text = rawText.trim();
+
+  // If a naked <svg ... </svg> appears without code block fences, wrap it properly in ```xml ... ```
+  // This guarantees ProblemGuideMessageBubble and MathRenderer immediately recognize it as a Vector diagram.
+  const nakedSvgRegex = /(?<!```[a-zA-Z]*\s*)<svg[\s\S]*?<\/svg>(?!\s*```)/gi;
+  text = text.replace(nakedSvgRegex, (match) => {
+    return `\n\n\`\`\`xml\n${match.trim()}\n\`\`\`\n\n`;
+  });
+
+  // Strip stray raw JSON codeblocks or internal reasoning artifacts if model leaked them
+  text = text.replace(/```json\s*\{[\s\S]*?\}\s*```/gi, "");
+
+  // Strip raw system prompts or internal prompt injection tags
+  text = text.replace(/\[\s*(SYSTEM TRIGGER|SYSTEM MESSAGE|STUDENT_POLL_ANSWER)[\s\S]*?\]/gi, "");
+
+  return text.trim();
+}
+
 export async function handleProblemGuideRequest(params: ProblemGuideParams): Promise<string> {
   const {
     userMessage,
     imageBase64,
     mimeType,
+    persistedImageBase64,
+    persistedMimeType,
+    apiKey,
     studentName,
     grade,
     subject,
@@ -56,7 +86,7 @@ Your mission is to first deconstruct the problem completely so the student under
    - 📋 **Given Values (दिया गया है)**: List each given quantity with units. Explicitly highlight any necessary unit conversions.
    - 🎯 **To Find (ज्ञात करना है)**: Clearly state the target quantity/variable to be calculated.
    - 💡 **Core Concept (मूल अवधारणा)**: Explain the scientific law, chemical principle, or mathematical theorem/formula behind this question in 2-3 very simple lines.
-   - 🖼️ (If a visual diagram/geometry figure/circuit/ray diagram/molecule is helpful, render a clean inline SVG with white background fill='#ffffff' and clear strokes).
+   - 🖼️ (If a visual diagram/geometry figure/circuit/ray diagram/molecule is helpful, follow the STRICT DIAGRAM RULES below).
    - ❓ **Call to Action**:
      "अब आप इस प्रश्न को एक बार खुद से हल करने का प्रयास करें। क्या आप इसे हल कर पाए? मुझे **हाँ (Yes)** या **नहीं (No)** में अपडेट दें।"
 
@@ -84,10 +114,23 @@ Once the student successfully reaches the final answer:
 2. Box the final answer in LaTeX: $$\\boxed{\\text{Answer}}$$.
 3. Give 2-3 important, high-utility instructions & concepts related to this topic.
 
-### 🛡️ FORMATTING RULES:
-- Format all math & chemistry equations in standard LaTeX.
-- Put ONLY numerical expressions or short units inside \\boxed{...}.
-- Maintain a warm, friendly, peer-like tone throughout!`;
+### 🛡️ STRICT ZERO RAW DATA & FORMATTING RULES:
+1. **Mathematical & Chemical Formulas**:
+   - ALL formulas, variables, and equations MUST be wrapped inside LaTeX delimiters:
+     - Use double dollars \`$$...$$\` for standalone centered formulas (e.g. \`$$a = \\frac{v - u}{t}$$\`).
+     - Use single dollars \`$...$\` for inline math symbols (e.g. \`$u = 0\\text{ m/s}$\`, \`$t = 5\\text{ s}$\`).
+   - NEVER output loose backslash commands like \`\\frac\` or \`\\sqrt\` without wrapping them in \`$\`.
+2. **Diagrams & Visual Figures**:
+   - When generating an SVG diagram (ray diagram, circuit, coordinate geometry, or molecule), you MUST ALWAYS enclose it in a code block with the \`xml\` identifier:
+     \`\`\`xml
+     <svg viewBox="0 0 500 300" xmlns="http://www.w3.org/2000/svg">
+       <!-- SVG elements here with clean strokes and clear contrast -->
+     </svg>
+     \`\`\`
+   - NEVER output bare \`<svg>\` XML tags directly into regular text paragraphs.
+3. **No Developer Jargon / Raw Data**:
+   - NEVER output raw JSON, simulation schemas, or developer code blocks.
+   - Maintain a warm, friendly, peer-like tone throughout!`;
 
   // Build sanitized alternating conversation history for Gemini API
   const contents: any[] = [];
@@ -114,11 +157,15 @@ Once the student successfully reaches the final answer:
   }
 
   const currentParts: any[] = [];
-  if (imageBase64) {
+  // Use current image if provided, or fallback to persisted problem image for multi-turn context
+  const activeImage = imageBase64 || persistedImageBase64;
+  const activeMimeType = mimeType || persistedMimeType || "image/jpeg";
+
+  if (activeImage) {
     currentParts.push({
       inlineData: {
-        data: imageBase64,
-        mimeType: mimeType || "image/jpeg",
+        data: activeImage,
+        mimeType: activeMimeType,
       },
     });
   }
@@ -137,16 +184,22 @@ Once the student successfully reaches the final answer:
     });
   }
 
-  console.log(`[Problem Guide Service] Processing request for ${nameStr} (${studentGradeStr}, ${subjectStr})`);
+  console.log(`[Problem Guide Service] Processing request for ${nameStr} (${studentGradeStr}, ${subjectStr}) using gemini-3.8-flash`);
 
-  const aiRes = await generateContentWithRetry({
-    model: "gemini-3.8-flash",
-    contents,
-    config: {
-      systemInstruction: systemPrompt,
-      temperature: 0.4,
-    }
-  });
+  const aiRes = await generateContentWithRetry(
+    {
+      model: "gemini-3.8-flash",
+      contents,
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: 0.35,
+      },
+    },
+    3,
+    1000,
+    apiKey
+  );
 
-  return aiRes?.text ? aiRes.text.trim() : "Problem Guide is ready to assist. Please upload or ask your question! 🧭";
+  const rawReply = aiRes?.text ? aiRes.text.trim() : "Problem Guide is ready to assist. Please upload or ask your question! 🧭";
+  return sanitizeGuideResponse(rawReply);
 }

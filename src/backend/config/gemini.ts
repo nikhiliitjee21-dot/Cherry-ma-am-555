@@ -83,8 +83,8 @@ export async function generateContentWithRetry(
   const originalModel = params.model;
   const client = getAiClient(apiKey);
   
-  // Valid available Gemini models in priority order: gemini-3.1-flash-lite (fast/high-quota), gemini-3.8-flash, gemini-flash-latest
-  const fullSequence = ["gemini-3.1-flash-lite", "gemini-3.8-flash", "gemini-flash-latest"];
+  // Valid available Gemini models in priority order: gemini-3.8-flash, gemini-3.1-flash-lite, gemini-flash-latest
+  const fullSequence = ["gemini-3.8-flash", "gemini-3.1-flash-lite", "gemini-flash-latest"];
   const getCandidateModels = () => {
     let unexhausted = fullSequence.filter((m) => !isModelQuotaExhausted(m, apiKey));
     if (unexhausted.length === 0) {
@@ -97,8 +97,8 @@ export async function generateContentWithRetry(
       unexhausted = fullSequence.filter((m) => !isModelQuotaExhausted(m, apiKey));
       if (unexhausted.length === 0) {
         // Expire the primary fast model so incoming requests can retry with backoff without locking
-        modelQuotaCooldownUntil.delete(getCooldownKey("gemini-3.1-flash-lite", apiKey));
-        unexhausted = ["gemini-3.1-flash-lite"];
+        modelQuotaCooldownUntil.delete(getCooldownKey("gemini-3.8-flash", apiKey));
+        unexhausted = ["gemini-3.8-flash"];
       }
     }
     if (unexhausted.length > 0) {
@@ -107,7 +107,7 @@ export async function generateContentWithRetry(
       }
       return unexhausted;
     }
-    return ["gemini-3.1-flash-lite"];
+    return ["gemini-3.8-flash"];
   };
 
   const initialCandidates = getCandidateModels();

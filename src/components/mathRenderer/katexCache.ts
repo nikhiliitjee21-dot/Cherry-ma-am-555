@@ -114,6 +114,54 @@ export function preprocessMathFormula(formula: string): string {
   return cleaned;
 }
 
+/**
+ * Converts unparsed/errored LaTeX expressions into human-readable Unicode mathematical text.
+ * Prevents raw backslashes and LaTeX commands from showing in the user interface.
+ */
+export function formatLatexToReadableText(formula: string): string {
+  if (!formula) return "";
+  let clean = formula;
+  // Replace fractions: \frac{a}{b} -> (a / b)
+  clean = clean.replace(/\\frac\s*\{([^}]+)\}\s*\{([^}]+)\}/g, "($1 / $2)");
+  // Replace square roots: \sqrt{a} -> √(a)
+  clean = clean.replace(/\\sqrt\s*\{([^}]+)\}/g, "√($1)");
+  // Replace superscripts and powers
+  clean = clean.replace(/\^2\b/g, "²").replace(/\^3\b/g, "³").replace(/\^\{([^}]+)\}/g, "^($1)");
+  // Replace common Greek and mathematical operators
+  clean = clean
+    .replace(/\\times/g, " × ")
+    .replace(/\\cdot/g, " · ")
+    .replace(/\\pm/g, " ± ")
+    .replace(/\\mp/g, " ∓ ")
+    .replace(/\\approx/g, " ≈ ")
+    .replace(/\\neq/g, " ≠ ")
+    .replace(/\\leq?/g, " ≤ ")
+    .replace(/\\geq?/g, " ≥ ")
+    .replace(/\\rightarrow/g, " → ")
+    .replace(/\\implies/g, " ⟹ ")
+    .replace(/\\theta/g, "θ")
+    .replace(/\\pi/g, "π")
+    .replace(/\\alpha/g, "α")
+    .replace(/\\beta/g, "β")
+    .replace(/\\gamma/g, "γ")
+    .replace(/\\omega/g, "ω")
+    .replace(/\\Delta/g, "Δ")
+    .replace(/\\mu/g, "μ")
+    .replace(/\\sigma/g, "σ")
+    .replace(/\\tau/g, "τ")
+    .replace(/\\lambda/g, "λ")
+    .replace(/\\boxed\{([^}]+)\}/g, "[$1]")
+    .replace(/\\text\{([^}]+)\}/g, "$1")
+    .replace(/\\mathrm\{([^}]+)\}/g, "$1")
+    .replace(/\\mathbf\{([^}]+)\}/g, "$1")
+    .replace(/\\vec\{([^}]+)\}/g, "vec($1)")
+    .replace(/\\[a-zA-Z]+/g, "")
+    .replace(/[{}]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return clean;
+}
+
 export const renderKatexCached = (formula: string, displayMode: boolean): string => {
   const cacheKey = `${displayMode ? "block" : "inline"}:${formula}`;
   if (katexCache.has(cacheKey)) {
@@ -132,7 +180,8 @@ export const renderKatexCached = (formula: string, displayMode: boolean): string
     katexCache.set(cacheKey, html);
     return html;
   } catch (err) {
-    console.error("[MathRenderer] KaTeX render error:", err);
-    return formula;
+    console.warn("[MathRenderer] KaTeX render fallback triggered for formula:", formula);
+    const readable = formatLatexToReadableText(formula);
+    return `<span class="katex-readable-fallback">${readable}</span>`;
   }
 };

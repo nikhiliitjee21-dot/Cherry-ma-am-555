@@ -21,21 +21,34 @@ export const ProblemGuideMessageBubble: React.FC<ProblemGuideMessageBubbleProps>
   const isUser = msg.sender === "user";
 
   const renderFormattedMessageText = (rawText: string) => {
-    const svgRegex = /```(?:xml|svg)?\s*(<svg[\s\S]*?<\/svg>)\s*```/gi;
-    const parts = [];
+    // Universal regex matching fenced SVGs (```xml, ```svg, ```html, or bare ```) OR bare inline <svg>...</svg> OR <diagram> tags
+    const svgRegex = /(?:```(?:xml|svg|html)?\s*(<svg[\s\S]*?<\/svg>)\s*```|(<svg[\s\S]*?<\/svg>)|(<diagram[\s\S]*?<\/diagram>)|(<primitive[\s\S]*?<\/primitive>))/gi;
+    const parts: Array<{ type: "svg" | "text"; content: string }> = [];
     let lastIndex = 0;
-    let match;
+    let match: RegExpExecArray | null;
 
     while ((match = svgRegex.exec(rawText)) !== null) {
       if (match.index > lastIndex) {
-        parts.push({ type: "text", content: rawText.substring(lastIndex, match.index) });
+        const textContent = rawText.substring(lastIndex, match.index);
+        if (textContent.trim()) {
+          parts.push({ type: "text", content: textContent });
+        }
       }
-      parts.push({ type: "svg", content: match[1] });
+      const svgContent = match[1] || match[2] || match[3] || match[4] || match[0];
+      const cleanSvg = svgContent.replace(/```(?:xml|svg|html)?/gi, "").replace(/```/g, "").trim();
+      parts.push({ type: "svg", content: cleanSvg });
       lastIndex = svgRegex.lastIndex;
     }
 
     if (lastIndex < rawText.length) {
-      parts.push({ type: "text", content: rawText.substring(lastIndex) });
+      const textContent = rawText.substring(lastIndex);
+      if (textContent.trim()) {
+        parts.push({ type: "text", content: textContent });
+      }
+    }
+
+    if (parts.length === 0 && rawText.trim()) {
+      parts.push({ type: "text", content: rawText });
     }
 
     return (
@@ -44,7 +57,7 @@ export const ProblemGuideMessageBubble: React.FC<ProblemGuideMessageBubbleProps>
           if (part.type === "svg") {
             return (
               <VectorDisplay
-                key={pIdx}
+                key={`vector-guide-${pIdx}`}
                 rawSvg={part.content}
                 index={pIdx}
                 isLightBg={true}
@@ -54,7 +67,7 @@ export const ProblemGuideMessageBubble: React.FC<ProblemGuideMessageBubbleProps>
 
           return (
             <div
-              key={pIdx}
+              key={`text-guide-${pIdx}`}
               className="leading-relaxed font-sans text-xs sm:text-sm whitespace-pre-wrap text-slate-900"
             >
               <MathRenderer text={part.content} isLightBg={true} />

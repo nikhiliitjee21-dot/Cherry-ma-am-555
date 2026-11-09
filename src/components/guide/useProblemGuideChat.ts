@@ -30,6 +30,7 @@ export function useProblemGuideChat({
   const [activeVoiceReplyContext, setActiveVoiceReplyContext] = useState("");
   const [activeVoiceProblemText, setActiveVoiceProblemText] = useState("");
   const [rawImageForCrop, setRawImageForCrop] = useState<string | null>(null);
+  const [persistedImage, setPersistedImage] = useState<{ base64: string; mimeType: string } | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
@@ -125,6 +126,7 @@ export function useProblemGuideChat({
     if (imagePreview) {
       base64Data = imagePreview.split(",")[1];
       mimeType = selectedImage?.type || "image/jpeg";
+      setPersistedImage({ base64: base64Data, mimeType });
     }
 
     const userMsg: ChatMessage = {
@@ -184,6 +186,8 @@ export function useProblemGuideChat({
             userMessage: queryText,
             imageBase64: base64Data,
             mimeType,
+            persistedImageBase64: persistedImage?.base64,
+            persistedMimeType: persistedImage?.mimeType,
             studentName,
             grade,
             subject,
@@ -240,6 +244,7 @@ export function useProblemGuideChat({
 
   const clearChat = () => {
     const firstName = studentName ? studentName.split(" ")[0] : "Student";
+    setPersistedImage(null);
     setMessages([
       {
         id: `init-guide-${Date.now()}`,
