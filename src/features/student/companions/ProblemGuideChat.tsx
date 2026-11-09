@@ -9,6 +9,7 @@ import { ProblemGuideMessageBubble } from "../../../components/guide/ProblemGuid
 import { ProblemGuideInputBar } from "../../../components/guide/ProblemGuideInputBar";
 import { SocraticHintLadder } from "../../../components/guide/SocraticHintLadder";
 import { ChapterNumericalsDrawer } from "../../../components/guide/ChapterNumericalsDrawer";
+import { RoughWorkScratchpad } from "../../../components/guide/RoughWorkScratchpad";
 import { useProblemGuideChat } from "../../../components/guide/useProblemGuideChat";
 
 export type { ProblemGuideChatProps };
@@ -28,6 +29,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [numericalsDrawerOpen, setNumericalsDrawerOpen] = useState(false);
+  const [roughWorkOpen, setRoughWorkOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -38,6 +40,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     imagePreview,
     isLoading,
     copiedId,
+    speakingMessageId,
     taraVoiceModalOpen,
     setTaraVoiceModalOpen,
     activeVoiceReplyContext,
@@ -54,6 +57,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     handleSendMessage,
     copyToClipboard,
     clearChat,
+    handleSpeechPlayback,
     handleStartTaraVoiceDiscussion,
   } = useProblemGuideChat({
     studentName,
@@ -82,6 +86,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
         onOpenNumericalsDrawer={() => setNumericalsDrawerOpen(true)}
         activeChapterName={activeChapterTitle}
+        onOpenRoughWork={() => setRoughWorkOpen(true)}
       />
 
       <SocraticHintLadder messages={messages} />
@@ -100,8 +105,10 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
               key={`guide-msg-${mIdx}-${msg.id || mIdx}`}
               msg={msg}
               copiedId={copiedId}
+              isSpeaking={speakingMessageId === msg.id}
               onCopy={copyToClipboard}
               onStartTaraVoiceDiscussion={handleStartTaraVoiceDiscussion}
+              onToggleSpeak={handleSpeechPlayback}
             />
           ))}
         </AnimatePresence>
@@ -183,6 +190,12 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         activeSubject={subject}
         activeDocumentName={activeDocument?.filename || activeDocument?.name}
         onSelectProblem={(text) => handleSendMessage(text)}
+      />
+
+      <RoughWorkScratchpad
+        isOpen={roughWorkOpen}
+        onClose={() => setRoughWorkOpen(false)}
+        onInsertToChat={(text) => handleSendMessage(text)}
       />
     </>
   );

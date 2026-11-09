@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowLeft, MoreVertical, Trash2, Sparkles, Volume2, Maximize2, Minimize2, BookOpen } from "lucide-react";
+import { ArrowLeft, MoreVertical, Trash2, Sparkles, Volume2, Maximize2, Minimize2, BookOpen, PenTool } from "lucide-react";
 
 export interface ProblemGuideHeaderProps {
   grade: string;
@@ -12,6 +12,7 @@ export interface ProblemGuideHeaderProps {
   onToggleFullscreen?: () => void;
   onOpenNumericalsDrawer?: () => void;
   activeChapterName?: string;
+  onOpenRoughWork?: () => void;
 }
 
 export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
@@ -25,6 +26,7 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
   onToggleFullscreen,
   onOpenNumericalsDrawer,
   activeChapterName,
+  onOpenRoughWork,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const activeSubjectLower = (subject || "").toLowerCase();
@@ -73,6 +75,18 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
 
         {/* Dropdown Menu & Voice Trigger */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onOpenRoughWork && (
+            <button
+              type="button"
+              onClick={onOpenRoughWork}
+              className="p-1.5 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer transition-all border border-white/25 shadow-xs"
+              title="Open Rough Work Scratchpad (रफ़ वर्क नोट / कैनवास)"
+              aria-label="Rough Work Scratchpad"
+            >
+              <PenTool className="w-4 h-4 text-white" />
+            </button>
+          )}
+
           {onToggleFullscreen && (
             <button
               type="button"
@@ -112,6 +126,19 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
 
             {showMenu && (
               <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-200 py-1.5 z-50 text-slate-800 text-xs">
+                {onOpenRoughWork && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowMenu(false);
+                      onOpenRoughWork();
+                    }}
+                    className="w-full px-4 py-2 text-left hover:bg-indigo-50 text-indigo-700 flex items-center gap-2 font-medium cursor-pointer"
+                  >
+                    <PenTool className="w-3.5 h-3.5" />
+                    <span>Rough Work Scratchpad</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   onClick={() => {

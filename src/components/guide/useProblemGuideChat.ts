@@ -25,6 +25,7 @@ export function useProblemGuideChat({
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [speakingMessageId, setSpeakingMessageId] = useState<string | null>(null);
 
   const [taraVoiceModalOpen, setTaraVoiceModalOpen] = useState(false);
   const [activeVoiceReplyContext, setActiveVoiceReplyContext] = useState("");
@@ -38,6 +39,15 @@ export function useProblemGuideChat({
 
   const storageKey = `cherry_guide_chat_${grade}_${subject || "general"}`;
   const imgStorageKey = `cherry_guide_img_${grade}_${subject || "general"}`;
+
+  // Cleanup speech synthesis on unmount
+  useEffect(() => {
+    return () => {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const firstName = studentName ? studentName.split(" ")[0] : "Student";
@@ -300,6 +310,10 @@ export function useProblemGuideChat({
     } catch (e) {
       console.warn("[Problem Guide] Error clearing cached chat:", e);
     }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingMessageId(null);
     setMessages([
       {
         id: `init-guide-${Date.now()}`,
@@ -311,7 +325,64 @@ export function useProblemGuideChat({
     addToast("Chat history reset", "info");
   };
 
+  const handleSpeechPlayback = (text: string, msgId: string) => {
+    if (speakingMessageId === msgId) {
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      setSpeakingMessageId(null);
+      return;
+    }
+
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      addToast("Audio playback not supported on this browser", "error");
+      return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    // Clean audio text from markdown, SVGs, LaTeX backslashes, and URLs
+    const cleanAudioText = text
+      .replace(/```[\s\S]*?```/g, "")
+      .replace(/<svg[\s\S]*?<\/svg>/gi, "")
+      .replace(/<[^>]+>/g, "")
+      .replace(/\\(?:frac|sqrt|times|cdot|approx|pm|div|degree|theta|alpha|beta|pi|mu|lambda|sigma|Omega|ohm|text)/g, " ")
+      .replace(/[*#_`~${}\\]/g, "")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+
+    if (!cleanAudioText) {
+      addToast("No audio text found to read", "info");
+      return;
+    }
+
+    const utterance = new SpeechSynthesisUtterance(cleanAudioText);
+    utterance.rate = 0.95;
+    utterance.pitch = 1.0;
+
+    const voices = window.speechSynthesis.getVoices();
+    const preferredVoice = voices.find(
+      (v) =>
+        v.lang.includes("hi-IN") ||
+        v.lang.includes("en-IN") ||
+        v.name.toLowerCase().includes("india") ||
+        v.name.toLowerCase().includes("hindi")
+    );
+    if (preferredVoice) utterance.voice = preferredVoice;
+
+    utterance.onend = () => setSpeakingMessageId(null);
+    utterance.onerror = () => setSpeakingMessageId(null);
+
+    setSpeakingMessageId(msgId);
+    window.speechSynthesis.speak(utterance);
+  };
+
   const handleStartTaraVoiceDiscussion = (replyText: string) => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+    setSpeakingMessageId(null);
     const latestUserMsg = [...messages].reverse().find((m) => m.sender === "user")?.text || "";
     setActiveVoiceReplyContext(replyText);
     setActiveVoiceProblemText(latestUserMsg);
@@ -326,6 +397,7 @@ export function useProblemGuideChat({
     imagePreview,
     isLoading,
     copiedId,
+    speakingMessageId,
     taraVoiceModalOpen,
     setTaraVoiceModalOpen,
     activeVoiceReplyContext,
@@ -342,6 +414,7 @@ export function useProblemGuideChat({
     handleSendMessage,
     copyToClipboard,
     clearChat,
+    handleSpeechPlayback,
     handleStartTaraVoiceDiscussion,
   };
 }

@@ -1,6 +1,6 @@
 import React from "react";
 import { motion } from "motion/react";
-import { Volume2, Copy, Check, CheckCheck } from "lucide-react";
+import { Volume2, VolumeX, Copy, Check, CheckCheck, Square } from "lucide-react";
 import { ChatMessage } from "./types";
 import { MathRenderer } from "../MathRenderer";
 import { VectorDisplay } from "../VectorDisplay";
@@ -8,15 +8,19 @@ import { VectorDisplay } from "../VectorDisplay";
 export interface ProblemGuideMessageBubbleProps {
   msg: ChatMessage;
   copiedId: string | null;
+  isSpeaking?: boolean;
   onCopy: (text: string, id: string) => void;
   onStartTaraVoiceDiscussion: (text: string) => void;
+  onToggleSpeak?: (text: string, id: string) => void;
 }
 
 export const ProblemGuideMessageBubble: React.FC<ProblemGuideMessageBubbleProps> = ({
   msg,
   copiedId,
+  isSpeaking = false,
   onCopy,
   onStartTaraVoiceDiscussion,
+  onToggleSpeak,
 }) => {
   const isUser = msg.sender === "user";
 
@@ -147,6 +151,32 @@ export const ProblemGuideMessageBubble: React.FC<ProblemGuideMessageBubbleProps>
               <span className="font-mono text-[9px]">Socratic Guidance</span>
 
               <div className="flex items-center gap-1.5">
+                {/* Instant Inline TTS Read-Aloud */}
+                {onToggleSpeak && (
+                  <button
+                    type="button"
+                    onClick={() => onToggleSpeak(msg.text, msg.id)}
+                    className={`flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold text-[11px] transition-all cursor-pointer shadow-2xs active:scale-95 ${
+                      isSpeaking
+                        ? "bg-rose-50 text-rose-600 border border-rose-200 animate-pulse font-bold"
+                        : "bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200"
+                    }`}
+                    title={isSpeaking ? "Stop speech audio" : "Listen (तारा मैम की आवाज में सुनें)"}
+                  >
+                    {isSpeaking ? (
+                      <>
+                        <Square className="w-3 h-3 fill-rose-600 text-rose-600" />
+                        <span>Stop</span>
+                      </>
+                    ) : (
+                      <>
+                        <Volume2 className="w-3.5 h-3.5 text-slate-600" />
+                        <span>Listen</span>
+                      </>
+                    )}
+                  </button>
+                )}
+
                 {/* Live Voice Discussion Trigger */}
                 <button
                   type="button"
