@@ -8,6 +8,9 @@ import {
   Trophy,
   Copy,
   Check,
+  ChevronDown,
+  ChevronUp,
+  FileCode,
 } from "lucide-react";
 import { MathRenderer } from "../MathRenderer";
 
@@ -16,7 +19,7 @@ interface GuideStructuredMessageRendererProps {
 }
 
 interface SectionBlock {
-  type: "breakdown" | "concept" | "action" | "tip" | "general";
+  type: "breakdown" | "concept" | "action" | "tip" | "detailed" | "general";
   title?: string;
   body: string;
 }
@@ -92,6 +95,94 @@ export const StepBadge: React.FC<{ label: string }> = ({ label }) => {
   );
 };
 
+// Reusable Collapsible Structured Section Card
+interface CollapsibleCardProps {
+  title?: string;
+  defaultFallbackTitle: string;
+  badgeLabel: string;
+  icon: React.ReactNode;
+  bgClasses: string;
+  borderClasses: string;
+  badgeClasses: string;
+  accentColor: string;
+  defaultCollapsed?: boolean;
+  children: React.ReactNode;
+}
+
+const CollapsibleCard: React.FC<CollapsibleCardProps> = ({
+  title,
+  defaultFallbackTitle,
+  badgeLabel,
+  icon,
+  bgClasses,
+  borderClasses,
+  badgeClasses,
+  accentColor,
+  defaultCollapsed = false,
+  children,
+}) => {
+  const [collapsed, setCollapsed] = useState(defaultCollapsed);
+
+  // Render title with StepBadge if "Step \d+" is found
+  const renderTitle = (rawTitle: string, fallback: string) => {
+    const stepMatch = rawTitle.match(/(?:Step|चरण)\s*\d+/i);
+    if (stepMatch) {
+      const stepStr = stepMatch[0];
+      const cleanTitle = rawTitle.replace(stepMatch[0], "").replace(/^[(\s:-]+|[)\s:-]+$/g, "").trim();
+      return (
+        <span className="flex items-center gap-1.5 flex-wrap">
+          <StepBadge label={stepStr} />
+          <span>{cleanTitle || fallback}</span>
+        </span>
+      );
+    }
+    return <span>{rawTitle || fallback}</span>;
+  };
+
+  return (
+    <div
+      className={`${bgClasses} ${borderClasses} rounded-2xl p-3.5 sm:p-4 text-left shadow-2xs transition-all duration-200`}
+    >
+      <div className="flex items-center justify-between gap-2 cursor-pointer select-none" onClick={() => setCollapsed(!collapsed)}>
+        <div className="flex items-center gap-2 min-w-0">
+          <div className="w-6 h-6 rounded-lg bg-white/90 text-slate-800 flex items-center justify-center text-xs shrink-0 shadow-2xs">
+            {icon}
+          </div>
+          <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 truncate">
+            {renderTitle(title || "", defaultFallbackTitle)}
+          </h4>
+        </div>
+
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span className={`text-[9px] font-mono px-2 py-0.5 rounded-full font-semibold uppercase tracking-wider ${badgeClasses}`}>
+            {badgeLabel}
+          </span>
+          <button
+            type="button"
+            className="p-1 text-slate-400 hover:text-slate-700 rounded-md hover:bg-black/5 transition-colors cursor-pointer"
+            title={collapsed ? "Expand section" : "Collapse section"}
+          >
+            {collapsed ? <ChevronDown className="w-3.5 h-3.5" /> : <ChevronUp className="w-3.5 h-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      {!collapsed ? (
+        <div className="mt-2.5 pt-2 border-t border-black/5 space-y-2">
+          {children}
+        </div>
+      ) : (
+        <div
+          className="mt-1 text-[11px] text-slate-500 italic cursor-pointer hover:underline"
+          onClick={() => setCollapsed(false)}
+        >
+          Click to view details...
+        </div>
+      )}
+    </div>
+  );
+};
+
 export const GuideStructuredMessageRenderer: React.FC<GuideStructuredMessageRendererProps> = ({
   content,
 }) => {
@@ -137,6 +228,10 @@ export const GuideStructuredMessageRenderer: React.FC<GuideStructuredMessageRend
       ) {
         type = "breakdown";
       } else if (
+        /detailed|derivation|calculation|विस्तृत|deep dive|full step/i.test(titleLower)
+      ) {
+        type = "detailed";
+      } else if (
         /concept|formula|principle|सूत्र|सिद्धांत|law|equation/i.test(titleLower)
       ) {
         type = "concept";
@@ -162,25 +257,8 @@ export const GuideStructuredMessageRenderer: React.FC<GuideStructuredMessageRend
 
   const sections = parseSections(content);
 
-  // Helper to render title with step badge if present
-  const renderTitle = (title: string, defaultFallback: string) => {
-    const stepMatch = title.match(/(?:Step|चरण)\s*\d+/i);
-    if (stepMatch) {
-      const stepStr = stepMatch[0];
-      const cleanTitle = title.replace(stepMatch[0], "").replace(/^[(\s:-]+|[)\s:-]+$/g, "").trim();
-      return (
-        <span className="flex items-center gap-1.5 flex-wrap">
-          <StepBadge label={stepStr} />
-          <span>{cleanTitle || defaultFallback}</span>
-        </span>
-      );
-    }
-    return <span>{title || defaultFallback}</span>;
-  };
-
   // Helper to parse body text for display formulas ($$...$$) vs normal lines
   const renderBodyWithFormulaCards = (bodyText: string) => {
-    // Regex matching display math blocks $$...$$ or \[...\]
     const displayMathRegex = /(\$\$[\s\S]*?\$\$|\\\[[\s\S]*?\\\])/g;
     const segments: Array<{ isFormula: boolean; text: string }> = [];
     let lastIndex = 0;
@@ -286,7 +364,7 @@ export const GuideStructuredMessageRenderer: React.FC<GuideStructuredMessageRend
           return (
             <div
               key={`bullet-${idx}`}
-              className="flex items-start gap-2.5 bg-white/75 rounded-xl p-2.5 sm:p-3 border border-slate-200/70 shadow-2xs text-left transition-all hover:bg-white"
+              className="flex items-start gap-2.5 bg-white/80 rounded-xl p-2.5 sm:p-3 border border-slate-200/70 shadow-2xs text-left transition-all hover:bg-white"
             >
               {stepPrefix ? (
                 <StepBadge label={stepPrefix} />
@@ -310,97 +388,96 @@ export const GuideStructuredMessageRenderer: React.FC<GuideStructuredMessageRend
       {sections.map((sec, idx) => {
         if (sec.type === "breakdown") {
           return (
-            <div
+            <CollapsibleCard
               key={`sec-${idx}`}
-              className="bg-indigo-50/70 border border-indigo-200/90 rounded-2xl p-3.5 sm:p-4 text-left space-y-2.5 shadow-2xs"
+              title={sec.title}
+              defaultFallbackTitle="Problem Breakdown"
+              badgeLabel="DECONSTRUCT"
+              icon={<Compass className="w-3.5 h-3.5 text-[#796AEF]" />}
+              bgClasses="bg-indigo-50/70"
+              borderClasses="border border-indigo-200/90"
+              badgeClasses="bg-indigo-200/70 text-indigo-900"
+              accentColor="bg-[#796AEF]"
+              defaultCollapsed={false}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-lg bg-[#796AEF] text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
-                    <Compass className="w-3.5 h-3.5" />
-                  </div>
-                  <h4 className="text-xs sm:text-[13px] font-bold text-indigo-950 truncate">
-                    {renderTitle(sec.title || "", "Problem Breakdown")}
-                  </h4>
-                </div>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-indigo-200/70 text-indigo-800 font-semibold uppercase tracking-wider shrink-0">
-                  DECONSTRUCT
-                </span>
-              </div>
               {renderSectionBody(sec.body, "bg-[#796AEF]")}
-            </div>
+            </CollapsibleCard>
           );
         }
 
         if (sec.type === "concept") {
           return (
-            <div
+            <CollapsibleCard
               key={`sec-${idx}`}
-              className="bg-amber-50/70 border border-amber-200 rounded-2xl p-3.5 sm:p-4 text-left space-y-2.5 shadow-2xs"
+              title={sec.title}
+              defaultFallbackTitle="Core Concept & Formula"
+              badgeLabel="FORMULA"
+              icon={<Lightbulb className="w-3.5 h-3.5 text-amber-600" />}
+              bgClasses="bg-amber-50/70"
+              borderClasses="border border-amber-200"
+              badgeClasses="bg-amber-200/70 text-amber-900"
+              accentColor="bg-amber-500"
+              defaultCollapsed={false}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
-                    <Lightbulb className="w-3.5 h-3.5" />
-                  </div>
-                  <h4 className="text-xs sm:text-[13px] font-bold text-amber-950 truncate">
-                    {renderTitle(sec.title || "", "Core Concept & Formula")}
-                  </h4>
-                </div>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-amber-200/70 text-amber-800 font-semibold uppercase tracking-wider shrink-0">
-                  FORMULA
-                </span>
-              </div>
               {renderSectionBody(sec.body, "bg-amber-500")}
-            </div>
+            </CollapsibleCard>
+          );
+        }
+
+        if (sec.type === "detailed") {
+          return (
+            <CollapsibleCard
+              key={`sec-${idx}`}
+              title={sec.title}
+              defaultFallbackTitle="Detailed Calculation Steps"
+              badgeLabel="DEEP DIVE"
+              icon={<FileCode className="w-3.5 h-3.5 text-blue-600" />}
+              bgClasses="bg-blue-50/60"
+              borderClasses="border border-blue-200"
+              badgeClasses="bg-blue-200/70 text-blue-900"
+              accentColor="bg-blue-600"
+              defaultCollapsed={true} // Collapsed by default to avoid wall of text
+            >
+              {renderSectionBody(sec.body, "bg-blue-600")}
+            </CollapsibleCard>
           );
         }
 
         if (sec.type === "action") {
           return (
-            <div
+            <CollapsibleCard
               key={`sec-${idx}`}
-              className="bg-emerald-50/70 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 text-left space-y-2.5 shadow-2xs"
+              title={sec.title}
+              defaultFallbackTitle="Your Turn / Next Step"
+              badgeLabel="TRY THIS"
+              icon={<Footprints className="w-3.5 h-3.5 text-emerald-600" />}
+              bgClasses="bg-emerald-50/70"
+              borderClasses="border border-emerald-200"
+              badgeClasses="bg-emerald-200/70 text-emerald-900"
+              accentColor="bg-emerald-600"
+              defaultCollapsed={false}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
-                    <Footprints className="w-3.5 h-3.5" />
-                  </div>
-                  <h4 className="text-xs sm:text-[13px] font-bold text-emerald-950 truncate">
-                    {renderTitle(sec.title || "", "Your Turn / Next Step")}
-                  </h4>
-                </div>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-emerald-200/70 text-emerald-800 font-semibold uppercase tracking-wider shrink-0">
-                  TRY THIS
-                </span>
-              </div>
               {renderSectionBody(sec.body, "bg-emerald-600")}
-            </div>
+            </CollapsibleCard>
           );
         }
 
         if (sec.type === "tip") {
           return (
-            <div
+            <CollapsibleCard
               key={`sec-${idx}`}
-              className="bg-rose-50/70 border border-rose-200 rounded-2xl p-3.5 sm:p-4 text-left space-y-2.5 shadow-2xs"
+              title={sec.title}
+              defaultFallbackTitle="Exam Pro-Tip"
+              badgeLabel="PRO-TIP"
+              icon={<Trophy className="w-3.5 h-3.5 text-rose-600" />}
+              bgClasses="bg-rose-50/70"
+              borderClasses="border border-rose-200"
+              badgeClasses="bg-rose-200/70 text-rose-900"
+              accentColor="bg-rose-600"
+              defaultCollapsed={false}
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs shrink-0 shadow-xs">
-                    <Trophy className="w-3.5 h-3.5" />
-                  </div>
-                  <h4 className="text-xs sm:text-[13px] font-bold text-rose-950 truncate">
-                    {renderTitle(sec.title || "", "Exam Pro-Tip")}
-                  </h4>
-                </div>
-                <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-rose-200/70 text-rose-800 font-semibold uppercase tracking-wider shrink-0">
-                  PRO-TIP
-                </span>
-              </div>
               {renderSectionBody(sec.body, "bg-rose-600")}
-            </div>
+            </CollapsibleCard>
           );
         }
 
@@ -412,7 +489,7 @@ export const GuideStructuredMessageRenderer: React.FC<GuideStructuredMessageRend
           >
             {sec.title && (
               <h4 className="text-xs sm:text-[13px] font-bold text-slate-900 mb-1.5 flex items-center gap-1">
-                {renderTitle(sec.title, "")}
+                <span>{sec.title}</span>
               </h4>
             )}
             <MathRenderer text={sec.body} isLightBg={true} />
