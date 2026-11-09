@@ -75,7 +75,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     initialTopic || (typeof chapters?.[0] === "string" ? chapters[0] : chapters?.[0]?.name);
 
   const innerChat = (
-    <div className={`w-full ${isModal ? "max-w-md sm:max-w-xl h-[100dvh] sm:h-[92vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl" : "h-full rounded-3xl border border-slate-200/90 shadow-lg"} overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative`}>
+    <div className={`w-full ${isModal ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl h-[100dvh] sm:h-[95vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl" : "h-full rounded-3xl border border-slate-200/90 shadow-lg"} overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative`}>
       <ProblemGuideHeader
         grade={grade}
         subject={subject}

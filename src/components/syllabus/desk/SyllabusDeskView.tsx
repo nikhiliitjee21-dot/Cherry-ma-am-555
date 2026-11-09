@@ -118,6 +118,28 @@ export const SyllabusDeskView: React.FC<SyllabusDeskModernProps> = (props) => {
     );
   }
 
+  // Dedicated Full-Page View for Problem Guide (Socratic Guide Studio)
+  if (effectiveUploadMode === "guide" || effectiveUploadMode === "socratic") {
+    return (
+      <ProblemGuideChat
+        studentName={studentDetails?.name || "Scholar"}
+        grade={studentDetails?.grade || "Class 10"}
+        subject={effectiveSubject}
+        board={studentDetails?.board || "CBSE"}
+        mediumOfLearning={studentDetails?.mediumOfLearning}
+        embedded={false}
+        activeDocument={activeDocument}
+        chapters={chapters}
+        initialTopic={cheatsheetTopic || chapters?.[0]?.name}
+        addToast={addToast || (() => {})}
+        onClose={() => {
+          handleSetUploadMode("explain");
+          addToast?.("Exited Problem Guide", "info");
+        }}
+      />
+    );
+  }
+
   return (
     <div className="flex-1 w-full h-full min-h-0 overflow-y-auto bg-[#F6F7FB] px-3.5 py-4 sm:p-6 flex flex-col gap-4 max-w-lg mx-auto">
       {/* 1. Top Uniform Header & Active Study Room Passport */}
@@ -163,24 +185,7 @@ export const SyllabusDeskView: React.FC<SyllabusDeskModernProps> = (props) => {
       />
 
       {/* 4. Dynamic Ingest & Studio Workspace Container */}
-      {effectiveUploadMode === "guide" || effectiveUploadMode === "socratic" ? (
-        <ProblemGuideChat
-          studentName={studentDetails?.name || "Scholar"}
-          grade={studentDetails?.grade || "Class 10"}
-          subject={effectiveSubject}
-          board={studentDetails?.board || "CBSE"}
-          mediumOfLearning={studentDetails?.mediumOfLearning}
-          embedded={true}
-          activeDocument={activeDocument}
-          chapters={chapters}
-          initialTopic={cheatsheetTopic || chapters?.[0]?.name}
-          addToast={addToast || (() => {})}
-          onClose={() => {
-            handleSetUploadMode("explain");
-            addToast?.("Exited Problem Guide", "info");
-          }}
-        />
-      ) : effectiveUploadMode === "homework" ? (
+      {effectiveUploadMode === "homework" ? (
         <HomeworkMaker
           studentName={studentDetails?.name || "Scholar"}
           grade={studentDetails?.grade || "Class 10"}
