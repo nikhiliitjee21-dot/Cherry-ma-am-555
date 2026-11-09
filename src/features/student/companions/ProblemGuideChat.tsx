@@ -10,6 +10,7 @@ import { ProblemGuideInputBar } from "../../../components/guide/ProblemGuideInpu
 import { SocraticHintLadder } from "../../../components/guide/SocraticHintLadder";
 import { ChapterNumericalsDrawer } from "../../../components/guide/ChapterNumericalsDrawer";
 import { RoughWorkScratchpad } from "../../../components/guide/RoughWorkScratchpad";
+import { GuideQuickReplyChips } from "../../../components/guide/GuideQuickReplyChips";
 import { useProblemGuideChat } from "../../../components/guide/useProblemGuideChat";
 
 export type { ProblemGuideChatProps };
@@ -141,6 +142,17 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         )}
 
         <div ref={chatBottomRef} />
+      </div>
+
+      {/* Smart Quick-Reply Suggestion Chips */}
+      <div className="px-3 py-1 bg-white/90 border-t border-slate-200/60 shrink-0">
+        <GuideQuickReplyChips
+          lastMessage={messages.length > 0 ? messages[messages.length - 1] : null}
+          isLoading={isLoading}
+          onSelectPrompt={handleSendMessage}
+          onOpenRoughWork={() => setRoughWorkOpen(true)}
+          onClearChat={clearChat}
+        />
       </div>
 
       <ProblemGuideInputBar
