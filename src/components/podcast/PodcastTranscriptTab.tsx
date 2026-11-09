@@ -4,7 +4,7 @@
  */
 import React from "react";
 import { Copy } from "lucide-react";
-import { AudioPodcastData } from "../../types";
+import { AudioPodcastData, PodcastInterruptionTurn } from "../../types";
 import { getIntentBadge } from "./podcastPlayerTypes";
 
 interface PodcastTranscriptTabProps {
@@ -14,6 +14,7 @@ interface PodcastTranscriptTabProps {
   transcriptScrollRef: React.RefObject<HTMLDivElement | null>;
   onSelectSegment: (idx: number) => void;
   onCopyTranscript: () => void;
+  interruptionTurns?: PodcastInterruptionTurn[];
 }
 
 export const PodcastTranscriptTab: React.FC<PodcastTranscriptTabProps> = ({
@@ -23,6 +24,7 @@ export const PodcastTranscriptTab: React.FC<PodcastTranscriptTabProps> = ({
   transcriptScrollRef,
   onSelectSegment,
   onCopyTranscript,
+  interruptionTurns,
 }) => {
   return (
     <div
@@ -41,6 +43,43 @@ export const PodcastTranscriptTab: React.FC<PodcastTranscriptTabProps> = ({
           <span>Copy All</span>
         </button>
       </div>
+
+      {/* LIVE INTERACTIVE Q&A SECTION */}
+      {interruptionTurns && interruptionTurns.length > 0 && (
+        <div id="interactive-qa-transcript-block" className="space-y-2 mb-2">
+          <div className="flex items-center gap-1.5 text-[11px] font-extrabold text-amber-900 bg-amber-50/80 px-2.5 py-1 rounded-xl border border-amber-200/90">
+            <span>✋</span>
+            <span>Live Interactive Q&A ({interruptionTurns.length})</span>
+          </div>
+
+          {interruptionTurns.map((turn) => (
+            <div
+              key={turn.id}
+              className="p-3 rounded-2xl bg-gradient-to-r from-amber-50/70 via-orange-50/50 to-amber-50/70 border border-amber-200/90 text-left space-y-1.5 shadow-2xs"
+            >
+              <div className="flex items-center justify-between text-[10px]">
+                <span className="font-extrabold text-amber-900 flex items-center gap-1">
+                  <span>🙋 Student Doubt</span>
+                </span>
+                <span className="text-slate-400 text-[9px]">
+                  {new Date(turn.timestamp).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+                </span>
+              </div>
+              <p className="text-xs font-semibold text-slate-900 italic">
+                "{turn.question}"
+              </p>
+              <div className="pt-1.5 border-t border-amber-200/70">
+                <span className="text-[10px] font-extrabold text-indigo-950 block mb-0.5">
+                  👩‍🏫 {podcast.hosts?.mentorName || "Cherry Ma'am"}:
+                </span>
+                <p className="text-xs text-slate-800 leading-relaxed">
+                  {turn.answer}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {podcast.segments.map((seg, idx) => {
         const isActive = idx === currentSegmentIndex;

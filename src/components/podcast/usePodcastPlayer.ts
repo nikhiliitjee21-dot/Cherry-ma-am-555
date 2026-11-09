@@ -3,7 +3,7 @@
  * Modular hook managing DualVoiceAudioEngine, offline persistence, playback state, and actions
  */
 import { useState, useEffect, useRef } from "react";
-import { AudioPodcastData, PodcastSegment, PodcastAudioEngineMode } from "../../types";
+import { AudioPodcastData, PodcastSegment, PodcastAudioEngineMode, PodcastInterruptionTurn } from "../../types";
 import { PodcastPlayerTab } from "./podcastPlayerTypes";
 import { usePodcastOfflineSync } from "./hooks/usePodcastOfflineSync";
 import { usePodcastAudioEngine } from "./hooks/usePodcastAudioEngine";
@@ -35,6 +35,10 @@ export function usePodcastPlayer({
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0);
   const [isMuted, setIsMuted] = useState<boolean>(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isInterruptOpen, setIsInterruptOpen] = useState<boolean>(false);
+  const [interruptionTurns, setInterruptionTurns] = useState<PodcastInterruptionTurn[]>(
+    podcast?.interactiveTurns || []
+  );
 
   const transcriptScrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -91,6 +95,8 @@ export function usePodcastPlayer({
     if (isOpen && podcast) {
       setCurrentSegmentIndex(0);
       setIsPlaying(false);
+      setIsInterruptOpen(false);
+      setInterruptionTurns(podcast.interactiveTurns || []);
       setActiveTab("player");
       resetOfflineState();
 
@@ -99,6 +105,7 @@ export function usePodcastPlayer({
       });
     } else if (!isOpen) {
       setIsPlaying(false);
+      setIsInterruptOpen(false);
     }
   }, [isOpen, podcast?.id]);
 
@@ -217,7 +224,7 @@ export function usePodcastPlayer({
 
   const handleCopyTranscript = () => {
     if (!podcast) return;
-    copyPodcastTranscript(podcast, () => {
+    copyPodcastTranscript({ ...podcast, interactiveTurns: interruptionTurns }, () => {
       setCopiedId("full");
       setTimeout(() => setCopiedId(null), 2000);
     });
@@ -225,19 +232,19 @@ export function usePodcastPlayer({
 
   const handleDownloadTakeawaysAndTranscript = () => {
     if (!podcast) return;
-    downloadPodcastTakeawaysAndTranscript(podcast);
+    downloadPodcastTakeawaysAndTranscript({ ...podcast, interactiveTurns: interruptionTurns });
   };
 
   const handleDownloadAudioWav = async () => {
     if (!podcast) return;
     const existingAudios = engineGetAudioUrlCache();
-    await downloadAudioWav(podcast, existingAudios);
+    await downloadAudioWav({ ...podcast, interactiveTurns: interruptionTurns }, existingAudios);
   };
 
   const handleSaveOffline = async () => {
     if (!podcast) return;
     const existingAudios = engineGetAudioUrlCache();
-    await saveOffline(podcast, existingAudios, (audios) => {
+    await saveOffline({ ...podcast, interactiveTurns: interruptionTurns }, existingAudios, (audios) => {
       engineLoadOfflineAudios(audios);
     });
   };
@@ -245,6 +252,41 @@ export function usePodcastPlayer({
   const handleDeleteOffline = async () => {
     if (!podcast) return;
     await deleteOffline(podcast.id);
+  };
+
+  const [isSubmittingDoubt, setIsSubmittingDoubt] = useState<boolean>(false);
+  const [activeDoubtNotice, setActiveDoubtNotice] = useState<string | null>(null);
+
+  const handleOpenInterrupt = () => {
+    if (isPlaying) {
+      enginePause();
+      setIsPlaying(false);
+    }
+    setIsInterruptOpen(true);
+  };
+
+  const handleCloseInterrupt = () => {
+    setIsInterruptOpen(false);
+  };
+
+  const handleResumePlayback = () => {
+    setIsInterruptOpen(false);
+    enginePlay();
+    setIsPlaying(true);
+  };
+
+  const handleSubmitDoubt = async (doubtText: string) => {
+    setIsSubmittingDoubt(true);
+    const newTurn: PodcastInterruptionTurn = {
+      id: `turn_${Date.now()}`,
+      question: doubtText,
+      answer: `Thanks for asking! Let me break that down for you.`,
+      speaker: "student",
+      timestamp: Date.now(),
+    };
+    setInterruptionTurns((prev) => [...prev, newTurn]);
+    setIsSubmittingDoubt(false);
+    setIsInterruptOpen(false);
   };
 
   const progressPercent =
@@ -272,6 +314,15 @@ export function usePodcastPlayer({
     totalSegments,
     progressPercent,
     transcriptScrollRef,
+    isInterruptOpen,
+    interruptionTurns,
+    setInterruptionTurns,
+    isSubmittingDoubt,
+    activeDoubtNotice,
+    handleSubmitDoubt,
+    handleOpenInterrupt,
+    handleCloseInterrupt,
+    handleResumePlayback,
     handleTogglePlay,
     handleNextSegment,
     handlePrevSegment,

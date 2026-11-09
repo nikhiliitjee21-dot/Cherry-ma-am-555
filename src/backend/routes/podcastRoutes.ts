@@ -3,6 +3,7 @@ import {
   generatePodcastHandler,
   synthesizeSpeechHandler,
   synthesizeFullPodcastHandler,
+  answerPodcastDoubtHandler,
 } from "../controllers/podcastController";
 
 const router = Router();
@@ -15,5 +16,8 @@ router.post("/api/synthesize-speech", synthesizeSpeechHandler);
 
 // Batch full-podcast audio stitcher & offline downloader (.wav)
 router.post("/api/synthesize-full-podcast", synthesizeFullPodcastHandler);
+
+// Live student doubt answer & voice synthesis during podcast interruption
+router.post("/api/podcast-interruption", answerPodcastDoubtHandler);
 
 export default router;

@@ -36,6 +36,16 @@ export interface PodcastSegment {
   [key: string]: any;
 }
 
+export interface PodcastInterruptionTurn {
+  id: string;
+  question: string;
+  answer: string;
+  speaker: "student" | "mentor";
+  timestamp: number;
+  audioUrl?: string;
+  createdAt?: number;
+}
+
 export interface AudioPodcastData {
   id?: string;
   title: string;
@@ -60,6 +70,8 @@ export interface AudioPodcastData {
   };
   audioUrl?: string;
   createdAt?: string | number;
+  enableInteractiveMode?: boolean;
+  interactiveTurns?: PodcastInterruptionTurn[];
   [key: string]: any;
 }
 

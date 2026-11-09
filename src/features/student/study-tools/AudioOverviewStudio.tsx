@@ -106,6 +106,8 @@ export function AudioOverviewStudio({
         hostPair={studio.hostPair}
         setHostPair={studio.setHostPair}
         resolvedLanguage={studio.resolvedLanguage}
+        enableInteractiveMode={studio.enableInteractiveMode}
+        setEnableInteractiveMode={studio.setEnableInteractiveMode}
         onSelectCherry={() => {
           studio.setHostPair("cherry_riya");
           addToast("Selected: Cherry Ma'am & Riya (Real Human Voice) 👩‍🏫", "info");

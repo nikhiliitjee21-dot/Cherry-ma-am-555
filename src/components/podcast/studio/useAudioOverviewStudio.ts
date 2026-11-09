@@ -49,6 +49,7 @@ export function useAudioOverviewStudio({
   const [isGenerating, setIsGenerating] = useState<boolean>(false);
   const [generationStep, setGenerationStep] = useState<string>("");
   const [generatedPodcast, setGeneratedPodcast] = useState<AudioPodcastData | null>(null);
+  const [enableInteractiveMode, setEnableInteractiveMode] = useState<boolean>(true);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -207,6 +208,7 @@ export function useAudioOverviewStudio({
         hostPair,
       });
 
+      podcastData.enableInteractiveMode = enableInteractiveMode;
       setGeneratedPodcast(podcastData);
       setGenerationStep("🎙️ Synthesizing 24kHz Seamless Audio (Zero Gap)...");
 
@@ -237,6 +239,7 @@ export function useAudioOverviewStudio({
           hostPair,
           episodeType
         );
+        fallbackPodcast.enableInteractiveMode = enableInteractiveMode;
         setGeneratedPodcast(fallbackPodcast);
         setGenerationStep("🎙️ Synthesizing 24kHz Seamless Audio...");
         try {
@@ -293,5 +296,7 @@ export function useAudioOverviewStudio({
     handleGeneratePodcast,
     handleDeleteOfflineRecord,
     handleDownloadOfflineRecordWav,
+    enableInteractiveMode,
+    setEnableInteractiveMode,
   };
 }

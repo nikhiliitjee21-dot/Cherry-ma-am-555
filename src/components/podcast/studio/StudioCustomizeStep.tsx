@@ -16,6 +16,8 @@ interface StudioCustomizeStepProps {
   resolvedLanguage: PodcastLanguage;
   onSelectCherry: () => void;
   onSelectAarav: () => void;
+  enableInteractiveMode?: boolean;
+  setEnableInteractiveMode?: (enabled: boolean) => void;
 }
 
 export const StudioCustomizeStep: React.FC<StudioCustomizeStepProps> = ({
@@ -26,6 +28,8 @@ export const StudioCustomizeStep: React.FC<StudioCustomizeStepProps> = ({
   resolvedLanguage,
   onSelectCherry,
   onSelectAarav,
+  enableInteractiveMode = true,
+  setEnableInteractiveMode,
 }) => {
   const episodeFormats = [
     {
@@ -212,6 +216,47 @@ export const StudioCustomizeStep: React.FC<StudioCustomizeStepProps> = ({
             </div>
           </button>
         </div>
+      </div>
+
+      {/* Optional Interactive Doubt Interruption Toggle */}
+      <div
+        id="studio-interactive-mode-toggle"
+        className="p-3 rounded-2xl bg-gradient-to-r from-amber-50/70 via-orange-50/60 to-amber-50/70 border border-amber-200/90 flex items-center justify-between gap-3 shadow-2xs"
+      >
+        <div className="flex items-start gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-amber-100/90 text-amber-800 flex items-center justify-center text-base shrink-0 mt-0.5 shadow-2xs">
+            ✋
+          </div>
+          <div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-bold text-slate-800">
+                Interactive Doubt Interrupt
+              </span>
+              <span className="text-[9px] bg-amber-200/90 text-amber-900 font-extrabold px-1.5 py-0.2 rounded-full">
+                Optional
+              </span>
+            </div>
+            <p className="text-[10.5px] text-slate-600 leading-snug mt-0.5">
+              बातचीत में हिस्सा लें — पॉडकास्ट सुनते वक्त हाथ उठाकर Cherry Ma'am से सीधे सवाल पूछें।
+            </p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setEnableInteractiveMode?.(!enableInteractiveMode)}
+          className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-hidden ${
+            enableInteractiveMode ? "bg-[#796AEF]" : "bg-slate-300"
+          }`}
+          role="switch"
+          aria-checked={enableInteractiveMode}
+        >
+          <span
+            className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow-md ring-0 transition duration-200 ease-in-out ${
+              enableInteractiveMode ? "translate-x-5" : "translate-x-0"
+            }`}
+          />
+        </button>
       </div>
 
       {/* Profile Language Auto-Sync Indicator */}

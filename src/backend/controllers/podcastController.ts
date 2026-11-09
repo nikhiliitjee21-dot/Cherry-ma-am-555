@@ -5,6 +5,7 @@ import {
   synthesizeSpeechSegment,
   stitchFullPodcastAudio,
 } from "../services/speechStitcherService";
+import { answerPodcastDoubt } from "../services/podcastInterruptionService";
 
 /**
  * Controller for generating a 2-host Socratic audio overview podcast script.
@@ -126,3 +127,43 @@ export async function synthesizeFullPodcastHandler(req: Request, res: Response) 
     });
   }
 }
+
+/**
+ * Controller for answering live student doubt during podcast interruption.
+ */
+export async function answerPodcastDoubtHandler(req: Request, res: Response) {
+  const {
+    topic = "Academic Topic",
+    currentTurnText = "",
+    doubtText = "",
+    mentorName = "Cherry Ma'am",
+    hostPair = "cherry_riya",
+    language = "Hinglish",
+  } = req.body;
+
+  if (!doubtText || typeof doubtText !== "string" || doubtText.trim().length === 0) {
+    return res.status(400).json({ success: false, error: "Doubt text is required" });
+  }
+
+  const apiKey = resolveApiKey(req);
+
+  try {
+    const result = await answerPodcastDoubt({
+      topic,
+      currentTurnText,
+      doubtText,
+      mentorName,
+      hostPair,
+      language,
+      apiKey,
+    });
+    return res.json(result);
+  } catch (err: any) {
+    console.error("[Podcast Controller] Error in answerPodcastDoubtHandler:", err);
+    return res.json({
+      success: false,
+      error: err?.message || "Failed to resolve doubt",
+    });
+  }
+}
+

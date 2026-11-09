@@ -69,3 +69,42 @@ export async function generateAudioPodcast(params: {
   savePodcastLocally(procedural);
   return procedural;
 }
+
+export async function askPodcastDoubt(params: {
+  topic: string;
+  currentTurnText?: string;
+  doubtText: string;
+  mentorName?: string;
+  hostPair?: string;
+  language?: string;
+}): Promise<{
+  success: boolean;
+  answerText: string;
+  audioBase64?: string;
+  mimeType?: string;
+  durationSec?: number;
+  mentorName: string;
+}> {
+  try {
+    const res = await apiFetch("/api/podcast-interruption", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(params),
+    });
+    if (res.ok) {
+      const data = await res.json();
+      if (data.success && data.answerText) {
+        return data;
+      }
+    }
+  } catch (e) {
+    console.warn("[askPodcastDoubt] API failed, falling back:", e);
+  }
+
+  // Fallback
+  return {
+    success: true,
+    answerText: `Great question, beta! In ${params.topic}, always remember to look at the fundamental principles. Let's resume the podcast to hear how Riya and I explore this further!`,
+    mentorName: params.mentorName || "Cherry Ma'am",
+  };
+}

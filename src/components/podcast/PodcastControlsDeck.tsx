@@ -35,6 +35,8 @@ interface PodcastControlsDeckProps {
   onNextSegment: () => void;
   onForward10: () => void;
   onToggleMute: () => void;
+  isInteractiveEnabled?: boolean;
+  onOpenInterrupt?: () => void;
 }
 
 export const PodcastControlsDeck: React.FC<PodcastControlsDeckProps> = ({
@@ -54,6 +56,8 @@ export const PodcastControlsDeck: React.FC<PodcastControlsDeckProps> = ({
   onNextSegment,
   onForward10,
   onToggleMute,
+  isInteractiveEnabled = true,
+  onOpenInterrupt,
 }) => {
   return (
     <div className="space-y-4">
@@ -104,6 +108,31 @@ export const PodcastControlsDeck: React.FC<PodcastControlsDeckProps> = ({
             "{currentSegment.text}"
           </p>
         </div>
+      )}
+
+      {/* INTERACTIVE DOUBT INTERRUPT TRIGGER (OPTIONAL FEATURE) */}
+      {isInteractiveEnabled && onOpenInterrupt && (
+        <button
+          id="podcast-ask-doubt-btn"
+          type="button"
+          onClick={onOpenInterrupt}
+          className="w-full py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-amber-50 via-orange-50 to-amber-50 hover:from-amber-100 hover:to-orange-100 text-amber-900 border border-amber-200/90 font-bold text-xs flex items-center justify-between transition-all shadow-2xs group cursor-pointer active:scale-[0.99]"
+        >
+          <div className="flex items-center gap-2.5">
+            <span className="text-base group-hover:scale-115 transition-transform">✋</span>
+            <div className="text-left">
+              <span className="font-extrabold text-xs block leading-tight text-amber-950">
+                Join the Conversation (Ask Doubt)
+              </span>
+              <span className="text-[10px] text-amber-700 font-normal">
+                पॉडकास्ट रोकें और Cherry Ma'am से तुरंत सवाल पूछें
+              </span>
+            </div>
+          </div>
+          <span className="text-[9.5px] bg-amber-200/90 text-amber-900 px-2 py-0.5 rounded-full font-bold shadow-2xs">
+            Voice / Text 🎙️
+          </span>
+        </button>
       )}
 
       {/* PROGRESS SLIDER */}

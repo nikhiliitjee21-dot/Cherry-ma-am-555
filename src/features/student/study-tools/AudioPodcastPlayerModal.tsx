@@ -14,6 +14,7 @@ import { PodcastControlsDeck } from "../../../components/podcast/PodcastControls
 import { PodcastOfflineHub } from "../../../components/podcast/PodcastOfflineHub";
 import { PodcastTranscriptTab } from "../../../components/podcast/PodcastTranscriptTab";
 import { PodcastTakeawaysTab } from "../../../components/podcast/PodcastTakeawaysTab";
+import { PodcastInterruptDrawer } from "../../../components/podcast/PodcastInterruptDrawer";
 
 export function AudioPodcastPlayerModal({
   isOpen,
@@ -48,7 +49,7 @@ export function AudioPodcastPlayerModal({
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.96, y: 16 }}
         transition={{ duration: 0.22, ease: "easeOut" }}
-        className="w-full max-w-md sm:max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col max-h-[92vh] overflow-hidden my-auto"
+        className="w-full max-w-md sm:max-w-lg bg-white rounded-3xl shadow-2xl border border-slate-200/90 flex flex-col max-h-[92vh] overflow-hidden my-auto relative"
       >
         {/* TOP APP-STYLE HEADER BAR */}
         <PodcastHeaderBar
@@ -138,6 +139,8 @@ export function AudioPodcastPlayerModal({
                 onNextSegment={player.handleNextSegment}
                 onForward10={player.handleForward10}
                 onToggleMute={player.handleToggleMute}
+                isInteractiveEnabled={podcast.enableInteractiveMode !== false}
+                onOpenInterrupt={player.handleOpenInterrupt}
               />
 
               <PodcastOfflineHub
@@ -160,6 +163,7 @@ export function AudioPodcastPlayerModal({
               transcriptScrollRef={player.transcriptScrollRef}
               onSelectSegment={player.handleSelectSegment}
               onCopyTranscript={player.handleCopyTranscript}
+              interruptionTurns={player.interruptionTurns}
             />
           )}
 
@@ -184,6 +188,21 @@ export function AudioPodcastPlayerModal({
             ~{Math.round(podcast.durationEstimateSec / 60)} min episode
           </span>
         </div>
+
+        {/* INTERRUPT DRAWER OVERLAY */}
+        <PodcastInterruptDrawer
+          isOpen={player.isInterruptOpen}
+          onClose={player.handleCloseInterrupt}
+          onResumePodcast={player.handleResumePlayback}
+          onDoubtAnswered={(turn) => {
+            player.setInterruptionTurns((prev) => [...prev, turn]);
+          }}
+          currentSegment={player.currentSegment}
+          mentorName={podcast.hosts?.mentorName || "Cherry Ma'am"}
+          topicTitle={podcast.topic || podcast.title}
+          hostPair={podcast.hostPair}
+          language={podcast.language}
+        />
       </motion.div>
     </div>
   );

@@ -29,6 +29,15 @@ export function buildPodcastMarkdown(podcast: AudioPodcastData): string {
   (podcast.segments || []).forEach((s) => {
     md += `**${s.speakerName || s.speaker}** (${s.intent || "discussion"}):\n> "${s.text}"\n\n`;
   });
+
+  if (podcast.interactiveTurns && podcast.interactiveTurns.length > 0) {
+    md += `\n---\n\n## ✋ Interactive Live Q&A Discussions\n\n`;
+    podcast.interactiveTurns.forEach((t, i) => {
+      md += `### Q${i + 1}: ${t.question}\n`;
+      md += `**${mentorName}:**\n> "${t.answer}"\n\n`;
+    });
+  }
+
   return md;
 }
 
@@ -52,7 +61,11 @@ export function downloadPodcastTakeawaysAndTranscript(podcast: AudioPodcastData)
  * Copies the entire conversation transcript to clipboard
  */
 export function copyPodcastTranscript(podcast: AudioPodcastData, onCopied: () => void): void {
-  const fullText = podcast.segments.map((s) => `${s.speakerName}: "${s.text}"`).join("\n\n");
+  let fullText = (podcast.segments || []).map((s) => `${s.speakerName}: "${s.text}"`).join("\n\n");
+  if (podcast.interactiveTurns && podcast.interactiveTurns.length > 0) {
+    fullText += "\n\n--- ✋ Interactive Live Q&A ---\n\n";
+    fullText += podcast.interactiveTurns.map((t) => `Student: "${t.question}"\nMentor: "${t.answer}"`).join("\n\n");
+  }
   navigator.clipboard.writeText(fullText);
   onCopied();
 }
