@@ -7,6 +7,8 @@ import { ProblemGuideChatProps } from "./types";
 import { ProblemGuideHeader } from "../../../components/guide/ProblemGuideHeader";
 import { ProblemGuideMessageBubble } from "../../../components/guide/ProblemGuideMessageBubble";
 import { ProblemGuideInputBar } from "../../../components/guide/ProblemGuideInputBar";
+import { SocraticHintLadder } from "../../../components/guide/SocraticHintLadder";
+import { ChapterNumericalsDrawer } from "../../../components/guide/ChapterNumericalsDrawer";
 import { useProblemGuideChat } from "../../../components/guide/useProblemGuideChat";
 
 export type { ProblemGuideChatProps };
@@ -20,8 +22,12 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
   addToast,
   onClose,
   embedded = false,
+  activeDocument,
+  chapters,
+  initialTopic,
 }) => {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [numericalsDrawerOpen, setNumericalsDrawerOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -60,6 +66,9 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
 
   const isModal = !embedded || isFullscreen;
 
+  const activeChapterTitle =
+    initialTopic || (typeof chapters?.[0] === "string" ? chapters[0] : chapters?.[0]?.name);
+
   const innerChat = (
     <div className={`w-full ${isModal ? "max-w-md sm:max-w-xl h-[100dvh] sm:h-[92vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl" : "h-full rounded-3xl border border-slate-200/90 shadow-lg"} overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative`}>
       <ProblemGuideHeader
@@ -71,7 +80,11 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         onStartVoice={() => handleStartTaraVoiceDiscussion("")}
         isFullscreen={isFullscreen}
         onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
+        onOpenNumericalsDrawer={() => setNumericalsDrawerOpen(true)}
+        activeChapterName={activeChapterTitle}
       />
+
+      <SocraticHintLadder messages={messages} />
 
       {/* Chat Messages Body */}
       <div
@@ -163,6 +176,14 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
           autoStart={true}
         />
       )}
+
+      <ChapterNumericalsDrawer
+        isOpen={numericalsDrawerOpen}
+        onClose={() => setNumericalsDrawerOpen(false)}
+        activeSubject={subject}
+        activeDocumentName={activeDocument?.filename || activeDocument?.name}
+        onSelectProblem={(text) => handleSendMessage(text)}
+      />
     </>
   );
 

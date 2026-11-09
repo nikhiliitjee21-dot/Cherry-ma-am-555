@@ -171,6 +171,9 @@ export const SyllabusDeskView: React.FC<SyllabusDeskModernProps> = (props) => {
           board={studentDetails?.board || "CBSE"}
           mediumOfLearning={studentDetails?.mediumOfLearning}
           embedded={true}
+          activeDocument={activeDocument}
+          chapters={chapters}
+          initialTopic={cheatsheetTopic || chapters?.[0]?.name}
           addToast={addToast || (() => {})}
           onClose={() => {
             handleSetUploadMode("explain");

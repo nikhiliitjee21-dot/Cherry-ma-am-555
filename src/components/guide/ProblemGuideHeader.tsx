@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowLeft, MoreVertical, Trash2, Sparkles, Volume2, Maximize2, Minimize2 } from "lucide-react";
+import { ArrowLeft, MoreVertical, Trash2, Sparkles, Volume2, Maximize2, Minimize2, BookOpen } from "lucide-react";
 
 export interface ProblemGuideHeaderProps {
   grade: string;
@@ -10,6 +10,8 @@ export interface ProblemGuideHeaderProps {
   onStartVoice?: () => void;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  onOpenNumericalsDrawer?: () => void;
+  activeChapterName?: string;
 }
 
 export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
@@ -21,6 +23,8 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
   onStartVoice,
   isFullscreen,
   onToggleFullscreen,
+  onOpenNumericalsDrawer,
+  activeChapterName,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const activeSubjectLower = (subject || "").toLowerCase();
@@ -129,44 +133,64 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
         </div>
       </div>
 
-      {/* Subject Focus Pills */}
-      <div className="bg-white border-b border-slate-200/90 px-3 py-1.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0 text-xs">
-        <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider shrink-0 flex items-center gap-1">
-          <Sparkles className="w-3 h-3 text-[#796AEF]" /> Focus:
-        </span>
-        <button
-          type="button"
-          onClick={() => onSelectSubjectPrompt("Let's guide a Mathematics numerical problem.")}
-          className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
-            activeSubjectLower.includes("math")
-              ? "bg-[#796AEF] text-white shadow-xs font-bold"
-              : "bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200"
-          }`}
-        >
-          <span>📐</span> Maths
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectSubjectPrompt("Let's guide a Physics numerical problem.")}
-          className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
-            activeSubjectLower.includes("phys")
-              ? "bg-[#796AEF] text-white shadow-xs font-bold"
-              : "bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200"
-          }`}
-        >
-          <span>⚛️</span> Physics
-        </button>
-        <button
-          type="button"
-          onClick={() => onSelectSubjectPrompt("Let's guide a Chemistry numerical/reaction problem.")}
-          className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
-            activeSubjectLower.includes("chem")
-              ? "bg-[#796AEF] text-white shadow-xs font-bold"
-              : "bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200"
-          }`}
-        >
-          <span>🧪</span> Chemistry
-        </button>
+      {/* Subject & Chapter Focus Pills */}
+      <div className="bg-white border-b border-slate-200/90 px-3 py-1.5 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar shrink-0 text-xs">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider shrink-0 flex items-center gap-1">
+            <Sparkles className="w-3 h-3 text-[#796AEF]" /> Focus:
+          </span>
+          <button
+            type="button"
+            onClick={() => onSelectSubjectPrompt("Let's guide a Mathematics numerical problem.")}
+            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
+              activeSubjectLower.includes("math")
+                ? "bg-[#796AEF] text-white shadow-xs font-bold"
+                : "bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200"
+            }`}
+          >
+            <span>📐</span> Maths
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectSubjectPrompt("Let's guide a Physics numerical problem.")}
+            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
+              activeSubjectLower.includes("phys")
+                ? "bg-[#796AEF] text-white shadow-xs font-bold"
+                : "bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200"
+            }`}
+          >
+            <span>⚛️</span> Physics
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectSubjectPrompt("Let's guide a Chemistry numerical/reaction problem.")}
+            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
+              activeSubjectLower.includes("chem")
+                ? "bg-[#796AEF] text-white shadow-xs font-bold"
+                : "bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200"
+            }`}
+          >
+            <span>🧪</span> Chemistry
+          </button>
+
+          {activeChapterName && (
+            <span className="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200/90 text-indigo-700 text-[10.5px] font-medium shrink-0 truncate max-w-[200px]" title={activeChapterName}>
+              📖 {activeChapterName}
+            </span>
+          )}
+        </div>
+
+        {onOpenNumericalsDrawer && (
+          <button
+            type="button"
+            onClick={onOpenNumericalsDrawer}
+            className="px-2.5 py-1 bg-gradient-to-r from-indigo-500 to-[#796AEF] hover:from-indigo-600 hover:to-indigo-700 text-white rounded-xl text-[11px] font-bold shrink-0 cursor-pointer flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 ml-auto"
+            title="Browse NCERT & textbook numerical exercises"
+          >
+            <BookOpen className="w-3 h-3 text-white" />
+            <span>Chapter Exercises</span>
+          </button>
+        )}
       </div>
     </>
   );
