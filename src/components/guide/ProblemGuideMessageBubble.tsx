@@ -4,6 +4,7 @@ import { Volume2, VolumeX, Copy, Check, CheckCheck, Square } from "lucide-react"
 import { ChatMessage } from "./types";
 import { MathRenderer } from "../MathRenderer";
 import { VectorDisplay } from "../VectorDisplay";
+import { GuideStructuredMessageRenderer } from "./GuideStructuredMessageRenderer";
 
 export interface ProblemGuideMessageBubbleProps {
   msg: ChatMessage;
@@ -70,12 +71,10 @@ export const ProblemGuideMessageBubble: React.FC<ProblemGuideMessageBubbleProps>
           }
 
           return (
-            <div
+            <GuideStructuredMessageRenderer
               key={`text-guide-${pIdx}`}
-              className="leading-relaxed font-sans text-xs sm:text-sm whitespace-pre-wrap text-slate-900"
-            >
-              <MathRenderer text={part.content} isLightBg={true} />
-            </div>
+              content={part.content}
+            />
           );
         })}
       </div>
