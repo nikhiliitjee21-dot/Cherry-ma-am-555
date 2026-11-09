@@ -36,10 +36,13 @@ export function useProblemGuideChat({
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const chatBottomRef = useRef<HTMLDivElement>(null);
 
+  const storageKey = `cherry_guide_chat_${grade}_${subject || "general"}`;
+  const imgStorageKey = `cherry_guide_img_${grade}_${subject || "general"}`;
+
   useEffect(() => {
     const firstName = studentName ? studentName.split(" ")[0] : "Student";
     const subjectTitle = subject || "Mathematics & Science";
-    const greetingMsg: ChatMessage = {
+    const defaultGreeting: ChatMessage = {
       id: "init-guide-1",
       sender: "ai",
       text:
@@ -56,8 +59,54 @@ export function useProblemGuideChat({
         `Aapka numerical / question kya hai? Photo upload karein ya niche type karein! ✨`,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
-    setMessages([greetingMsg]);
+
+    try {
+      const cached = localStorage.getItem(storageKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setMessages(parsed);
+          const cachedImg = localStorage.getItem(imgStorageKey);
+          if (cachedImg) {
+            try {
+              setPersistedImage(JSON.parse(cachedImg));
+            } catch {}
+          }
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn("[Problem Guide] Error loading cached chat:", e);
+    }
+
+    setMessages([defaultGreeting]);
   }, [studentName, grade, board, subject]);
+
+  // Persist messages to localStorage whenever they change
+  useEffect(() => {
+    if (messages.length > 0 && typeof window !== "undefined") {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(messages));
+      } catch (e) {
+        console.warn("[Problem Guide] Failed saving chat to localStorage:", e);
+      }
+    }
+  }, [messages, storageKey]);
+
+  // Persist original problem image to localStorage whenever it changes
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        if (persistedImage) {
+          localStorage.setItem(imgStorageKey, JSON.stringify(persistedImage));
+        } else {
+          localStorage.removeItem(imgStorageKey);
+        }
+      } catch (e) {
+        console.warn("[Problem Guide] Failed saving image to localStorage:", e);
+      }
+    }
+  }, [persistedImage, imgStorageKey]);
 
   useEffect(() => {
     chatBottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -245,6 +294,12 @@ export function useProblemGuideChat({
   const clearChat = () => {
     const firstName = studentName ? studentName.split(" ")[0] : "Student";
     setPersistedImage(null);
+    try {
+      localStorage.removeItem(storageKey);
+      localStorage.removeItem(imgStorageKey);
+    } catch (e) {
+      console.warn("[Problem Guide] Error clearing cached chat:", e);
+    }
     setMessages([
       {
         id: `init-guide-${Date.now()}`,

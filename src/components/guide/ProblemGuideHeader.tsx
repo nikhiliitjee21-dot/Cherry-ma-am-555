@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { ArrowLeft, MoreVertical, Trash2, Sparkles, Volume2, Mic } from "lucide-react";
+import { ArrowLeft, MoreVertical, Trash2, Sparkles, Volume2, Maximize2, Minimize2 } from "lucide-react";
 
 export interface ProblemGuideHeaderProps {
   grade: string;
@@ -8,6 +8,8 @@ export interface ProblemGuideHeaderProps {
   onClearChat: () => void;
   onSelectSubjectPrompt: (prompt: string) => void;
   onStartVoice?: () => void;
+  isFullscreen?: boolean;
+  onToggleFullscreen?: () => void;
 }
 
 export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
@@ -17,6 +19,8 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
   onClearChat,
   onSelectSubjectPrompt,
   onStartVoice,
+  isFullscreen,
+  onToggleFullscreen,
 }) => {
   const [showMenu, setShowMenu] = useState(false);
   const activeSubjectLower = (subject || "").toLowerCase();
@@ -65,6 +69,22 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
 
         {/* Dropdown Menu & Voice Trigger */}
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {onToggleFullscreen && (
+            <button
+              type="button"
+              onClick={onToggleFullscreen}
+              className="p-1.5 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer transition-all border border-white/25 shadow-xs"
+              title={isFullscreen ? "Exit Fullscreen Focus (Embed into Desk)" : "Fullscreen Focus Mode"}
+              aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
+            >
+              {isFullscreen ? (
+                <Minimize2 className="w-4 h-4 text-white" />
+              ) : (
+                <Maximize2 className="w-4 h-4 text-white" />
+              )}
+            </button>
+          )}
+
           {onStartVoice && (
             <button
               type="button"
@@ -73,7 +93,7 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
               title="Start 1-on-1 Live Voice with Tara Ma'am"
             >
               <Volume2 className="w-3.5 h-3.5 text-white animate-pulse" />
-              <span className="text-[11px] font-semibold">Live Voice</span>
+              <span className="text-[11px] font-semibold hidden sm:inline">Live Voice</span>
             </button>
           )}
 

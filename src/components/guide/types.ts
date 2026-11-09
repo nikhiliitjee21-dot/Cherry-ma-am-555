@@ -14,4 +14,5 @@ export interface ProblemGuideChatProps {
   mediumOfLearning?: string;
   addToast: (msg: string, type: "success" | "error" | "info") => void;
   onClose?: () => void;
+  embedded?: boolean;
 }
