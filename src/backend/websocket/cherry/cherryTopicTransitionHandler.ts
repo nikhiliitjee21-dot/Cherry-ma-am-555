@@ -96,6 +96,9 @@ export function handleTopicTransitionCall({
   } else if (activeDocument?.mode === "pyq") {
     const qHeading = nextTopicContent.split("\n")[0]?.replace(/^[#*\-•\s]+/, "") || `Question ${nextTopicIdx + 1}`;
     initialIntroNotes = extractPyqOpeningBoard(nextTopicContent, qHeading);
+  } else if (isExplainer) {
+    initialIntroNotes = nextTopicContent;
+    chunkStyle = "write_then_read";
   }
 
   const notesPayload = initialIntroNotes || "";
