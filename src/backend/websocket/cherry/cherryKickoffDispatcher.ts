@@ -192,9 +192,8 @@ export function dispatchKickoffWhiteboardNotes(ctx: KickoffDispatcherContext): v
       }
       const curIdx = typeof activeSessionBackup.activeTopicIndex === "number" ? activeSessionBackup.activeTopicIndex : 0;
       const currentTopic = topicsList[curIdx] || activeDocument.markdown;
-      const firstLine = currentTopic.split("\n")[0] || "";
-      const topicTitle = firstLine.replace(/^[#*\-•\s]+/, "").trim() || `Part ${curIdx + 1}`;
-      notesToSend = getStarterNotesForSubject(subject, topicTitle);
+      notesToSend = currentTopic;
+      kickoffStyle = "write_then_read";
     } else {
       const topicName = activeDocument?.detectedChapter || activeDocument?.detectedTitle || activeDocument?.filename || "";
       notesToSend = getStarterNotesForSubject(subject, topicName);

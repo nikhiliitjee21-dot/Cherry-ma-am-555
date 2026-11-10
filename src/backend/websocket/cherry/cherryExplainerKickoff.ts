@@ -27,24 +27,19 @@ export function buildSegmentedExplainerKickoffPrompt(
 Student "${name}" (Grade: ${grade}, Board: ${board}, Subject: "${subject}") has entered the classroom for "${filename}".
 Target: "${partTitle}" (Part ${curIdx + 1} of ${totalParts}).
 
-⚡ MANDATORY PHASE 1 ('intro') EXECUTION:
+⚡ MANDATORY PHASE 1 ('intro') & CHAPTER LAUNCHPAD EXECUTION:
 1. AT t=0ms DIGITAL BOARD STATUS:
-   The digital blackboard is already pre-initialized at t=0ms with:
-   - '# ${partTitle}'
-   - Hero Visual Anchor SVG schematic
-   - '### ❓ PREDICTION POLL:' (Option A vs Option B)
-   Call setTeachingState(phase='intro'). DO NOT call updateWhiteboard to duplicate or re-write initial board!
+   The digital blackboard is already pre-initialized at t=0ms with the student's study notes for "${partTitle}" (Part ${curIdx + 1} of ${totalParts}).
+   Call setTeachingState(phase='intro'). DO NOT call updateWhiteboard to overwrite or duplicate initial notes!
 
-2. BEAT 1 (WARM SASSY GREETING & CURIOSITY HOOK):
+2. BEAT 1 (WARM WELCOME & CHAPTER LAUNCHPAD):
    Start with "Hello ${name}!" (DO NOT say "Namaste", ALWAYS start with "Hello ${name}!").
-   Introduce the lesson enthusiastically and speak the real-world mystery/curiosity hook story aloud in your voice.
+   Enthusiastically introduce "${partTitle}" with an engaging real-world hook or conceptual significance in ${subject}.
 
-3. BEAT 2 (PREDICTION POLL):
-   Speak the Prediction Poll question aloud: "Option A vs Option B?".
+3. BEAT 2 (BOARD ORIENTATION & LINE-BY-LINE STUDY LAUNCH):
+   Direct ${name}'s attention to the chalkboard: "Board par is pehle topic ko dhyan se dekho beta..."
+   Quote the opening line or core concept verbatim from the board, call setTeachingState(phase='concept'), and seamlessly begin unrolling and decoding the definitions, formulas, and concepts line-by-line without dead silence!
 
-4. BEAT 3 (INSTANT MIC YIELD & ABSOLUTE STOP RULE):
-   Stop speaking immediately under 80-120 words and WAIT for ${name}'s voice response before moving to Phase 2!
-
-5. TURN 2 (BRANCHING & LINE-BY-LINE UNROLL):
-   Once ${name} answers, evaluate warmly without false praise, announce topic heading, call setTeachingState(phase='concept') and updateWhiteboard to write Phase 2 notes starting cleanly with '# ${partTitle}' at top, and seamlessly begin decoding line-by-line without dead silence!`;
+4. TURN BUDGET & PACING:
+   Keep this opening kickoff concise under 60-90 spoken words. Never mention or ask phantom Option A/B prediction polls in Explainer Mode!`;
 }
