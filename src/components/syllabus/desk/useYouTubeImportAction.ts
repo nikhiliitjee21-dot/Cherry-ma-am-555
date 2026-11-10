@@ -1,6 +1,7 @@
 import React from "react";
 import { parseYouTubeLectureClient } from "../../../services/youtubeImportClient";
 import { syncDocumentToSessionAndCloud } from "../../../hooks/document/documentSessionSync";
+import { apiFetch } from "../../../utils/apiConfig";
 import { StudentDetailsSummary } from "./syllabusDeskTypes";
 
 export interface UseYouTubeImportActionProps {
@@ -104,10 +105,27 @@ export function useYouTubeImportAction({
         setStudentDetails((prev: any) => ({ ...prev, subject: finalSubject }));
       }
 
-      // 4. Generate new session ID
-      const newSessionId =
-        "session_yt_" + Math.random().toString(36).substring(2, 9) + Date.now().toString(36);
-      setSessionId?.(newSessionId);
+      // 4. Synchronize session ID with server memory store
+      const effectiveSessionId =
+        result.sessionId ||
+        sessionId ||
+        ("session_yt_" + Math.random().toString(36).substring(2, 9) + Date.now().toString(36));
+      setSessionId?.(effectiveSessionId);
+
+      // Re-hydrate server memory explicitly so WebSocket kickoff has 100% document parity
+      try {
+        await apiFetch("/api/active-document", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sessionId: effectiveSessionId,
+            activeDocument: docPayload,
+            resetSession: true,
+          }),
+        });
+      } catch (syncErr) {
+        console.warn("[useYouTubeImportAction] Active document re-hydration notice:", syncErr);
+      }
 
       // 5. Sync to session storage and cloud past sessions
       if (setUser && setPastSessions && loadPastSessions) {
@@ -128,7 +146,7 @@ export function useYouTubeImportAction({
             mediumOfLearning: studentDetails?.mediumOfLearning,
           },
           finalSubject,
-          newSessionId,
+          newSessionId: effectiveSessionId,
           user,
           setUser,
           setPastSessions,
