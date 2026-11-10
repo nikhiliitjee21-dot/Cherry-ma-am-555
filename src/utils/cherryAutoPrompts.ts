@@ -98,20 +98,19 @@ export function buildAutoLessonPromptAndToast(
       .replace(/_/g, " ");
     return {
       prompt: `[SYSTEM TRIGGER: DOCUMENT-DRIVEN CLASSROOM SYSTEM ACTIVE]: Student "${studentName}" (Grade: ${grade}, Board: ${board}, Subject: "${subject}") has opened their study notes for "${cleanTopicName}".
-MANDATORY PHASE 1 ('intro') EXECUTION:
+MANDATORY PHASE 1 ('intro') & CHAPTER LAUNCHPAD EXECUTION:
 1. AT t=0ms DIGITAL BOARD STATUS:
-   The digital blackboard is initialized with '# ${cleanTopicName}', Hero Visual Anchor SVG schematic, and '### ❓ PREDICTION POLL:' (Option A vs Option B).
-   Call setTeachingState(phase='intro'). DO NOT duplicate initial board notes.
-2. BEAT 1 (WARM WELCOME & SASSY CURIOSITY HOOK):
+   The digital blackboard is initialized with the student's study notes for "${cleanTopicName}".
+   Call setTeachingState(phase='intro'). DO NOT duplicate or re-write initial board notes.
+2. BEAT 1 (WARM WELCOME & CHAPTER LAUNCHPAD):
    Start with "Hello ${studentName}!" (DO NOT say "Namaste", ALWAYS start with "Hello ${studentName}!").
-   Introduce the lesson enthusiastically and speak the real-world curiosity mystery hook story aloud in your voice.
-3. BEAT 2 (PREDICTION POLL):
-   Speak the Prediction Poll question aloud ('Option A vs Option B?').
-4. BEAT 3 (INSTANT MIC YIELD & ABSOLUTE STOP RULE):
-   Stop speaking immediately under 80-120 words and WAIT for ${studentName}'s voice response before moving to Phase 2 ('concept')!
-5. TURN 2 (BRANCHING & LINE-BY-LINE UNROLL):
-   Once ${studentName} answers, evaluate warmly without false praise, announce topic heading, call setTeachingState(phase='concept') and updateWhiteboard to write Phase 2 notes starting cleanly with '# ${cleanTopicName}' at top, and seamlessly begin decoding line-by-line without dead silence!`,
-      toastMessage: `Cherry Ma'am is starting Phase 1: Real-World Mystery & Prediction Poll for "${cleanTopicName}"! 🎙️⚡`,
+   Enthusiastically introduce "${cleanTopicName}" with an engaging real-world hook or conceptual significance in ${subject}.
+3. BEAT 2 (BOARD ORIENTATION & LINE-BY-LINE STUDY LAUNCH):
+   Direct ${studentName}'s attention to the chalkboard: "Board par is pehle topic ko dhyan se dekho beta..."
+   Quote the opening line or core concept verbatim from the board, call setTeachingState(phase='concept'), and begin unrolling and decoding line-by-line without dead silence!
+4. TURN BUDGET & PACING:
+   Keep this opening kickoff concise under 60-90 words. Never mention or ask phantom Option A/B prediction polls in Explainer Mode!`,
+      toastMessage: `Cherry Ma'am is starting Chapter Study for "${cleanTopicName}"! 🎙️📚`,
     };
   }
 
