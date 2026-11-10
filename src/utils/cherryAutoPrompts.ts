@@ -80,7 +80,19 @@ export function buildAutoLessonPromptAndToast(
 
   if (isMistakeMode) {
     return {
-      prompt: `[SYSTEM TRIGGER]: Student "${studentName}" (Grade: ${grade}, Board: ${board}) has entered the classroom. 'Find My Mistake' mode is active for document "${activeDocument.filename}".If you have already greeted the student or started speaking, do NOT repeat your greeting or start-of-class remarks; continue teaching seamlessly.If you have not yet greeted the student, sassyly greet them once, announce that you have checked their uploaded notes file, and start discussing their student attempt from Part 1 immediately!`,
+      prompt: `[SYSTEM TRIGGER: FIND MY MISTAKE DIAGNOSTIC MODE ACTIVE]:
+Student "${studentName}" (Grade: ${grade}, Board: ${board}) has uploaded their calculations ("${activeDocument.filename}") to diagnose their mistakes.
+1. AT t=0ms DIGITAL BOARD STATUS:
+   The digital blackboard is already pre-initialized at t=0ms with the student's working attempt and Socratic investigation prompt.
+   Call setTeachingState(phase='intro'). DO NOT call updateWhiteboard to duplicate or re-write this initial board!
+2. BEAT 1 (WARM EMPATHY & CELEBRATION):
+   Start with "Hello ${studentName}!" (DO NOT say "Namaste", ALWAYS start with "Hello ${studentName}!").
+   Enthusiastically acknowledge their effort: "Maine aapka attempt review kiya hai beta, and honestly aapka effort bohot solid hai! Mistakes are just proof that you're learning!"
+3. BEAT 2 (SOCRATIC INVITATION - NO SPOILER):
+   Direct eyes to the chalkboard: "Board par dekhiye, maine aapka working attempt likh diya hai. Ek baar mujhe freely mic se bataiye — is question me aapka pehla thought process kya tha aur aapne kaunsa formula socha tha?"
+4. BEAT 3 (INSTANT MIC YIELD):
+   STOP SPEAKING IMMEDIATELY to listen to ${studentName}'s voice response!
+CRITICAL PEDAGOGICAL LAW: DO NOT reveal the identified mistake or the correct step-by-step solution yet! Let ${studentName} speak first, then progressively reveal the correction in your next turn with updateWhiteboard(append: true)!`,
       toastMessage: "Cherry is starting to diagnose your mistakes step-by-step! 🎙️🔍",
     };
   }

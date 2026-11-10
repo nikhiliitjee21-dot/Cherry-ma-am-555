@@ -15,6 +15,55 @@ export function classifySectionKey(headerLine: string): string {
     .trim();
   const lower = clean.toLowerCase();
 
+  // Diagnostic Socratic & Mistake Keys
+  if (
+    lower.includes("identified mistake") ||
+    lower.includes("mistake diagnosis") ||
+    lower.includes("identified error") ||
+    lower.includes("galat step")
+  ) {
+    return "identified_mistakes";
+  }
+
+  if (
+    lower.includes("verification result") ||
+    lower.includes("100% correct")
+  ) {
+    return "verification_result";
+  }
+
+  if (
+    lower.includes("correct step") ||
+    lower.includes("correct solution") ||
+    lower.includes("sahi step") ||
+    lower.includes("worked solution")
+  ) {
+    return "correct_solution";
+  }
+
+  if (
+    lower.includes("student attempt") ||
+    lower.includes("student working") ||
+    lower.includes("vidyarthi")
+  ) {
+    return "student_attempt";
+  }
+
+  if (
+    lower.includes("socratic investigation") ||
+    lower.includes("investigation card")
+  ) {
+    return "socratic_investigation";
+  }
+
+  if (
+    lower.includes("never repeat") ||
+    lower.includes("golden rule") ||
+    (lower.includes("key rule") && lower.includes("mistake"))
+  ) {
+    return "mistake_rule";
+  }
+
   // Visual Diagram / Schematic / Circuit / Ray Diagram / Vector Sketch
   if (
     lower.includes("diagram") ||
