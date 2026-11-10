@@ -127,9 +127,17 @@ export const PreClassClassroomHub: React.FC<PreClassClassroomHubProps> = ({
                 ? "REVIEW MISTAKES WITH CHERRY"
                 : activeDocumentMode === "pyq"
                 ? "SOLVE 10-YEAR PYQ WITH CHERRY"
+                : activeDocumentMode === "doubt"
+                ? "SOLVE DOUBTS WITH CHERRY"
                 : (translate("startClass") || "START CLASS")}{" "}
               <span className="animate-[bounce_1s_infinite]">
-                {activeDocumentMode === "mistake" ? "🔍🎓" : activeDocumentMode === "pyq" ? "🏆🎓" : "🎙️🎓"}
+                {activeDocumentMode === "mistake"
+                  ? "🔍🎓"
+                  : activeDocumentMode === "pyq"
+                  ? "🏆🎓"
+                  : activeDocumentMode === "doubt"
+                  ? "💡🎓"
+                  : "🎙️🎓"}
               </span>
             </span>
           </button>

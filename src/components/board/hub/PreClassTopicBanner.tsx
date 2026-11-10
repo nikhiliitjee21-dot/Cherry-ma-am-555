@@ -9,7 +9,7 @@
  */
 
 import React from "react";
-import { Sparkles, AlertCircle, Trophy } from "lucide-react";
+import { Sparkles, AlertCircle, Trophy, Lightbulb } from "lucide-react";
 
 export interface PreClassTopicBannerProps {
   hasActiveDocument: boolean;
@@ -154,6 +154,58 @@ export const PreClassTopicBanner: React.FC<PreClassTopicBannerProps> = ({
                 }`}
               >
                 {pPrompt}
+              </button>
+            ))}
+          </div>
+        </div>
+      );
+    }
+
+    if (activeDocumentMode === "doubt") {
+      return (
+        <div
+          className={`p-4 rounded-2xl border flex flex-col gap-3 animate-fade-in ${
+            isLightBg
+              ? "bg-amber-50/70 border-amber-200/90 text-[#1E293B]"
+              : "bg-amber-950/30 border-amber-500/30 text-white"
+          }`}
+        >
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center shrink-0 text-amber-500">
+                <Lightbulb className="w-5 h-5" />
+              </div>
+              <div className="text-left truncate">
+                <p className="text-[10px] font-sans uppercase font-bold tracking-wider text-amber-500 flex items-center gap-1.5">
+                  <span>💡</span>
+                  <span>1-on-1 Socratic Doubt Solver Ready</span>
+                </p>
+                <p className="text-sm font-sans font-black truncate">{cleanedTopic || "Your Uploaded Doubt"}</p>
+              </div>
+            </div>
+            <span className="shrink-0 text-[10.5px] font-sans px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-400 font-bold border border-amber-500/30">
+              {totalTopicsCount > 1 ? `${totalTopicsCount} Doubts` : "💡 Doubt Solver"}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-amber-500/15">
+            {[
+              "Is question me given kya hai samjhao 📋",
+              "Isme kaunsa formula lagega? 💡",
+              "Step-by-step whiteboard solution dikhao 📐",
+              "Is concept ka common exam trap kya hai? ⚠️",
+            ].map((dPrompt, dIdx) => (
+              <button
+                key={`doubt-prompt-${dIdx}`}
+                type="button"
+                onClick={() => onSelectPrompt && onSelectPrompt(dPrompt)}
+                className={`px-2.5 py-1 text-[10.5px] font-sans font-bold rounded-lg border transition-all duration-200 cursor-pointer active:scale-95 ${
+                  isLightBg
+                    ? "bg-white hover:bg-amber-100/50 text-amber-900 border-amber-200 shadow-2xs"
+                    : "bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 border-amber-500/20"
+                }`}
+              >
+                {dPrompt}
               </button>
             ))}
           </div>
