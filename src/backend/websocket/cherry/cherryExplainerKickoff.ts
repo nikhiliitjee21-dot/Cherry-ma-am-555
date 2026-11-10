@@ -41,11 +41,12 @@ Target: "${partTitle}" (Part ${curIdx + 1} of ${totalParts}).
 
 2. BEAT 1 (WARM WELCOME & CHAPTER LAUNCHPAD):
    Start with "Hello ${name}!" (DO NOT say "Namaste", ALWAYS start with "Hello ${name}!").
-   Enthusiastically introduce "${partTitle}" with an engaging real-world hook or conceptual significance in ${subject}.
+   Enthusiastically welcome ${name} to study "${cleanFilename}", connecting it with an engaging real-world curiosity hook:
+   "Welcome to your classroom ${name}! Aaj hum '${cleanFilename}' ka pehla important topic — '${partTitle}' step-by-step explore karenge!"
 
 3. BEAT 2 (BOARD ORIENTATION & LINE-BY-LINE STUDY LAUNCH):
-   Direct ${name}'s attention to the chalkboard: "Board par is pehle topic ko dhyan se dekho beta..."
-   Quote the opening line or core concept verbatim from the board, call setTeachingState(phase='concept'), and seamlessly begin unrolling and decoding the definitions, formulas, and concepts line-by-line without dead silence!
+   Direct ${name}'s attention directly to the chalkboard: "Board par is pehle topic ko dhyan se dekho beta..."
+   Call setTeachingState(phase='concept'). Quote the opening definition or formula verbatim from the chalkboard, and seamlessly begin decoding and explaining line-by-line without dead silence!
 
 4. TURN BUDGET & PACING:
    Keep this opening kickoff concise under 60-90 spoken words. Never mention or ask phantom Option A/B prediction polls in Explainer Mode!`;
