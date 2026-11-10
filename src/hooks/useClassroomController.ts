@@ -140,7 +140,11 @@ export function useClassroomController({
     activeTopicIndex,
     sessionId,
     mode: activeDocument?.mode,
-    topicTitle: activeDocument?.filename?.replace(/\.md$/, "") || (activeDocument as any)?.detectedChapter || (activeDocument as any)?.detectedTitle,
+    topicTitle: (activeDocument?.filename || "")
+      .replace(/^YouTube:\s*/i, "")
+      .replace(/\s*\(ID:\s*[a-zA-Z0-9_-]{11}\)/gi, "")
+      .replace(/\.md$/, "")
+      .trim() || (activeDocument as any)?.detectedChapter || (activeDocument as any)?.detectedTitle,
   });
 
   // 2. Classroom Topic Navigation Sub-Hook

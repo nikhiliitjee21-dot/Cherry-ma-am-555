@@ -93,9 +93,13 @@ export function buildAutoLessonPromptAndToast(
   // Explainer Mode (Uploaded Document / Notes / Chapter / YouTube / Direct Study)
   const isExplainerMode = !!activeDocument && isExplainerDocumentMode(activeDocument.mode);
   if (isExplainerMode) {
-    const cleanTopicName = (topicTitle || activeDocument?.filename || subject || "Lesson")
+    const rawName = topicTitle || activeDocument?.filename || subject || "Lesson";
+    const cleanTopicName = rawName
+      .replace(/^YouTube:\s*/i, "")
+      .replace(/\s*\(ID:\s*[a-zA-Z0-9_-]{11}\)/gi, "")
       .replace(/\.[a-zA-Z0-9]+$/, "")
-      .replace(/_/g, " ");
+      .replace(/_/g, " ")
+      .trim() || "Lesson";
     return {
       prompt: `[SYSTEM TRIGGER: DOCUMENT-DRIVEN CLASSROOM SYSTEM ACTIVE]: Student "${studentName}" (Grade: ${grade}, Board: ${board}, Subject: "${subject}") has opened their study notes for "${cleanTopicName}".
 MANDATORY PHASE 1 ('intro') & CHAPTER LAUNCHPAD EXECUTION:

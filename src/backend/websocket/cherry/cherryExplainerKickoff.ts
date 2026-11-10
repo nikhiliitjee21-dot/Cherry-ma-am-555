@@ -23,8 +23,15 @@ export function buildSegmentedExplainerKickoffPrompt(
 ): string {
   const { name, grade, board, subject, curIdx, totalParts, partTitle, filename } = ctx;
 
+  const cleanFilename = (filename || "")
+    .replace(/^YouTube:\s*/i, "")
+    .replace(/\s*\(ID:\s*[a-zA-Z0-9_-]{11}\)/gi, "")
+    .replace(/\.[a-zA-Z0-9]+$/, "")
+    .replace(/_/g, " ")
+    .trim() || partTitle || "Syllabus Notes";
+
   return `[SYSTEM TRIGGER: DOCUMENT-DRIVEN CLASSROOM SYSTEM ACTIVE]:
-Student "${name}" (Grade: ${grade}, Board: ${board}, Subject: "${subject}") has entered the classroom for "${filename}".
+Student "${name}" (Grade: ${grade}, Board: ${board}, Subject: "${subject}") has entered the classroom for "${cleanFilename}".
 Target: "${partTitle}" (Part ${curIdx + 1} of ${totalParts}).
 
 ⚡ MANDATORY PHASE 1 ('intro') & CHAPTER LAUNCHPAD EXECUTION:
