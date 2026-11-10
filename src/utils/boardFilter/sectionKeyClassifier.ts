@@ -9,7 +9,7 @@
 export function classifySectionKey(headerLine: string): string {
   const clean = headerLine
     .replace(/^#+\s*/, "")
-    .replace(/^(?:📌|💡|📐|⚗️|🧪|⚠️|🔍|📝|⚡|🎨)\s*/, "")
+    .replace(/^(?:📌|💡|📐|⚗️|🧪|⚠️|🔍|📝|⚡|🎨|❓|🎯)\s*/, "")
     .replace(/^\d+[\s\.)\-]+/, "")
     .replace(/[*_]/g, "")
     .trim();
@@ -64,6 +64,32 @@ export function classifySectionKey(headerLine: string): string {
     return "mistake_rule";
   }
 
+  // Doubt Solver Keys
+  if (
+    lower.includes("question / problem statement") ||
+    lower.includes("problem statement") ||
+    lower.includes("question statement") ||
+    lower.includes("doubt question") ||
+    (lower.includes("question") && !lower.includes("paper") && !lower.includes("weightage") && !lower.includes("exam"))
+  ) {
+    return "doubt_question";
+  }
+
+  if (
+    lower.includes("step-by-step blackboard solution") ||
+    lower.includes("step by step blackboard solution") ||
+    lower.includes("blackboard solution") ||
+    lower.includes("doubt solution")
+  ) {
+    return "doubt_solution";
+  }
+
+  if (
+    lower.includes("socratic problem solving")
+  ) {
+    return "socratic_problem_solving";
+  }
+
   // Visual Diagram / Schematic / Circuit / Ray Diagram / Vector Sketch
   if (
     lower.includes("diagram") ||
@@ -85,7 +111,6 @@ export function classifySectionKey(headerLine: string): string {
   if (
     lower.includes("poll") ||
     lower.includes("prediction") ||
-    lower.includes("❓") ||
     lower.includes("gut-check") ||
     lower.includes("dilemma")
   ) {
