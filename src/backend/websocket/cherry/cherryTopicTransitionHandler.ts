@@ -155,12 +155,19 @@ export function handleTopicTransitionCall({
 
   let transitionDirective: string | undefined = undefined;
   if (isExplainer) {
-    transitionDirective = `CRITICAL GROUNDING: You have successfully transitioned to Part ${nextTopicIdx + 1} of ${chunkList.length} ("${nextTopicTitle}").
-Now immediately start Phase 1 ('intro') of Part ${nextTopicIdx + 1}:
-1. Call setTeachingState(phase='intro') and call updateWhiteboard to write '# ${nextTopicTitle}', Hero Visual Anchor SVG schematic, and '### ❓ PREDICTION POLL:' (Option A vs Option B) on the blackboard.
-2. Deliver the curiosity mystery story, ask the prediction poll aloud to the student, and wait for their voice response before moving to Phase 2 ('concept').${
+    transitionDirective = `CRITICAL GROUNDING: You have successfully transitioned to Part ${nextTopicIdx + 1} of ${chunkList.length}: "${nextTopicTitle}".
+1. NATURAL HUMAN TEACHER PEDAGOGICAL BRIDGE:
+   - Begin with a warm, natural bridging line connecting from the previous topic:
+     "Shabash beta! Pichhla topic to crystal clear ho gaya. Chalo ab board par agle part '${nextTopicTitle}' par aate hain!"
+2. DIGITAL BOARD STATUS:
+   The digital blackboard is already updated with Part ${nextTopicIdx + 1} notes and formulas. DO NOT wipe or duplicate initial notes!
+3. STUDY LAUNCH & LINE-BY-LINE DECODING:
+   - Direct student's eyes to the chalkboard: "Board par is pehli line / formula ko dhyan se dekho beta..."
+   - Quote the opening statement or formula verbatim from the board, call setTeachingState(phase='concept'), and begin decoding line-by-line without dead silence!
+4. STRICT PROHIBITION:
+   - NEVER write or ask phantom Option A/B prediction polls in Explainer Mode!${
       nextTopicIdx + 1 === chunkList.length
-        ? "\n3. FINAL SYLLABUS SEGMENT: This is the FINAL part of the syllabus notes! Conclude the explanation, synthesize key chapter principles, and celebrate complete chapter graduation with classIsComplete()!"
+        ? "\n5. FINAL SYLLABUS SEGMENT: This is the FINAL part of the syllabus notes! Conclude the explanation, synthesize key chapter principles, and celebrate complete chapter graduation with classIsComplete()!"
         : ""
     }`;
   } else if (activeDocument?.mode === "doubt") {
