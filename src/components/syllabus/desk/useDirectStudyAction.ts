@@ -46,7 +46,7 @@ export function useDirectStudyAction({
     const newSessionId = "session_" + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
     setSessionId?.(newSessionId);
 
-    // 1. Immediately generate complete, authentic NCERT Socratic lecture document (t=0ms)
+    // 1. Prepare base authentic Socratic lecture document
     const directDoc = buildInstantDirectStudyDocument({
       topicTitle: cleanTitle,
       subject: effectiveSub,
@@ -54,7 +54,36 @@ export function useDirectStudyAction({
       board: studentDetails?.board,
     });
 
-    setActiveDocument?.(directDoc);
+    let finalDoc = directDoc;
+
+    // 2. Fetch rich AI Socratic curriculum with tight 3.5s timeout for instant student response
+    try {
+      const res = await generateDirectStudyCurriculumClient(
+        {
+          topicTitle: cleanTitle,
+          subject: effectiveSub,
+          grade: studentDetails?.grade,
+          board: studentDetails?.board,
+          medium: studentDetails?.mediumOfLearning,
+          sessionId: newSessionId,
+        },
+        3500
+      );
+
+      if (res && res.success && res.markdown && res.markdown.length > 100) {
+        finalDoc = {
+          filename: res.filename || `${cleanTitle}.md`,
+          mimeType: "text/markdown",
+          detectedSubject: res.detectedSubject || effectiveSub,
+          mode: "explain" as const,
+          markdown: res.markdown,
+        };
+      }
+    } catch (_) {
+      // Seamlessly fall back to domain-calibrated instant document
+    }
+
+    setActiveDocument?.(finalDoc);
     setActiveTopicIndex?.(0);
     setCustomBoardContent?.("");
     setTopicBoardsContent?.({});
@@ -66,44 +95,18 @@ export function useDirectStudyAction({
     setDialogueHistory?.([]);
     setUploadedButWaitingWakeup?.(true);
 
-    // 2. Immediately sync active document with backend session store so Cherry socket has it right at t=0ms
+    // 3. Sync authoritative document with backend session store before entering classroom
     try {
       await apiFetch("/api/active-document", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: newSessionId, activeDocument: directDoc, resetSession: true }),
+        body: JSON.stringify({ sessionId: newSessionId, activeDocument: finalDoc, resetSession: true }),
       });
     } catch (_) {}
 
-    // 3. Instantly bring Whiteboard in front of student
+    // 4. Instantly bring Whiteboard in front of student
     setCurrentScreen?.("classroom");
     addToast?.(`Socratic Blackboard Lecture on "${cleanTitle}" ready! Click 'Wake Up' to begin! 🖊️🎨`, "success");
-
-    // 4. Non-blocking background enrichment
-    generateDirectStudyCurriculumClient({
-      topicTitle: cleanTitle,
-      subject: effectiveSub,
-      grade: studentDetails?.grade,
-      board: studentDetails?.board,
-      medium: studentDetails?.mediumOfLearning,
-      sessionId: newSessionId,
-    }, 15000).then((res) => {
-      if (res && res.success && res.markdown && res.markdown.length > 100) {
-        const enrichedDoc = {
-          filename: res.filename || `${cleanTitle}.md`,
-          mimeType: "text/markdown",
-          detectedSubject: res.detectedSubject || effectiveSub,
-          mode: "explain" as const,
-          markdown: res.markdown,
-        };
-        setActiveDocument?.(enrichedDoc);
-        apiFetch("/api/active-document", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ sessionId: newSessionId, activeDocument: enrichedDoc, resetSession: false }),
-        }).catch(() => {});
-      }
-    }).catch(() => {});
   };
 
   const handleStartInstantBlackboard = () => {

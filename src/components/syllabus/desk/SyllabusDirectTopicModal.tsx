@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles, Mic, MessageSquare, GraduationCap, X, BookOpen } from "lucide-react";
+import { Sparkles, Mic, MessageSquare, GraduationCap, X, BookOpen, Loader2 } from "lucide-react";
 import { StudentDetailsSummary, SubjectChapterItem } from "./syllabusDeskTypes";
 import { useLanguage } from "../../../context/LanguageContext";
 
@@ -9,7 +9,7 @@ interface SyllabusDirectTopicModalProps {
   studentDetails: StudentDetailsSummary;
   setStudentDetails?: React.Dispatch<React.SetStateAction<any>>;
   curriculumChapters?: SubjectChapterItem[];
-  onStartDirectLecture: (topicTitle: string, detectedSubject?: string) => void;
+  onStartDirectLecture: (topicTitle: string, detectedSubject?: string) => void | Promise<void>;
   onStartInstantBlackboard: () => void;
 }
 
@@ -24,6 +24,7 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
   const { t: translate } = useLanguage();
   const [subMode, setSubMode] = useState<"choose" | "type">("choose");
   const [typedTopic, setTypedTopic] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   if (!isOpen) return null;
 
@@ -36,22 +37,24 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
       "force", "motion", "gravity", "gravitation", "sound", "light", "wave", "optics",
       "thermo", "electric", "magnet", "energy", "velocity", "acceleration", "friction",
       "newton", "speed", "lens", "mirror", "heat", "current", "voltage", "circuit", "pressure",
+      "prism", "dispersion", "refraction", "reflection", "spectrum", "focal", "ray", "ohm",
     ];
     const chemistryTerms = [
       "chemical", "reaction", "bond", "atom", "molecule", "element", "acid", "base",
       "salt", "organic", "polymer", "catalyst", "electron", "proton", "gas", "matter",
-      "periodic", "metal", "carbon", "compound",
+      "periodic", "metal", "carbon", "compound", "neutralization", "stoichiometry",
     ];
     const mathTerms = [
       "math", "fraction", "algebra", "calculus", "geometry", "trigonometry", "ratio",
       "number", "sum", "multiply", "divide", "theorem", "matrix", "vector", "percent",
       "probability", "statistics", "integral", "derivative", "equation", "triangle",
       "circle", "square", "rectangle", "coordinate", "angle", "polynomial", "quadratic",
+      "arithmetic", "progression", "pythagor",
     ];
     const scienceTerms = [
       "science", "cell", "plant", "animal", "human", "digestion", "evolution", "biology",
       "photosynthesis", "respiration", "reproduction", "heredity", "tissue", "disease",
-      "neuron", "heart", "dna", "rna", "virus", "bacteria", "ecosystem",
+      "neuron", "heart", "dna", "rna", "virus", "bacteria", "ecosystem", "circulatory",
     ];
 
     if (physicsTerms.some((t) => lower.includes(t))) return "Physics";
@@ -61,21 +64,32 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
     return null;
   };
 
-  const handleSubmitTyped = () => {
-    if (!typedTopic.trim()) return;
+  const handleSubmitTyped = async () => {
+    if (!typedTopic.trim() || isSubmitting) return;
     const clean = typedTopic.trim();
     const detected = detectSubjectFromTopic(clean);
-    setTypedTopic("");
-    setSubMode("choose");
-    onStartDirectLecture(clean, detected || undefined);
-    onClose();
+    setIsSubmitting(true);
+    try {
+      await onStartDirectLecture(clean, detected || undefined);
+      setTypedTopic("");
+      setSubMode("choose");
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleSelectChapterChip = (chapterName: string) => {
-    setTypedTopic("");
-    setSubMode("choose");
-    onStartDirectLecture(chapterName, currentSubject);
-    onClose();
+  const handleSelectChapterChip = async (chapterName: string) => {
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    try {
+      await onStartDirectLecture(chapterName, currentSubject);
+      setTypedTopic("");
+      setSubMode("choose");
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -105,11 +119,12 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
               {/* Choice 1: Instant Open Voice Blackboard */}
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => {
                   onStartInstantBlackboard();
                   onClose();
                 }}
-                className="w-full p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-slate-50 hover:bg-indigo-50/40 hover:border-indigo-200 transition-all text-left group cursor-pointer shadow-2xs flex items-start gap-3"
+                className="w-full p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-slate-50 hover:bg-indigo-50/40 hover:border-indigo-200 transition-all text-left group cursor-pointer shadow-2xs flex items-start gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <div className="w-10 h-10 rounded-xl bg-[#796AEF] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
                   <Mic className="w-5 h-5" />
@@ -132,8 +147,9 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
               {/* Choice 2: Enter Custom Topic */}
               <button
                 type="button"
+                disabled={isSubmitting}
                 onClick={() => setSubMode("type")}
-                className="w-full p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-indigo-50/30 hover:border-indigo-200 transition-all text-left group cursor-pointer shadow-2xs flex items-start gap-3"
+                className="w-full p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 bg-white hover:bg-indigo-50/30 hover:border-indigo-200 transition-all text-left group cursor-pointer shadow-2xs flex items-start gap-3 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 <div className="w-10 h-10 rounded-xl bg-slate-100 text-[#796AEF] border border-slate-200 flex items-center justify-center shrink-0 shadow-2xs group-hover:scale-105 transition-transform">
                   <MessageSquare className="w-5 h-5" />
@@ -165,8 +181,9 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
                       <button
                         key={`ch-chip-${idx}-${ch.name}`}
                         type="button"
+                        disabled={isSubmitting}
                         onClick={() => handleSelectChapterChip(ch.name)}
-                        className="text-[10.5px] font-medium px-2.5 py-1 rounded-xl bg-slate-50 hover:bg-[#796AEF] hover:text-white border border-slate-200 text-slate-700 transition-all cursor-pointer"
+                        className="text-[10.5px] font-medium px-2.5 py-1 rounded-xl bg-slate-50 hover:bg-[#796AEF] hover:text-white border border-slate-200 text-slate-700 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {ch.name}
                       </button>
@@ -191,14 +208,15 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
                   type="text"
                   placeholder={translate("typeTopicPlaceholder") || "e.g., Newton's Laws of Motion, Fractions, Sound..."}
                   value={typedTopic}
+                  disabled={isSubmitting}
                   onChange={(e) => setTypedTopic(e.target.value)}
                   autoFocus
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && typedTopic.trim()) {
+                    if (e.key === "Enter" && typedTopic.trim() && !isSubmitting) {
                       handleSubmitTyped();
                     }
                   }}
-                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#796AEF] transition-all"
+                  className="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#796AEF] transition-all disabled:opacity-60"
                 />
               </div>
 
@@ -206,22 +224,32 @@ export const SyllabusDirectTopicModal: React.FC<SyllabusDirectTopicModalProps> =
                 <button
                   type="button"
                   onClick={() => setSubMode("choose")}
-                  className="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-slate-50 active:scale-95 transition-all cursor-pointer"
+                  disabled={isSubmitting}
+                  className="flex-1 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-xs font-bold uppercase tracking-wider hover:bg-slate-50 active:scale-95 transition-all cursor-pointer disabled:opacity-50"
                 >
                   {translate("closeBtn") || "Back"}
                 </button>
                 <button
                   type="button"
                   onClick={handleSubmitTyped}
-                  disabled={!typedTopic.trim()}
+                  disabled={!typedTopic.trim() || isSubmitting}
                   className={`flex-1 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
-                    typedTopic.trim()
+                    typedTopic.trim() && !isSubmitting
                       ? "bg-[#796AEF] text-white hover:bg-indigo-700 shadow-xs"
                       : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
                   }`}
                 >
-                  <GraduationCap className="w-3.5 h-3.5 stroke-[2.5]" />
-                  <span>{translate("startClassBtn") || "Start Lecture"}</span>
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      <span>{translate("connecting") || "Preparing Notes..."}</span>
+                    </>
+                  ) : (
+                    <>
+                      <GraduationCap className="w-3.5 h-3.5 stroke-[2.5]" />
+                      <span>{translate("startClassBtn") || "Start Lecture"}</span>
+                    </>
+                  )}
                 </button>
               </div>
             </div>
