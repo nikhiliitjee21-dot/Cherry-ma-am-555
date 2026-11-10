@@ -4,6 +4,7 @@
  */
 import { useState, useRef, useEffect } from "react";
 import { sanitizeRawBoardData } from "../../utils/boardFilter";
+import { resolveOpeningBoardForMode } from "../../utils/socraticRevealers";
 import { arbitrateSpeechBoardUpdate } from "./boardContentArbitrator";
 import { triggerCelebrationConfetti } from "../../utils/confetti";
 import { AutoSavedDraft } from "./boardTypes";
@@ -24,6 +25,7 @@ interface UseBoardSyncAndScrollProps {
   hasActiveDocument?: boolean;
   activeTopicChunkContent?: string;
   detectedSubject?: string;
+  activeDocumentMode?: string;
 }
 
 export function useBoardSyncAndScroll({
@@ -39,11 +41,12 @@ export function useBoardSyncAndScroll({
   hasActiveDocument,
   activeTopicChunkContent,
   detectedSubject,
+  activeDocumentMode,
 }: UseBoardSyncAndScrollProps) {
   const [activeBoardContent, setActiveBoardContent] = useState(() => {
     if (customBoardContent) return sanitizeRawBoardData(customBoardContent);
     if ((isExplainer || hasActiveDocument) && activeTopicChunkContent) {
-      return sanitizeRawBoardData(activeTopicChunkContent);
+      return resolveOpeningBoardForMode(activeTopicChunkContent, activeDocumentMode);
     }
     return "";
   });
@@ -80,16 +83,16 @@ export function useBoardSyncAndScroll({
   useEffect(() => {
     if (activeTopicChunkContent && activeTopicChunkContent !== lastChunkContentRef.current) {
       lastChunkContentRef.current = activeTopicChunkContent;
-      const sanitizedChunk = sanitizeRawBoardData(activeTopicChunkContent);
-      if (sanitizedChunk) {
-        setActiveBoardContent(sanitizedChunk);
+      const initialChunk = resolveOpeningBoardForMode(activeTopicChunkContent, activeDocumentMode);
+      if (initialChunk) {
+        setActiveBoardContent(initialChunk);
         setIsBoardTagActive(true);
         if (onSyncBoardContent) {
-          onSyncBoardContent(activeTopicIndex, sanitizedChunk);
+          onSyncBoardContent(activeTopicIndex, initialChunk);
         }
       }
     }
-  }, [activeTopicChunkContent, activeTopicIndex, onSyncBoardContent]);
+  }, [activeTopicChunkContent, activeTopicIndex, onSyncBoardContent, activeDocumentMode]);
 
   // Auto-seed starter chalkboard notes when classroom enters active state if notes are empty.
   // 100% BLOCKED in Explainer Mode or whenever hasActiveDocument is true!
@@ -98,12 +101,12 @@ export function useBoardSyncAndScroll({
       // In explainer/document mode, never auto-seed default physics notes.
       // If student chunk is available and board is empty, initialize exclusively with the student's chunk.
       if (activeTopicChunkContent && !activeBoardContent && !customBoardContent) {
-        const sanitizedChunk = sanitizeRawBoardData(activeTopicChunkContent);
-        if (sanitizedChunk) {
-          setActiveBoardContent(sanitizedChunk);
+        const initialChunk = resolveOpeningBoardForMode(activeTopicChunkContent, activeDocumentMode);
+        if (initialChunk) {
+          setActiveBoardContent(initialChunk);
           setIsBoardTagActive(true);
           if (onSyncBoardContent) {
-            onSyncBoardContent(activeTopicIndex, sanitizedChunk);
+            onSyncBoardContent(activeTopicIndex, initialChunk);
           }
         }
       }

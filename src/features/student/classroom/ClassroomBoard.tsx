@@ -87,6 +87,7 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
     hasActiveDocument,
     activeTopicChunkContent: currentTopicChunk,
     detectedSubject,
+    activeDocumentMode,
   });
 
   const defaultOpenBoardContent = `# 🎙️ Live 1-on-1 Socratic Blackboard\n\nWelcome to your direct interactive session with Cherry Ma'am!\n\n• **Microphone Active**: Ask any topic, formula derivation, or numerical problem via your mic.\n• **Digital Chalkboard**: Steps and formulas will appear right here as we discuss!`;
