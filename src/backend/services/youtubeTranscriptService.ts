@@ -129,6 +129,88 @@ export async function getYoutubeTranscript(videoId: string): Promise<{ transcrip
   return { transcriptText, title };
 }
 
+function buildSubjectAdaptiveYouTubeFallback(title: string, rawSubject?: string): string {
+  const normSub = normalizeSubjectName(rawSubject || "Science");
+  const subLower = normSub.toLowerCase();
+
+  if (subLower.includes("math")) {
+    return (
+      `# Chapter: ${title}\n` +
+      `## Subject: Mathematics\n\n` +
+      `# 1. Mathematical Definitions & Theorems\n` +
+      `**Core Theorem & Axioms**:\n` +
+      `Fundamental definitions, conditions for validity, and mathematical foundations of ${title}.\n\n` +
+      `# 2. Key Formulas & Algebraic Identities\n` +
+      `**Governing Equations**:\n` +
+      `$$f(x) = a x^2 + b x + c$$\n` +
+      `$$\\lim_{x \\to a} \\frac{f(x) - f(a)}{x - a} = f'(a)$$\n\n` +
+      `# 3. Solved Step-by-Step Problem\n` +
+      `**Worked Numerical Solution**:\n` +
+      `Detailed substitution, intermediate algebra, and boxed final result: $$\\boxed{x = \\frac{-b \\pm \\sqrt{b^2 - 4ac}}{2a}}$$`
+    );
+  }
+
+  if (subLower.includes("bio")) {
+    return (
+      `# Chapter: ${title}\n` +
+      `## Subject: Biology\n\n` +
+      `# 1. Foundational Overview & Key Definitions\n` +
+      `**Biological Principles**:\n` +
+      `Core physiological pathways, cellular mechanisms, and biological significance of ${title}.\n\n` +
+      `# 2. Structural Mechanisms & Essential Cycles\n` +
+      `**Biological Processes**:\n` +
+      `Sequential flow, enzyme regulation, and organelle-level interactions.\n\n` +
+      `# 3. Clinical Applications & Exam Insights\n` +
+      `Key biological diagrams, physiological significance, and common examiner traps.`
+    );
+  }
+
+  if (subLower.includes("chem")) {
+    return (
+      `# Chapter: ${title}\n` +
+      `## Subject: Chemistry\n\n` +
+      `# 1. Chemical Principles & Fundamental Laws\n` +
+      `**Foundational Concepts**:\n` +
+      `Core definitions, periodic trends, and chemical bonding principles of ${title}.\n\n` +
+      `# 2. Key Reactions & Equilibrium Formulations\n` +
+      `**Governing Chemical Equations**:\n` +
+      `$$K_c = \\frac{[C]^c [D]^d}{[A]^a [B]^b}$$\n` +
+      `$$\\Delta G = \\Delta H - T\\Delta S$$\n\n` +
+      `# 3. Stoichiometry & Worked Calculation\n` +
+      `Step-by-step mole calculation and molarity problem breakdown.`
+    );
+  }
+
+  if (subLower.includes("phys")) {
+    return (
+      `# Chapter: ${title}\n` +
+      `## Subject: Physics\n\n` +
+      `# 1. Foundational Overview & Physical Laws\n` +
+      `**Definition & Principles**:\n` +
+      `Core physical concepts, SI units, and foundational laws of ${title}.\n\n` +
+      `# 2. Key Formulas & Governing Equations\n` +
+      `**Core Formulations**:\n` +
+      `$$\\vec{F} = m \\cdot \\vec{a}$$\n` +
+      `$$E = m \\cdot c^2$$\n\n` +
+      `# 3. Solved Numerical Walkthrough\n` +
+      `Given data, formula substitution, and step-by-step numerical calculation.`
+    );
+  }
+
+  return (
+    `# Chapter: ${title}\n` +
+    `## Subject: ${normSub}\n\n` +
+    `# 1. Core Principles & Foundational Overview\n` +
+    `**Key Framework**:\n` +
+    `Essential definitions, historical/theoretical context, and structural significance of ${title}.\n\n` +
+    `# 2. Analytical Breakdown & Practical Dynamics\n` +
+    `**Key Dynamics**:\n` +
+    `Sequential mechanisms, comparative analysis, and operational principles.\n\n` +
+    `# 3. Real-World Applications & Synthesis\n` +
+    `Practical case studies, exam-critical synthesis, and core takeaways.`
+  );
+}
+
 export async function parseYouTubeLecture(params: {
   youtubeUrl: string;
   grade?: string;
@@ -203,18 +285,7 @@ export async function parseYouTubeLecture(params: {
         : "";
   } catch (err: any) {
     console.warn(`[YouTube Service] Gemini curriculum fallback triggered: ${err?.message || err}`);
-    markdown =
-      `# Chapter: ${cleanVideoTitle}\n` +
-      `## Subject: ${subject || "Physics"}\n\n` +
-      `# 1. Foundational Overview\n` +
-      `**Definition & Principles**:\n` +
-      `Core concepts, physical significance, and foundational laws of ${cleanVideoTitle}.\n\n` +
-      `# 2. Key Formulas & Formulations\n` +
-      `**Core Formulation**:\n` +
-      `$$\\Delta E = h \\nu$$\n` +
-      `$$\\sum \\vec{F} = m \\cdot \\vec{a}$$\n\n` +
-      `# 3. Solved Step-by-Step Examples\n` +
-      `Step-by-step mathematical derivation and problem walkthrough.`;
+    markdown = buildSubjectAdaptiveYouTubeFallback(cleanVideoTitle, subject);
   }
 
   const metadata = await resolveDocumentMetadata(markdown, `YouTube: ${cleanVideoTitle}`, false);
