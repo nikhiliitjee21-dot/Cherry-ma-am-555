@@ -8,6 +8,7 @@ import React from "react";
 import { ChalkboardTopicBlockProps } from "./boardTypes";
 import { ChalkTypewriter } from "../ChalkTypewriter";
 import { filterBoardContentByPhase } from "../../utils/boardFilter";
+import { isExplainerDocumentMode } from "../../utils/documentModeUtils";
 
 const ChalkboardTopicBlockComponent: React.FC<ChalkboardTopicBlockProps> = ({
   idx,
@@ -22,6 +23,7 @@ const ChalkboardTopicBlockComponent: React.FC<ChalkboardTopicBlockProps> = ({
   activeBlockRef,
   isLightBg,
   isNotebook,
+  activeDocumentMode,
   choreographyStyle = "write_then_read",
   getAudioClock,
 }) => {
@@ -55,12 +57,26 @@ const ChalkboardTopicBlockComponent: React.FC<ChalkboardTopicBlockProps> = ({
             getAudioClock={getAudioClock}
           />
         ) : isCurrent ? (
-          <div className="py-6 px-4 rounded-xl text-center space-y-2 bg-black/30 border border-white/15">
-            <span className="text-[11.5px] font-mono uppercase font-bold tracking-wider text-amber-300">
-              ⚡ PHASE 1: PREDICTION POLL ACTIVE
+          <div className={`py-6 px-4 rounded-xl text-center space-y-2.5 ${
+            isNotebook
+              ? "bg-[#faf6ee] border border-amber-900/15 text-[#1e3a8a]"
+              : isLightBg
+              ? "bg-slate-50 border border-slate-200 text-slate-800"
+              : "bg-black/30 border border-white/15 text-zinc-200"
+          }`}>
+            <span className={`text-[11.5px] font-mono uppercase font-bold tracking-wider ${
+              isNotebook ? "text-amber-800" : isLightBg ? "text-amber-700" : "text-amber-300"
+            }`}>
+              {isExplainerDocumentMode(activeDocumentMode)
+                ? "🎒 STUDY CHAPTER LAUNCHPAD"
+                : "⚡ PHASE 1: PREDICTION POLL ACTIVE"}
             </span>
-            <p className="text-[13.5px] font-sans text-zinc-300">
-              Cherry Ma'am is drawing live chalk schematics & writing mystery questions on this board...
+            <p className={`text-[13.5px] font-sans ${
+              isNotebook ? "text-[#1e3a8a]/85" : isLightBg ? "text-slate-600" : "text-zinc-300"
+            }`}>
+              {isExplainerDocumentMode(activeDocumentMode)
+                ? "Cherry Ma'am is preparing your chapter notes, formulas & live chalk breakdown..."
+                : "Cherry Ma'am is drawing live chalk schematics & writing mystery questions on this board..."}
             </p>
           </div>
         ) : (
@@ -78,6 +94,7 @@ export const ChalkboardTopicBlock = React.memo(ChalkboardTopicBlockComponent, (p
   if (prevProps.isCurrent !== nextProps.isCurrent) return false;
   if (prevProps.blockContent !== nextProps.blockContent) return false;
   if (prevProps.isLightBg !== nextProps.isLightBg) return false;
+  if (prevProps.activeDocumentMode !== nextProps.activeDocumentMode) return false;
 
   // Past topic blocks are static and do NOT need to re-render for live speech/volume streams
   if (!nextProps.isCurrent) return true;
