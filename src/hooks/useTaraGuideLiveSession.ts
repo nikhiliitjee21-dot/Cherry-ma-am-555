@@ -260,6 +260,25 @@ export function useTaraGuideLiveSession({
     setIsMuted((prev) => !prev);
   };
 
+  const sendVisualRoughWork = useCallback(
+    (base64Image: string, mimeType: string = "image/png", prompt?: string) => {
+      if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+        wsRef.current.send(
+          JSON.stringify({
+            type: "image",
+            data: base64Image,
+            mimeType,
+            prompt:
+              prompt ||
+              `Tara Ma'am, maine abhi rough work canvas par yeh calculation draw kiya hai. Kripya dekh kar batayein ki mere steps sahi hain ya nahi?`,
+          })
+        );
+        onToast?.("Rough Work snapshot Live Voice me Tara Ma'am ko share ho gaya! 🎨🎙️", "success");
+      }
+    },
+    [onToast]
+  );
+
   return {
     state: sessionState,
     userVolume,
@@ -270,5 +289,6 @@ export function useTaraGuideLiveSession({
     toggleMute,
     connect: connectTara,
     disconnect: disconnectTara,
+    sendVisualRoughWork,
   };
 }

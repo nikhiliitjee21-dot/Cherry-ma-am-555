@@ -205,6 +205,46 @@ YOUR IDENTITY & ROLE (TARA MA'AM):
             console.error("[WS Guide Live] Error sending text input to Gemini:", sendErr.message);
           }
         }
+      } else if (msg.type === "image" && msg.data) {
+        if (isGeminiActive && session) {
+          try {
+            console.log("[WS Guide Live] Received visual rough work image for Tara Ma'am");
+            if (typeof session.sendRealtimeInput === "function") {
+              session.sendRealtimeInput({
+                mediaChunks: [
+                  {
+                    mimeType: msg.mimeType || "image/png",
+                    data: msg.data,
+                  },
+                ],
+              });
+            } else if (typeof session.sendClientContent === "function") {
+              session.sendClientContent({
+                turns: [
+                  {
+                    role: "user",
+                    parts: [
+                      {
+                        inlineData: {
+                          mimeType: msg.mimeType || "image/png",
+                          data: msg.data,
+                        },
+                      },
+                      {
+                        text:
+                          msg.prompt ||
+                          `Student ${studentName} just shared their handwritten rough work canvas. Please inspect their steps vocally and tell them where they are right or need adjustment!`,
+                      },
+                    ],
+                  },
+                ],
+                turnComplete: true,
+              });
+            }
+          } catch (sendErr: any) {
+            console.error("[WS Guide Live] Error sending visual image to Gemini Live:", sendErr.message);
+          }
+        }
       } else if (msg.type === "ping") {
         clientWs.send(JSON.stringify({ type: "pong" }));
       }
