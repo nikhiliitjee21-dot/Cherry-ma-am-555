@@ -14,6 +14,7 @@ import { PYQWeightageHeatmapModal } from "../../../features/student/practice-exa
 import { AIPredictedPaperModal } from "../../../features/student/practice-exam/AIPredictedPaperModal";
 import { TriggerToActionModal } from "../../trigger-map/TriggerToActionModal";
 import { MotherQuestionsModal } from "../../mother-questions/MotherQuestionsModal";
+import { ExaminerMutationModal } from "../../examiner-radar/ExaminerMutationModal";
 import { usePYQReports } from "../../../hooks/usePYQReports";
 
 export interface PYQReportsDeskOverlayProps {
@@ -49,6 +50,7 @@ export const PYQReportsDeskOverlay: React.FC<PYQReportsDeskOverlayProps> = ({
           onOpenReport3_PredictedPaper={pyq.openReport3_PredictedPaper}
           onOpenReport4_TriggerMap={pyq.openReport4_TriggerMap}
           onOpenReport5_MotherQuestions={pyq.openReport5_MotherQuestions}
+          onOpenReport6_MutationRadar={pyq.openReport6_MutationRadar}
           onUploadNewPaper={onUploadNewPaper}
           onResetToNationalDB={() => {
             pyq.loadReport1_8020();
@@ -56,17 +58,20 @@ export const PYQReportsDeskOverlay: React.FC<PYQReportsDeskOverlayProps> = ({
             pyq.loadReport3_PredictedPaper();
             pyq.loadReport4_TriggerMap();
             pyq.loadReport5_MotherQuestions();
+            pyq.loadReport6_MutationRadar();
           }}
           loading8020={pyq.loading8020}
           loadingHeatmap={pyq.loadingHeatmap}
           loadingPredictedPaper={pyq.loadingPredictedPaper}
           loadingTriggerMap={pyq.loadingTriggerMap}
           loadingMotherQuestions={pyq.loadingMotherQuestions}
+          loadingMutationRadar={pyq.loadingMutationRadar}
           pyq8020Report={pyq.pyq8020Report}
           heatmapReport={pyq.heatmapReport}
           predictedPaperReport={pyq.predictedPaperReport}
           triggerReport={pyq.triggerReport}
           motherQuestionsReport={pyq.motherQuestionsReport}
+          mutationReport={pyq.mutationReport}
         />
       )}
 
@@ -103,7 +108,18 @@ export const PYQReportsDeskOverlay: React.FC<PYQReportsDeskOverlayProps> = ({
         addToast={addToast}
       />
 
-      {/* 5. Report 4: Weightage Heatmap & Blueprint Modal */}
+      {/* 5. Report 4: Examiner Evolution & Mutation Radar Modal (Tool 4) */}
+      <ExaminerMutationModal
+        isOpen={pyq.activeModal === "examinerRadar"}
+        onClose={pyq.closeActiveModal}
+        report={pyq.mutationReport}
+        isLoading={pyq.loadingMutationRadar}
+        onRefreshOrReanalyze={pyq.loadReport6_MutationRadar}
+        studentName={studentDetails.name}
+        addToast={addToast}
+      />
+
+      {/* 6. Report 5: Weightage Heatmap & Blueprint Modal */}
       <PYQWeightageHeatmapModal
         isOpen={pyq.activeModal === "heatmap"}
         onClose={pyq.closeActiveModal}

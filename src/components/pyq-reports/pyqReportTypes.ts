@@ -3,7 +3,8 @@ import {
   PYQWeightageHeatmapReport, 
   AIPredictedPaperReport,
   TriggerToActionReport,
-  MotherQuestionsReport
+  MotherQuestionsReport,
+  ExaminerMutationReport
 } from "../../types";
 
 export interface StudentDetailsSummary {
@@ -22,6 +23,7 @@ export interface PYQReportsHubProps {
   onOpenReport3_PredictedPaper: () => void;
   onOpenReport4_TriggerMap?: () => void;
   onOpenReport5_MotherQuestions?: () => void;
+  onOpenReport6_MutationRadar?: () => void;
   onUploadNewPaper: () => void;
   onResetToNationalDB: () => void;
   loading8020: boolean;
@@ -29,11 +31,13 @@ export interface PYQReportsHubProps {
   loadingPredictedPaper: boolean;
   loadingTriggerMap?: boolean;
   loadingMotherQuestions?: boolean;
+  loadingMutationRadar?: boolean;
   pyq8020Report: PYQ8020AnalysisReport | null;
   heatmapReport: PYQWeightageHeatmapReport | null;
   predictedPaperReport: AIPredictedPaperReport | null;
   triggerReport?: TriggerToActionReport | null;
   motherQuestionsReport?: MotherQuestionsReport | null;
+  mutationReport?: ExaminerMutationReport | null;
 }
 
 export type { 
@@ -41,5 +45,6 @@ export type {
   PYQWeightageHeatmapReport, 
   AIPredictedPaperReport,
   TriggerToActionReport,
-  MotherQuestionsReport
+  MotherQuestionsReport,
+  ExaminerMutationReport
 };

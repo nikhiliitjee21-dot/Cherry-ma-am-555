@@ -12,6 +12,7 @@ import {
   AIPredictedPaperReport,
   TriggerToActionReport,
   MotherQuestionsReport,
+  ExaminerMutationReport,
 } from "../types";
 import {
   getCurated8020Report,
@@ -19,6 +20,7 @@ import {
   getCuratedPredictedPaperReport,
   getCuratedTriggerToActionReport,
   getCuratedMotherQuestionsReport,
+  getCuratedExaminerMutationReport,
 } from "../utils/pyqAnalysisEngine";
 
 export interface PYQApiRequestPayload {
@@ -204,6 +206,42 @@ export async function fetchMotherQuestionsReport(
   }
 
   return getCuratedMotherQuestionsReport(
+    payload.subject || "Mathematics",
+    payload.grade || "Class 10",
+    payload.board || "CBSE"
+  );
+}
+
+/**
+ * Fetches Examiner's Evolution & Mutation Radar Report (Tool 4)
+ */
+export async function fetchExaminerMutationReport(
+  payload: PYQApiRequestPayload
+): Promise<ExaminerMutationReport> {
+  const abortCtrl = new AbortController();
+  const timeoutId = setTimeout(() => abortCtrl.abort(), 40000);
+
+  try {
+    const res = await apiFetch("/api/pyq-examiner-mutation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: abortCtrl.signal,
+      body: JSON.stringify(payload),
+    });
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) {
+        return json.data as ExaminerMutationReport;
+      }
+    }
+  } catch (err) {
+    clearTimeout(timeoutId);
+    console.warn("[PYQApiService] Examiner Mutation fetch error, falling back to curated report:", err);
+  }
+
+  return getCuratedExaminerMutationReport(
     payload.subject || "Mathematics",
     payload.grade || "Class 10",
     payload.board || "CBSE"

@@ -14,6 +14,7 @@ import {
   AIPredictedPaperReport,
   TriggerToActionReport,
   MotherQuestionsReport,
+  ExaminerMutationReport,
 } from "../types";
 import {
   fetchPYQ8020Report,
@@ -21,9 +22,10 @@ import {
   fetchPYQPredictedPaper,
   fetchTriggerToActionReport,
   fetchMotherQuestionsReport,
+  fetchExaminerMutationReport,
 } from "../services/pyqApiService";
 
-export type PYQActiveModalType = "none" | "8020" | "heatmap" | "predictedPaper" | "triggerMap" | "motherQuestions";
+export type PYQActiveModalType = "none" | "8020" | "heatmap" | "predictedPaper" | "triggerMap" | "motherQuestions" | "examinerRadar";
 
 export type UsePYQReportsReturn = ReturnType<typeof usePYQReports>;
 
@@ -57,12 +59,14 @@ export function usePYQReports({
   const [predictedPaperReport, setPredictedPaperReport] = useState<AIPredictedPaperReport | null>(null);
   const [triggerReport, setTriggerReport] = useState<TriggerToActionReport | null>(null);
   const [motherQuestionsReport, setMotherQuestionsReport] = useState<MotherQuestionsReport | null>(null);
+  const [mutationReport, setMutationReport] = useState<ExaminerMutationReport | null>(null);
 
   const [loading8020, setLoading8020] = useState(false);
   const [loadingHeatmap, setLoadingHeatmap] = useState(false);
   const [loadingPredictedPaper, setLoadingPredictedPaper] = useState(false);
   const [loadingTriggerMap, setLoadingTriggerMap] = useState(false);
   const [loadingMotherQuestions, setLoadingMotherQuestions] = useState(false);
+  const [loadingMutationRadar, setLoadingMutationRadar] = useState(false);
 
   const getPayload = useCallback(() => {
     return {
@@ -134,6 +138,18 @@ export function usePYQReports({
     }
   }, [getPayload, addToast]);
 
+  const loadReport6_MutationRadar = useCallback(async () => {
+    setLoadingMutationRadar(true);
+    try {
+      const data = await fetchExaminerMutationReport(getPayload());
+      setMutationReport(data);
+    } catch {
+      addToast?.("Notice: Loaded curated Examiner Mutation Radar report.", "info");
+    } finally {
+      setLoadingMutationRadar(false);
+    }
+  }, [getPayload, addToast]);
+
   const openReport1_8020 = useCallback(async () => {
     setActiveModal("8020");
     if (!pyq8020Report) {
@@ -169,6 +185,13 @@ export function usePYQReports({
     }
   }, [motherQuestionsReport, loadReport5_MotherQuestions]);
 
+  const openReport6_MutationRadar = useCallback(async () => {
+    setActiveModal("examinerRadar");
+    if (!mutationReport) {
+      await loadReport6_MutationRadar();
+    }
+  }, [mutationReport, loadReport6_MutationRadar]);
+
   const openHub = useCallback(() => {
     setIsHubOpen(true);
     // Preload reports if not yet loaded
@@ -177,6 +200,7 @@ export function usePYQReports({
     if (!predictedPaperReport && !loadingPredictedPaper) void loadReport3_PredictedPaper();
     if (!triggerReport && !loadingTriggerMap) void loadReport4_TriggerMap();
     if (!motherQuestionsReport && !loadingMotherQuestions) void loadReport5_MotherQuestions();
+    if (!mutationReport && !loadingMutationRadar) void loadReport6_MutationRadar();
   }, [
     pyq8020Report,
     loading8020,
@@ -193,6 +217,9 @@ export function usePYQReports({
     motherQuestionsReport,
     loadingMotherQuestions,
     loadReport5_MotherQuestions,
+    mutationReport,
+    loadingMutationRadar,
+    loadReport6_MutationRadar,
   ]);
 
   const closeHub = useCallback(() => {
@@ -214,20 +241,24 @@ export function usePYQReports({
     openReport3_PredictedPaper,
     openReport4_TriggerMap,
     openReport5_MotherQuestions,
+    openReport6_MutationRadar,
     loadReport1_8020,
     loadReport2_Heatmap,
     loadReport3_PredictedPaper,
     loadReport4_TriggerMap,
     loadReport5_MotherQuestions,
+    loadReport6_MutationRadar,
     pyq8020Report,
     heatmapReport,
     predictedPaperReport,
     triggerReport,
     motherQuestionsReport,
+    mutationReport,
     loading8020,
     loadingHeatmap,
     loadingPredictedPaper,
     loadingTriggerMap,
     loadingMotherQuestions,
+    loadingMutationRadar,
   };
 }

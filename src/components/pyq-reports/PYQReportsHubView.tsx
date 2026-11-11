@@ -6,6 +6,7 @@ import { PYQReportsOverviewBanner } from "./PYQReportsOverviewBanner";
 import { PYQReportCard8020 } from "./PYQReportCard8020";
 import { PYQReportCardTriggerMap } from "./PYQReportCardTriggerMap";
 import { PYQReportCardMotherQuestions } from "./PYQReportCardMotherQuestions";
+import { PYQReportCardMutationRadar } from "./PYQReportCardMutationRadar";
 import { PYQReportCardHeatmap } from "./PYQReportCardHeatmap";
 import { PYQReportCardPredictedPaper } from "./PYQReportCardPredictedPaper";
 import { PYQReportsBottomBar } from "./PYQReportsBottomBar";
@@ -19,17 +20,20 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
   onOpenReport3_PredictedPaper,
   onOpenReport4_TriggerMap,
   onOpenReport5_MotherQuestions,
+  onOpenReport6_MutationRadar,
   onUploadNewPaper,
   loading8020,
   loadingHeatmap,
   loadingPredictedPaper,
   loadingTriggerMap = false,
   loadingMotherQuestions = false,
+  loadingMutationRadar = false,
   pyq8020Report,
   heatmapReport,
   predictedPaperReport,
   triggerReport,
   motherQuestionsReport,
+  mutationReport,
 }) => {
   const content = (
     <div className="fixed inset-0 z-[99999] w-screen w-full h-[100dvh] h-screen max-w-none max-h-none rounded-none shadow-none border-0 overflow-hidden flex flex-col bg-[#f8fafc] text-slate-800 font-sans animate-fadeIn select-none">
@@ -74,14 +78,21 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
               onOpenReport5_MotherQuestions={onOpenReport5_MotherQuestions || (() => {})}
             />
 
-            {/* REPORT 4: MARKING HEATMAP & BLUEPRINT */}
+            {/* REPORT 4: EXAMINER'S EVOLUTION & MUTATION RADAR (TOOL 4) */}
+            <PYQReportCardMutationRadar
+              mutationReport={mutationReport || null}
+              loadingMutationRadar={loadingMutationRadar}
+              onOpenReport6_MutationRadar={onOpenReport6_MutationRadar || (() => {})}
+            />
+
+            {/* REPORT 5: MARKING HEATMAP & BLUEPRINT */}
             <PYQReportCardHeatmap
               heatmapReport={heatmapReport}
               loadingHeatmap={loadingHeatmap}
               onOpenReport2_Heatmap={onOpenReport2_Heatmap}
             />
 
-            {/* REPORT 5: 2026 AI PREDICTED PAPER */}
+            {/* REPORT 6: 2026 AI PREDICTED PAPER */}
             <PYQReportCardPredictedPaper
               predictedPaperReport={predictedPaperReport}
               loadingPredictedPaper={loadingPredictedPaper}
