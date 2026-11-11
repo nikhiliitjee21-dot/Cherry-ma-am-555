@@ -41,8 +41,8 @@ export const AppBottomNav: React.FC<AppBottomNavProps> = ({
     return null;
   }
 
-  // When Guide (Socratic Problem Guide) is active in Study Desk, suppress bottom nav for true full-page experience
-  if (currentScreen === "syllabus" && (uploadMode === "guide" || uploadMode === "socratic")) {
+  // When Guide (Socratic Problem Guide) or Home Work Maker is active in Study Desk, suppress bottom nav for true full-page experience
+  if (currentScreen === "syllabus" && (uploadMode === "guide" || uploadMode === "socratic" || uploadMode === "homework")) {
     return null;
   }
 
