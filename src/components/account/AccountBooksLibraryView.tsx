@@ -1,116 +1,103 @@
 /**
  * AccountBooksLibraryView.tsx
- * Thin Core Orchestrator for the Chapter Books & Board Slates Library Hub (< 100 LOC).
- * Deconstructed into modular sub-components in `./library/`.
+ * Classroom Media Vault Orchestrator:
+ * 1. Blackboard Lecture Screenshots (with PDF/Image Download)
+ * 2. Audio Podcasts (with MP3 Download)
+ * Strict < 100 LOC, modular, accessible & clean.
  */
-import React from "react";
+import React, { useState, useMemo } from "react";
 import {
   AccountBooksLibraryViewProps,
-  useAccountBooksLibrary,
-  LibraryHeroHeader,
-  LibraryToolbar,
-  BooksGridList,
+  MediaVaultTab,
+  SavedPodcastItem,
+  MediaVaultHeader,
   SnapshotsGridList,
+  AudioPodcastsVaultList,
 } from "./library";
 
-export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (props) => {
-  const {
-    studentName,
-    grade,
-    board,
-    subject,
-    mediumOfLearning,
-    onOpenBookReader,
-    onTriggerBookPodcast,
-    generatingPodcastBookId,
-    onExportSessionToPDF,
-    onOpenSnapshotModal,
-    onDeleteSnapshot,
-    snapshots,
-  } = props;
+export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = ({
+  studentName,
+  grade,
+  board,
+  subject,
+  snapshots = [],
+  onOpenSnapshotModal,
+  onDeleteSnapshot,
+}) => {
+  const [activeTab, setActiveTab] = useState<MediaVaultTab>("screenshots");
+  const [searchQuery, setSearchQuery] = useState("");
 
-  const lib = useAccountBooksLibrary(props);
+  // Saved audio podcasts loaded from session/localStorage
+  const [savedPodcasts] = useState<SavedPodcastItem[]>(() => {
+    try {
+      const raw =
+        typeof window !== "undefined"
+          ? localStorage.getItem("cherry_saved_podcasts")
+          : null;
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const q = searchQuery.toLowerCase().trim();
+
+  // Filtered Screenshots
+  const filteredSnapshots = useMemo(() => {
+    if (!snapshots) return [];
+    if (!q) return snapshots;
+    return snapshots.filter(
+      (s) =>
+        (s.topicTitle && s.topicTitle.toLowerCase().includes(q)) ||
+        (s.subject && s.subject.toLowerCase().includes(q)) ||
+        (s.description && s.description.toLowerCase().includes(q))
+    );
+  }, [snapshots, q]);
+
+  // Filtered Podcasts
+  const filteredPodcasts = useMemo(() => {
+    if (!savedPodcasts) return [];
+    if (!q) return savedPodcasts;
+    return savedPodcasts.filter(
+      (p) =>
+        (p.title && p.title.toLowerCase().includes(q)) ||
+        (p.topicTitle && p.topicTitle.toLowerCase().includes(q)) ||
+        (p.subject && p.subject.toLowerCase().includes(q))
+    );
+  }, [savedPodcasts, q]);
 
   return (
-    <div className="space-y-4">
-      {/* 1. Hero Banner with Student Context & 2-Way View Switcher */}
-      <LibraryHeroHeader
+    <div className="space-y-5">
+      {/* 1. Clean Media Vault Header with 2-Way Tab Switcher & Search */}
+      <MediaVaultHeader
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        screenshotsCount={snapshots.length}
+        podcastsCount={savedPodcasts.length}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
         studentName={studentName}
         grade={grade}
         board={board}
-        mediumOfLearning={mediumOfLearning}
-        bookHubActiveTab={lib.bookHubActiveTab}
-        setBookHubActiveTab={lib.setBookHubActiveTab}
-        allBooks={lib.allBooks}
-        allSnapshots={lib.allSnapshots}
-        bookSubjectCounts={lib.bookSubjectCounts}
       />
 
-      {/* 2. Floating Search, View Toggles & Subject Filter Toolbar */}
-      <LibraryToolbar
-        bookHubActiveTab={lib.bookHubActiveTab}
-        archiveSearchQuery={lib.archiveSearchQuery}
-        setArchiveSearchQuery={lib.setArchiveSearchQuery}
-        snapshotSearchQuery={lib.snapshotSearchQuery}
-        setSnapshotSearchQuery={lib.setSnapshotSearchQuery}
-        bookSearchInputRef={lib.bookSearchInputRef}
-        bookSortOrder={lib.bookSortOrder}
-        setBookSortOrder={lib.setBookSortOrder}
-        booksViewMode={lib.booksViewMode}
-        setBooksViewMode={lib.setBooksViewMode}
-        snapshotsViewMode={lib.snapshotsViewMode}
-        setSnapshotsViewMode={lib.setSnapshotsViewMode}
-        currentBookHorizontalIndex={lib.currentBookHorizontalIndex}
-        setCurrentBookHorizontalIndex={lib.setCurrentBookHorizontalIndex}
-        handleBooksHorizontalScroll={lib.handleBooksHorizontalScroll}
-        filteredBooksLength={lib.filteredBooks.length}
-        allBooksLength={lib.allBooks.length}
-        currentSnapshotHorizontalIndex={lib.currentSnapshotHorizontalIndex}
-        setCurrentSnapshotHorizontalIndex={lib.setCurrentSnapshotHorizontalIndex}
-        handleSnapshotHorizontalScroll={lib.handleSnapshotHorizontalScroll}
-        filteredSnapshotsLength={lib.filteredSnapshots.length}
-        handleBatchExportSnapshotsMarkdown={lib.handleBatchExportSnapshotsMarkdown}
-        selectedBookSubjectFilter={lib.selectedBookSubjectFilter}
-        setSelectedBookSubjectFilter={lib.setSelectedBookSubjectFilter}
-        selectedSnapshotSubjectFilter={lib.selectedSnapshotSubjectFilter}
-        setSelectedSnapshotSubjectFilter={lib.setSelectedSnapshotSubjectFilter}
-        bookSubjectCounts={lib.bookSubjectCounts}
-        snapshotSubjectCounts={lib.snapshotSubjectCounts}
-        starredBookIds={lib.starredBookIds}
-        subject={subject}
-      />
-
-      {/* 3. Active Viewport: Chapter Books or Board Slates */}
-      {lib.bookHubActiveTab === "books" ? (
-        <BooksGridList
-          allBooks={lib.allBooks}
-          filteredBooks={lib.filteredBooks}
-          booksViewMode={lib.booksViewMode}
-          booksScrollContainerRef={lib.booksScrollContainerRef}
-          archiveSearchQuery={lib.archiveSearchQuery}
-          selectedBookSubjectFilter={lib.selectedBookSubjectFilter}
-          starredBookIds={lib.starredBookIds}
-          toggleStarBook={lib.toggleStarBook}
-          onOpenBookReader={onOpenBookReader}
-          onTriggerBookPodcast={onTriggerBookPodcast}
-          generatingPodcastBookId={generatingPodcastBookId}
-          onExportSessionToPDF={onExportSessionToPDF}
-          subject={subject}
-          onResetFilters={() => {
-            lib.setArchiveSearchQuery("");
-            lib.setSelectedBookSubjectFilter("all");
-          }}
-        />
-      ) : (
+      {/* 2. Media View: Screenshots or Audio Podcasts */}
+      {activeTab === "screenshots" ? (
         <SnapshotsGridList
           snapshots={snapshots}
-          filteredSnapshots={lib.filteredSnapshots}
-          snapshotsViewMode={lib.snapshotsViewMode}
-          snapshotScrollContainerRef={lib.snapshotScrollContainerRef}
-          snapshotSearchQuery={lib.snapshotSearchQuery}
+          filteredSnapshots={filteredSnapshots}
+          snapshotsViewMode="grid"
+          snapshotScrollContainerRef={{ current: null }}
+          snapshotSearchQuery={searchQuery}
           subject={subject}
           onOpenSnapshotModal={onOpenSnapshotModal}
           onDeleteSnapshot={onDeleteSnapshot}
+        />
+      ) : (
+        <AudioPodcastsVaultList
+          podcasts={savedPodcasts}
+          filteredPodcasts={filteredPodcasts}
+          searchQuery={searchQuery}
         />
       )}
     </div>

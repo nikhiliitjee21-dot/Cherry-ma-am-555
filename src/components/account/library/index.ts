@@ -13,3 +13,5 @@ export * from "./LibrarySubjectFilterPills";
 export * from "./LibraryToolbar";
 export * from "./BooksGridList";
 export * from "./SnapshotsGridList";
+export * from "./MediaVaultHeader";
+export * from "./AudioPodcastsVaultList";

@@ -76,7 +76,7 @@ export const MyHubLandingView: React.FC<MyHubLandingViewProps> = ({
     {
       id: "books",
       title: "Books & Notes Library",
-      subtitle: totalSnapshots > 0 ? `${totalSnapshots} Notes · Handbooks` : "Blackboard Snapshots · Handbooks",
+      subtitle: totalSnapshots > 0 ? `${totalSnapshots} Screenshots · Podcasts` : "Blackboard Screenshots · Audio Podcasts",
       icon: <BookOpen className="w-5 h-5 text-sky-600" />,
       iconBg: "bg-sky-50 border-sky-100/90",
       btnBg: "bg-[#0369A1] hover:bg-[#0284C7]",

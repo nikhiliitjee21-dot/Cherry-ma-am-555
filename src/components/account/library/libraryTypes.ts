@@ -4,7 +4,21 @@
  */
 import { BoardSnapshot } from "../accountTypes";
 
-export type BookHubTab = "books" | "slates";
+export type BookHubTab = "books" | "slates" | "screenshots" | "podcasts";
+export type MediaVaultTab = "screenshots" | "podcasts";
+
+export interface SavedPodcastItem {
+  id: string;
+  title: string;
+  topicTitle?: string;
+  subject?: string;
+  grade?: string;
+  audioUrl?: string;
+  audioBase64?: string;
+  duration?: number;
+  formattedDuration?: string;
+  createdAt: string | number;
+}
 export type LibraryViewMode = "grid" | "carousel";
 export type BookSortOrder = "newest" | "oldest" | "title" | "topics";
 
