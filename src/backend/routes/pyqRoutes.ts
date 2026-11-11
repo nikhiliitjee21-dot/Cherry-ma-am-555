@@ -7,7 +7,9 @@ import {
   buildPYQWeightageHeatmapPrompt,
   getCuratedWeightageHeatmapReport,
   buildAIPredictedPaperPrompt,
-  getCuratedPredictedPaperReport
+  getCuratedPredictedPaperReport,
+  buildTriggerToActionPrompt,
+  getCuratedTriggerToActionReport
 } from "../../utils/pyqAnalysisEngine";
 
 const router = Router();
@@ -235,6 +237,69 @@ router.post("/api/pyq-predicted-paper", async (req, res) => {
   } catch (err: any) {
     console.error("[REST Server] Critical error in /api/pyq-predicted-paper:", err);
     sendApiError(res, "Failed to generate Predicted Exam Paper", err);
+  }
+});
+
+// =========================================================================
+// ⚡ Exam Hall Trigger-to-Action Cheat Code Map API (Tool 2)
+// =========================================================================
+router.post("/api/pyq-trigger-to-action", async (req, res) => {
+  try {
+    const { 
+      subject = "Mathematics", 
+      grade = "Class 10th", 
+      board = "CBSE", 
+      pyqDocumentText = "", 
+      sessionId
+    } = req.body;
+
+    console.log(`[REST Server] Received Trigger-to-Action Map request for ${grade} ${subject} (${board})`);
+
+    let docContext = pyqDocumentText;
+    if (!docContext && sessionId) {
+      const sess = getSession(sessionId);
+      if (sess?.activeDocument?.markdown) {
+        docContext = sess.activeDocument.markdown;
+      }
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+    if (!apiKey) {
+      console.warn("[REST Server] GEMINI_API_KEY not found, using curated Trigger-to-Action cheat sheet");
+      const fallbackReport = getCuratedTriggerToActionReport(subject, grade, board);
+      return res.json({ success: true, data: fallbackReport, isFallback: true });
+    }
+
+    try {
+      const prompt = buildTriggerToActionPrompt(subject, grade, board, docContext);
+
+      const response = await generateContentWithRetry({
+        model: "gemini-3.8-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          temperature: 0.2,
+          responseMimeType: "application/json"
+        }
+      });
+
+      const rawText = response.text ? response.text.trim() : "";
+      const cleanedJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      const parsedData = JSON.parse(cleanedJson);
+
+      if (!parsedData.triggers || !Array.isArray(parsedData.triggers) || parsedData.triggers.length === 0) {
+        throw new Error("AI output missing triggers array");
+      }
+
+      console.log(`[REST Server] Successfully generated Trigger-to-Action Map with ${parsedData.triggers.length} triggers`);
+      return res.json({ success: true, data: parsedData });
+    } catch (aiErr: any) {
+      console.warn("[REST Server] Gemini Trigger-to-Action generation failed. Using curated domain report:", aiErr?.message);
+      const curatedReport = getCuratedTriggerToActionReport(subject, grade, board);
+      return res.json({ success: true, data: curatedReport, isFallback: true });
+    }
+  } catch (err: any) {
+    console.error("[REST Server] Critical error in /api/pyq-trigger-to-action:", err);
+    sendApiError(res, "Failed to generate Trigger-to-Action Map", err);
   }
 });
 

@@ -5,3 +5,4 @@
 export * from "./pyq8020Analyzer";
 export * from "./pyqWeightageHeatmap";
 export * from "./pyqPredictedPaper";
+export * from "./triggerToActionAnalyzer";

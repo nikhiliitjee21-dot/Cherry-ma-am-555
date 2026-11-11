@@ -10,3 +10,4 @@ export * from "./studentNotificationTypes";
 export * from "./studentRemoteResetTypes";
 export * from "./studentCrmNotesTypes";
 export * from "./slashCommandTypes";
+export * from "./triggerToActionTypes";
