@@ -53,29 +53,24 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
           </div>
 
           <div className="text-left min-w-0 flex-1">
-            <div className="flex items-center gap-1.5 min-w-0">
-              <h3 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
-                Tara Ma'am
-              </h3>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-white/20 text-white tracking-wider shrink-0 border border-white/25">
-                SOCRATIC
-              </span>
-            </div>
+            <h3 className="text-sm sm:text-base font-bold text-white tracking-tight whitespace-nowrap">
+              Tara Ma'am
+            </h3>
             <p className="text-[11px] text-indigo-100/90 truncate flex items-center gap-1 font-sans">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span>online • {subject || "Science"} • {grade}</span>
+              <span>online • {subject || "Science"}</span>
             </p>
           </div>
         </div>
 
-        {/* Dropdown Menu & Voice Trigger */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        {/* Dropdown Menu & Action Buttons */}
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {onOpenRoughWork && (
             <button
               type="button"
               onClick={onOpenRoughWork}
-              className="hidden sm:flex p-1.5 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold items-center justify-center cursor-pointer transition-all border border-white/25 shadow-xs"
-              title="Open Rough Work Scratchpad (रफ़ वर्क नोट / कैनवास)"
+              className="p-2 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer transition-all bg-white/10 border border-white/20 shadow-xs"
+              title="Rough Work Scratchpad (रफ़ वर्क नोट / कैनवास)"
               aria-label="Rough Work Scratchpad"
             >
               <PenTool className="w-4 h-4 text-white" />
@@ -86,11 +81,11 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
             <button
               type="button"
               onClick={onStartVoice}
-              className="px-2.5 py-1.5 bg-white/20 hover:bg-white/30 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border border-white/30 shadow-xs"
+              className="px-2.5 sm:px-3 py-1.5 bg-white/20 hover:bg-white/30 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer transition-all border border-white/25 shadow-xs"
               title="Start 1-on-1 Live Voice with Tara Ma'am"
             >
-              <Volume2 className="w-3.5 h-3.5 text-white animate-pulse" />
-              <span className="text-[11px] font-semibold hidden sm:inline">Live Voice</span>
+              <Volume2 className="w-4 h-4 text-white animate-pulse" />
+              <span className="text-xs font-semibold hidden md:inline">Live Voice</span>
             </button>
           )}
 
@@ -98,7 +93,8 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
             <button
               type="button"
               onClick={() => setShowMenu(!showMenu)}
-              className="p-2 hover:bg-white/15 rounded-full text-white transition-colors cursor-pointer"
+              className="p-2 hover:bg-white/20 active:scale-95 rounded-xl text-white transition-colors cursor-pointer flex items-center justify-center"
+              title="Options"
             >
               <MoreVertical className="w-4 h-4" />
             </button>
