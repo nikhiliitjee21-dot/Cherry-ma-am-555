@@ -92,7 +92,7 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
               type="button"
               onClick={onToggleFullscreen}
               className="p-1.5 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer transition-all border border-white/25 shadow-xs"
-              title={isFullscreen ? "Exit Fullscreen Focus (Embed into Desk)" : "Fullscreen Focus Mode"}
+              title={isFullscreen ? "Exit Fullscreen Focus (Card View)" : "Fullscreen Focus Mode (Full Page)"}
               aria-label={isFullscreen ? "Exit Fullscreen" : "Enter Fullscreen"}
             >
               {isFullscreen ? (

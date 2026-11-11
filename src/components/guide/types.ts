@@ -15,6 +15,7 @@ export interface ProblemGuideChatProps {
   addToast: (msg: string, type: "success" | "error" | "info") => void;
   onClose?: () => void;
   embedded?: boolean;
+  defaultFullScreen?: boolean;
   activeDocument?: any;
   chapters?: any[];
   initialTopic?: string;

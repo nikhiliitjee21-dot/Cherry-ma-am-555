@@ -24,11 +24,12 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
   addToast,
   onClose,
   embedded = false,
+  defaultFullScreen = true,
   activeDocument,
   chapters,
   initialTopic,
 }) => {
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(defaultFullScreen);
   const [numericalsDrawerOpen, setNumericalsDrawerOpen] = useState(false);
   const [roughWorkOpen, setRoughWorkOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -75,7 +76,15 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     initialTopic || (typeof chapters?.[0] === "string" ? chapters[0] : chapters?.[0]?.name);
 
   const innerChat = (
-    <div className={`w-full ${isModal ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl h-[100dvh] sm:h-[95vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl" : "h-full rounded-3xl border border-slate-200/90 shadow-lg"} overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative`}>
+    <div
+      className={`w-full overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative ${
+        isFullscreen
+          ? "w-full h-full h-[100dvh] max-w-none rounded-none border-0 shadow-none"
+          : isModal
+          ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl h-[100dvh] sm:h-[95vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl"
+          : "h-full rounded-3xl border border-slate-200/90 shadow-lg"
+      }`}
+    >
       <ProblemGuideHeader
         grade={grade}
         subject={subject}
@@ -94,80 +103,88 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
 
       {/* Chat Messages Body */}
       <div
-        className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 relative"
+        className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 relative w-full"
         style={{
           backgroundImage: `radial-gradient(rgba(121, 106, 239, 0.08) 0.5px, transparent 0.5px)`,
           backgroundSize: "20px 20px",
         }}
       >
-        <AnimatePresence>
-          {messages.map((msg, mIdx) => (
-            <ProblemGuideMessageBubble
-              key={`guide-msg-${mIdx}-${msg.id || mIdx}`}
-              msg={msg}
-              copiedId={copiedId}
-              isSpeaking={speakingMessageId === msg.id}
-              onCopy={copyToClipboard}
-              onStartTaraVoiceDiscussion={handleStartTaraVoiceDiscussion}
-              onToggleSpeak={handleSpeechPlayback}
-            />
-          ))}
-        </AnimatePresence>
+        <div className="max-w-4xl mx-auto w-full space-y-4">
+          <AnimatePresence>
+            {messages.map((msg, mIdx) => (
+              <ProblemGuideMessageBubble
+                key={`guide-msg-${mIdx}-${msg.id || mIdx}`}
+                msg={msg}
+                copiedId={copiedId}
+                isSpeaking={speakingMessageId === msg.id}
+                onCopy={copyToClipboard}
+                onStartTaraVoiceDiscussion={handleStartTaraVoiceDiscussion}
+                onToggleSpeak={handleSpeechPlayback}
+              />
+            ))}
+          </AnimatePresence>
 
-        {isLoading && (
-          <motion.div
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="flex items-start"
-          >
-            <div className="bg-white rounded-2xl rounded-tl-none p-3.5 border border-slate-200/90 shadow-sm flex items-center gap-2.5">
-              <div className="w-6 h-6 rounded-full bg-indigo-50 text-[#796AEF] border border-indigo-200 flex items-center justify-center text-xs animate-spin">
-                🧭
-              </div>
-              <div className="flex flex-col text-left">
-                <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                  Analyzing & Breaking Down Problem...
-                  <span className="flex gap-0.5">
-                    <span className="w-1 h-1 bg-[#796AEF] rounded-full animate-ping" />
-                    <span className="w-1 h-1 bg-[#796AEF] rounded-full animate-ping delay-75" />
-                    <span className="w-1 h-1 bg-[#796AEF] rounded-full animate-ping delay-150" />
+          {isLoading && (
+            <motion.div
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex items-start"
+            >
+              <div className="bg-white rounded-2xl rounded-tl-none p-3.5 border border-slate-200/90 shadow-sm flex items-center gap-2.5">
+                <div className="w-6 h-6 rounded-full bg-indigo-50 text-[#796AEF] border border-indigo-200 flex items-center justify-center text-xs animate-spin">
+                  🧭
+                </div>
+                <div className="flex flex-col text-left">
+                  <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5">
+                    Analyzing & Breaking Down Problem...
+                    <span className="flex gap-0.5">
+                      <span className="w-1 h-1 bg-[#796AEF] rounded-full animate-ping" />
+                      <span className="w-1 h-1 bg-[#796AEF] rounded-full animate-ping delay-75" />
+                      <span className="w-1 h-1 bg-[#796AEF] rounded-full animate-ping delay-150" />
+                    </span>
                   </span>
-                </span>
-                <span className="text-[10px] text-slate-500 font-mono">
-                  Extracting Given, To Find & Core Concept...
-                </span>
+                  <span className="text-[10px] text-slate-500 font-mono">
+                    Extracting Given, To Find & Core Concept...
+                  </span>
+                </div>
               </div>
-            </div>
-          </motion.div>
-        )}
+            </motion.div>
+          )}
 
-        <div ref={chatBottomRef} />
+          <div ref={chatBottomRef} />
+        </div>
       </div>
 
       {/* Smart Quick-Reply Suggestion Chips */}
-      <div className="px-3 py-1 bg-white/90 border-t border-slate-200/60 shrink-0">
-        <GuideQuickReplyChips
-          lastMessage={messages.length > 0 ? messages[messages.length - 1] : null}
-          isLoading={isLoading}
-          onSelectPrompt={handleSendMessage}
-          onOpenRoughWork={() => setRoughWorkOpen(true)}
-          onClearChat={clearChat}
-        />
+      <div className="bg-white/90 border-t border-slate-200/60 shrink-0">
+        <div className="max-w-4xl mx-auto w-full px-3 py-1">
+          <GuideQuickReplyChips
+            lastMessage={messages.length > 0 ? messages[messages.length - 1] : null}
+            isLoading={isLoading}
+            onSelectPrompt={handleSendMessage}
+            onOpenRoughWork={() => setRoughWorkOpen(true)}
+            onClearChat={clearChat}
+          />
+        </div>
       </div>
 
-      <ProblemGuideInputBar
-        inputText={inputText}
-        setInputText={setInputText}
-        isLoading={isLoading}
-        selectedImage={selectedImage}
-        imagePreview={imagePreview}
-        onSendMessage={handleSendMessage}
-        onGallerySelect={handleGallerySelect}
-        onCameraSelect={handleCameraSelect}
-        onRemoveAttachedImage={removeAttachedImage}
-        fileInputRef={fileInputRef}
-        cameraInputRef={cameraInputRef}
-      />
+      <div className="bg-white shrink-0">
+        <div className="max-w-4xl mx-auto w-full">
+          <ProblemGuideInputBar
+            inputText={inputText}
+            setInputText={setInputText}
+            isLoading={isLoading}
+            selectedImage={selectedImage}
+            imagePreview={imagePreview}
+            onSendMessage={handleSendMessage}
+            onGallerySelect={handleGallerySelect}
+            onCameraSelect={handleCameraSelect}
+            onRemoveAttachedImage={removeAttachedImage}
+            fileInputRef={fileInputRef}
+            cameraInputRef={cameraInputRef}
+          />
+        </div>
+      </div>
 
       {/* Non-Blocking Floating Live Voice Bar */}
       {taraVoiceModalOpen && (
@@ -218,7 +235,11 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     const modalWrapper = (
       <div
         ref={containerRef}
-        className="fixed inset-0 z-[999999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 overflow-hidden font-sans"
+        className={
+          isFullscreen
+            ? "fixed inset-0 z-[999999] bg-slate-50 flex flex-col p-0 overflow-hidden font-sans w-screen h-[100dvh]"
+            : "fixed inset-0 z-[999999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 overflow-hidden font-sans"
+        }
       >
         {innerChat}
         {modals}
