@@ -19,6 +19,9 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
   isPaused = false,
   teachingPhase = "intro",
   speechSpeed = 1.0,
+  isExplainer = false,
+  choreographyStyle = "write_then_read",
+  getAudioClock,
 }) => {
   const sanitizedInputText = sanitizeRawBoardData(text || "");
   const shouldStartEmpty = !isFallback && !isAcademicNotes && sanitizedInputText && sanitizedInputText.length > 0;
@@ -37,8 +40,13 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
   const isPausedRef = useRef(isPaused);
   const teachingPhaseRef = useRef(teachingPhase);
   const speechSpeedRef = useRef(speechSpeed || 1.0);
+  const isExplainerRef = useRef(isExplainer);
+  const choreographyStyleRef = useRef(choreographyStyle);
+  const getAudioClockRef = useRef(getAudioClock);
 
-  const unlockedSectionIndexRef = useRef(0);
+  const unlockedSectionIndexRef = useRef(
+    isExplainer && choreographyStyle !== "simultaneous_chalk_and_talk" ? 999 : 0
+  );
   const sectionBoundariesRef = useRef<SectionBoundary[]>([]);
 
   useEffect(() => { speechSpeedRef.current = speechSpeed || 1.0; }, [speechSpeed]);
@@ -47,6 +55,9 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
   useEffect(() => { stateRef.current = state; }, [state]);
   useEffect(() => { volumeRef.current = cherryVolume; }, [cherryVolume]);
   useEffect(() => { isAcademicNotesRef.current = isAcademicNotes; }, [isAcademicNotes]);
+  useEffect(() => { isExplainerRef.current = isExplainer; }, [isExplainer]);
+  useEffect(() => { choreographyStyleRef.current = choreographyStyle; }, [choreographyStyle]);
+  useEffect(() => { getAudioClockRef.current = getAudioClock; }, [getAudioClock]);
 
   const clearTimer = () => {
     if (timerIdRef.current) {
@@ -83,6 +94,8 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
         currentPhaseRank: getPhaseRank(teachingPhaseRef.current),
         speech: (latestSpeechRef.current || "").toLowerCase(),
         isAcademicNotes: !!isAcademicNotesRef.current,
+        isExplainer: !!isExplainerRef.current,
+        choreographyStyle: choreographyStyleRef.current,
       });
 
       unlockedSectionIndexRef.current = gateResult.nextUnlockedIndex;
@@ -177,7 +190,8 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
       indexRef.current = 0;
       textRef.current = cleanText;
       sectionBoundariesRef.current = parseSectionBoundaries(cleanText);
-      unlockedSectionIndexRef.current = 0;
+      unlockedSectionIndexRef.current =
+        isExplainerRef.current && choreographyStyleRef.current !== "simultaneous_chalk_and_talk" ? 999 : 0;
       if (cleanText) startTypingLoop(50);
       else isTypingActiveRef.current = false;
     }
@@ -224,6 +238,8 @@ export const ChalkTypewriter = React.memo(ChalkTypewriterComponent, (prevProps, 
   if (prevProps.state !== nextProps.state) return false;
   if (prevProps.teachingPhase !== nextProps.teachingPhase) return false;
   if (prevProps.latestSpeech !== nextProps.latestSpeech) return false;
+  if (prevProps.isExplainer !== nextProps.isExplainer) return false;
+  if (prevProps.choreographyStyle !== nextProps.choreographyStyle) return false;
   const prevVol = prevProps.cherryVolume || 0;
   const nextVol = nextProps.cherryVolume || 0;
   if ((prevVol >= 0.003) !== (nextVol >= 0.003)) return false;
