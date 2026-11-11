@@ -237,7 +237,7 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
       title={!isComplete ? "Tap to reveal chalkboard text instantly / तुरंत देखने के लिए टैप करें" : undefined}
       className={`relative inline-wrap w-full select-text ${!isComplete ? "cursor-pointer" : ""}`}
     >
-      <MathRenderer text={displayedText} latestSpeech={latestSpeech} />
+      <MathRenderer text={displayedText || (isExplainerMode ? (text || "") : "")} latestSpeech={latestSpeech} />
       {!isComplete && <ChalkCursor />}
     </span>
   );
@@ -253,10 +253,7 @@ export const ChalkTypewriter = React.memo(ChalkTypewriterComponent, (prevProps, 
   if (prevProps.latestSpeech !== nextProps.latestSpeech) return false;
   if (prevProps.isExplainer !== nextProps.isExplainer) return false;
   if (prevProps.choreographyStyle !== nextProps.choreographyStyle) return false;
-  const prevVol = prevProps.cherryVolume || 0;
-  const nextVol = nextProps.cherryVolume || 0;
-  if ((prevVol >= 0.003) !== (nextVol >= 0.003)) return false;
-  if (Math.abs(prevVol - nextVol) >= 0.015) return false;
+  // Decoupled from cherryVolume: volumeRef keeps typewriter pace updated without triggering 60fps DOM re-renders
   return true;
 });
 
