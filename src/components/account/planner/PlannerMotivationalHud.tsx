@@ -200,6 +200,32 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
             style={{ width: `${Math.max(stats.percent, 5)}%` }}
           />
         </div>
+
+        {/* 100% Weekly Milestone Banner */}
+        {stats.percent === 100 && (
+          <div className="bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-emerald-500/15 border border-emerald-300/80 rounded-xl p-3 flex items-center justify-between gap-3 text-left animate-in fade-in duration-300">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Trophy className="w-4 h-4 text-emerald-100" />
+              </div>
+              <div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs font-black text-emerald-950 font-sans tracking-tight">
+                    {isEnglish ? "Full Week Mastered! 🏆" : "पूरा सप्ताह मास्टर हुआ! 🏆"}
+                  </span>
+                  <span className="text-[10px] font-extrabold bg-[#067A5B] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
+                    +{stats.earnedXp} XP
+                  </span>
+                </div>
+                <p className="text-[11px] text-emerald-800/90 font-medium font-sans">
+                  {isEnglish
+                    ? "Incredible! You've accomplished all 21 study goals for this week."
+                    : "अद्भुत! आपने इस सप्ताह के सभी 21 अध्ययन लक्ष्यों को सफलतापूर्वक पूरा कर लिया है।"}
+                </p>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

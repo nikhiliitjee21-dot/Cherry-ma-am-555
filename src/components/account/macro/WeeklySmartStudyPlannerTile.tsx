@@ -76,6 +76,14 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   );
   const currentDayPlan = days[activeDayIndex] || days[0];
 
+  const completedInCurrentDay = useMemo(
+    () => currentDayPlan.tasks.filter((t) => !!completedTasks[t.id]).length,
+    [currentDayPlan.tasks, completedTasks]
+  );
+  const isCurrentDayFullyCompleted =
+    currentDayPlan.tasks.length > 0 &&
+    completedInCurrentDay === currentDayPlan.tasks.length;
+
   return (
     <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs text-left space-y-4">
       {/* 1. Header with Focus pill */}
@@ -153,6 +161,36 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
             {currentDayPlan.focus}
           </span>
         </div>
+
+        {/* Daily Goal Celebration Banner (Subtle & Non-intrusive) */}
+        {isCurrentDayFullyCompleted && (
+          <div className="flex items-center justify-between gap-3 p-3 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-300/80 rounded-xl text-emerald-950 shadow-2xs transition-all animate-in fade-in duration-300">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-lg bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Sparkles className="w-4 h-4 text-emerald-100" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs font-black text-emerald-950 font-sans tracking-tight">
+                    {isEnglish ? "Daily Goal Achieved!" : "दैनिक लक्ष्य पूर्ण!"}
+                  </span>
+                  <span className="text-[10px] font-extrabold bg-[#067A5B] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
+                    +105 XP
+                  </span>
+                </div>
+                <p className="text-[11px] text-emerald-800/90 font-medium font-sans truncate">
+                  {isEnglish
+                    ? "All 3 study tasks completed for this day. Outstanding dedication!"
+                    : "इस दिन के सभी 3 अध्ययन कार्य पूर्ण हुए। शानदार निरंतरता!"}
+                </p>
+              </div>
+            </div>
+            <div className="hidden xs:flex items-center gap-1 text-xs font-black text-[#067A5B] bg-white/90 border border-emerald-200/90 px-2.5 py-1 rounded-lg shrink-0 shadow-2xs">
+              <span>{completedInCurrentDay} / {currentDayPlan.tasks.length}</span>
+              <span className="text-[#067A5B]">✓</span>
+            </div>
+          </div>
+        )}
 
         {/* Interactive Tasks Checklist with tactile feedback */}
         <div className="space-y-2.5">
