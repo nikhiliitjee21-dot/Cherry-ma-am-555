@@ -10,7 +10,7 @@ export function useImageCropRotate(
   const effectiveImageSrc = imageSrc || rawImageSrc || "";
   const handleComplete = onComplete || onCropComplete || (() => {});
   const [rotation, setRotation] = useState<number>(0); // 0, 90, 180, 270
-  const [crop, setCrop] = useState<CropRect>({ x: 5, y: 5, width: 90, height: 90 });
+  const [crop, setCrop] = useState<CropRect>({ x: 8, y: 20, width: 84, height: 45 });
   const [aspectPreset, setAspectPreset] = useState<AspectPreset>("free");
   const [isProcessing, setIsProcessing] = useState<boolean>(false);
 
