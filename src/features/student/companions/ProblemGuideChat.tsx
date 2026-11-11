@@ -6,7 +6,6 @@ import { ProblemGuideChatProps } from "./types";
 import { ProblemGuideHeader } from "../../../components/guide/ProblemGuideHeader";
 import { ProblemGuideMessageBubble } from "../../../components/guide/ProblemGuideMessageBubble";
 import { ProblemGuideInputBar } from "../../../components/guide/ProblemGuideInputBar";
-import { SocraticHintLadder } from "../../../components/guide/SocraticHintLadder";
 import { ChapterNumericalsDrawer } from "../../../components/guide/ChapterNumericalsDrawer";
 import { RoughWorkScratchpad } from "../../../components/guide/RoughWorkScratchpad";
 import { GuideQuickReplyChips } from "../../../components/guide/GuideQuickReplyChips";
@@ -84,8 +83,6 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         activeChapterName={activeChapterTitle}
         onOpenRoughWork={() => setRoughWorkOpen(true)}
       />
-
-      <SocraticHintLadder messages={messages} />
 
       {/* Chat Messages Body */}
       <div
