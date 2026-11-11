@@ -190,7 +190,7 @@ export function useProblemGuideChat({
       base64Data = imageOverride.base64;
       mimeType = imageOverride.mimeType;
       previewToDisplay = imageOverride.previewUrl;
-      setPersistedImage({ base64: base64Data, mimeType });
+      setPersistedImage((prev) => prev || { base64: base64Data!, mimeType: mimeType! });
     } else if (imagePreview) {
       base64Data = imagePreview.split(",")[1];
       mimeType = selectedImage?.type || "image/jpeg";

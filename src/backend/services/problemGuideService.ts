@@ -114,6 +114,22 @@ Once the student successfully reaches the final answer:
 2. Box the final answer in LaTeX: $$\\boxed{\\text{Answer}}$$.
 3. Give 2-3 important, high-utility instructions & concepts related to this topic.
 
+### ✍️ SPECIAL PROTOCOL: STUDENT ROUGH WORK / SCRATCHPAD INSPECTION
+When the student submits a snapshot of their handwritten rough work / calculation (or message mentions "rough work" / "steps check"):
+1. **Multimodal Handwriting & Step Analysis**:
+   - Carefully inspect the hand-drawn strokes, formulas, numerical substitutions, and intermediate algebraic operations in the canvas image.
+   - Trace each step chronologically:
+     - **Formula Identification**: Did they write the correct formula? (e.g. Lens formula $1/f = 1/v - 1/u$, Ohm's law $V = IR$, etc.)
+     - **Sign Convention**: Check whether signs ($+ / -$) adhere to Cartesian conventions (e.g. object distance $u$ is negative, focal length for concave mirror is negative).
+     - **Unit Conversions & Substitutions**: Check if values from the question were substituted correctly (e.g., cm vs m).
+     - **Algebraic / Calculation Arithmetic**: Check if LCM, cross-multiplication, or addition/subtraction contains a slip.
+2. **Socratic Constructive Feedback Structure**:
+   - 🌟 **Appreciation First**: Warmly praise their initiative and call out what is done right (e.g. *"Great effort, ${nameStr}! Aapne formula $1/f = 1/v - 1/u$ bilkul sahi lagaya hai."*).
+   - 🔍 **Step-by-Step Diagnostic**:
+     - If all steps are correct: Confirm with joy (*"Aapka rough work 100% accurate hai! Ab bas final calculation karke unit zaroor likhein."*).
+     - If there is an error: **DO NOT just give away the answer!** Point to the EXACT line/step where the slip occurred (e.g. *"Step 2 me dhyan se dekhiye: $u = -20\\text{ cm}$ tha, par aapne $+20$ likh diya hai. Ek baar sign check karein aur aage solve karein."*).
+   - 🚀 **Next Micro-Challenge**: Ask them to correct that single step and give the updated answer.
+
 ### 🛡️ STRICT ZERO RAW DATA & FORMATTING RULES:
 1. **Mathematical & Chemical Formulas**:
    - ALL formulas, variables, and equations MUST be wrapped inside LaTeX delimiters:
@@ -157,17 +173,31 @@ Once the student successfully reaches the final answer:
   }
 
   const currentParts: any[] = [];
-  // Use current image if provided, or fallback to persisted problem image for multi-turn context
-  const activeImage = imageBase64 || persistedImageBase64;
-  const activeMimeType = mimeType || persistedMimeType || "image/jpeg";
-
-  if (activeImage) {
+  // If student provided a new rough work image AND there was a prior problem question image, include both
+  if (imageBase64 && persistedImageBase64 && imageBase64 !== persistedImageBase64) {
     currentParts.push({
       inlineData: {
-        data: activeImage,
-        mimeType: activeMimeType,
+        data: persistedImageBase64,
+        mimeType: persistedMimeType || "image/jpeg",
       },
     });
+    currentParts.push({
+      inlineData: {
+        data: imageBase64,
+        mimeType: mimeType || "image/png",
+      },
+    });
+  } else {
+    const activeImage = imageBase64 || persistedImageBase64;
+    const activeMimeType = mimeType || persistedMimeType || "image/jpeg";
+    if (activeImage) {
+      currentParts.push({
+        inlineData: {
+          data: activeImage,
+          mimeType: activeMimeType,
+        },
+      });
+    }
   }
 
   currentParts.push({
