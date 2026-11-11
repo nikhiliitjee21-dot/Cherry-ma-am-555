@@ -6,10 +6,25 @@ export function usePYQ8020Report(
   report: PYQ8020AnalysisReport | null,
   addToast?: (msg: string, type: "success" | "error" | "info") => void
 ) {
+  const [mainTab, setMainTab] = useState<"topics" | "roi_ranking" | "skip_list" | "checklist">("topics");
   const [activeFilter, setActiveFilter] = useState<PYQ8020FilterType>("all");
   const [expandedTopicId, setExpandedTopicId] = useState<string | null>(null);
   const [masteredTopicIds, setMasteredTopicIds] = useState<Set<string>>(new Set());
+  const [actionableMasteredIds, setActionableMasteredIds] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState(false);
+
+  const toggleActionableMastered = (id: string) => {
+    setActionableMasteredIds(prev => {
+      const next = new Set(prev);
+      if (next.has(id)) {
+        next.delete(id);
+      } else {
+        next.add(id);
+        if (addToast) addToast("Question archetype marked as Mastered! 🎯", "success");
+      }
+      return next;
+    });
+  };
 
   const toggleMastered = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -77,12 +92,16 @@ export function usePYQ8020Report(
   const progressPercent = allTopics.length > 0 ? Math.round((masteredCount / allTopics.length) * 100) : 0;
 
   return {
+    mainTab,
+    setMainTab,
     activeFilter,
     setActiveFilter,
     expandedTopicId,
     toggleExpand,
     masteredTopicIds,
     toggleMastered,
+    actionableMasteredIds,
+    toggleActionableMastered,
     copied,
     handlePrint,
     handleCopySummary,

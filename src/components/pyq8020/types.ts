@@ -1,6 +1,7 @@
 import { PYQ8020AnalysisReport } from "../../types";
 
 export type PYQ8020FilterType = "all" | "guaranteed" | "high" | "moderate";
+export type PYQ8020MainTab = "topics" | "roi_ranking" | "skip_list" | "checklist";
 
 export interface PYQ8020ReportModalProps {
   isOpen: boolean;

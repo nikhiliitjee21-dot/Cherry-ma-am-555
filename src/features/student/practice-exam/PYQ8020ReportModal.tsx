@@ -12,6 +12,9 @@ import { PYQ8020ExecutiveBanner } from "../../../components/pyq8020/PYQ8020Execu
 import { PYQ8020FilterBar } from "../../../components/pyq8020/PYQ8020FilterBar";
 import { PYQ8020TopicCard } from "../../../components/pyq8020/PYQ8020TopicCard";
 import { PYQ8020ExaminerTrapsCard } from "../../../components/pyq8020/PYQ8020ExaminerTrapsCard";
+import { PYQ8020ChapterRoiCard } from "../../../components/pyq8020/PYQ8020ChapterRoiCard";
+import { PYQ8020SkipListCard } from "../../../components/pyq8020/PYQ8020SkipListCard";
+import { PYQ8020ActionableChecklist } from "../../../components/pyq8020/PYQ8020ActionableChecklist";
 
 export type { PYQ8020ReportModalProps };
 
@@ -25,12 +28,16 @@ export const PYQ8020ReportModal: React.FC<PYQ8020ReportModalProps> = ({
   addToast,
 }) => {
   const {
+    mainTab,
+    setMainTab,
     activeFilter,
     setActiveFilter,
     expandedTopicId,
     toggleExpand,
     masteredTopicIds,
     toggleMastered,
+    actionableMasteredIds,
+    toggleActionableMastered,
     copied,
     handlePrint,
     handleCopySummary,
@@ -91,33 +98,58 @@ export const PYQ8020ReportModal: React.FC<PYQ8020ReportModalProps> = ({
                 progressPercent={progressPercent}
               />
 
-              {/* 2. Interactive Filter & Progress Bar */}
+              {/* 2. Interactive Navigation Bar with 4 Core Views */}
               <PYQ8020FilterBar
+                mainTab={mainTab}
+                setMainTab={setMainTab}
                 activeFilter={activeFilter}
                 setActiveFilter={setActiveFilter}
                 allTopicsCount={allTopics.length}
                 guaranteedCount={guaranteedCount}
                 highCount={highCount}
                 moderateCount={moderateCount}
-                masteredCount={masteredCount}
+                roiCount={report.chapterRoiRanking?.length || 0}
+                skipCount={report.skipOrDoLaterList?.length || 0}
+                checklistCount={report.actionableQuestionChecklist?.length || 0}
+                onRefreshOrReanalyze={onRefreshOrReanalyze}
               />
 
-              {/* 3. High-Yield Topic Cards List */}
-              <div className="space-y-3.5">
-                {filteredTopics.map((topic, index) => (
-                  <PYQ8020TopicCard
-                    key={topic.id || `topic-${index}`}
-                    topic={topic}
-                    isExpanded={expandedTopicId === topic.id}
-                    isMastered={masteredTopicIds.has(topic.id)}
-                    onToggleExpand={() => toggleExpand(topic.id)}
-                    onToggleMastered={(e) => toggleMastered(topic.id, e)}
-                  />
-                ))}
-              </div>
+              {/* 3. Conditional Content Based on Selected Tab */}
+              {mainTab === "topics" && (
+                <>
+                  <div className="space-y-3.5">
+                    {filteredTopics.map((topic, index) => (
+                      <PYQ8020TopicCard
+                        key={topic.id || `topic-${index}`}
+                        topic={topic}
+                        isExpanded={expandedTopicId === topic.id}
+                        isMastered={masteredTopicIds.has(topic.id)}
+                        onToggleExpand={() => toggleExpand(topic.id)}
+                        onToggleMastered={(e) => toggleMastered(topic.id, e)}
+                      />
+                    ))}
+                  </div>
 
-              {/* 4. Common Examiner Traps Section */}
-              <PYQ8020ExaminerTrapsCard traps={report.examinerTraps} />
+                  {/* Common Examiner Traps Section */}
+                  <PYQ8020ExaminerTrapsCard traps={report.examinerTraps} />
+                </>
+              )}
+
+              {mainTab === "roi_ranking" && (
+                <PYQ8020ChapterRoiCard ranking={report.chapterRoiRanking} />
+              )}
+
+              {mainTab === "skip_list" && (
+                <PYQ8020SkipListCard skipList={report.skipOrDoLaterList} />
+              )}
+
+              {mainTab === "checklist" && (
+                <PYQ8020ActionableChecklist
+                  checklist={report.actionableQuestionChecklist}
+                  masteredIds={actionableMasteredIds}
+                  onToggleMastered={toggleActionableMastered}
+                />
+              )}
 
               {/* 5. Bottom Action Note */}
               <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between text-xs text-amber-200">
