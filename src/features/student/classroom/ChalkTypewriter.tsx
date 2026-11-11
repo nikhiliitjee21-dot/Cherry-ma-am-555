@@ -23,8 +23,9 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
   choreographyStyle = "write_then_read",
   getAudioClock,
 }) => {
+  const isExplainerMode = (isExplainer && choreographyStyle !== "simultaneous_chalk_and_talk") || choreographyStyle === "write_then_read";
   const sanitizedInputText = sanitizeRawBoardData(text || "");
-  const shouldStartEmpty = !isFallback && !isAcademicNotes && sanitizedInputText && sanitizedInputText.length > 0;
+  const shouldStartEmpty = !isExplainerMode && !isFallback && !isAcademicNotes && sanitizedInputText && sanitizedInputText.length > 0;
   const [displayedText, setDisplayedText] = useState(shouldStartEmpty ? "" : sanitizedInputText);
 
   const indexRef = useRef(shouldStartEmpty ? 0 : sanitizedInputText.length);
@@ -162,8 +163,13 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
     wasFallbackRef.current = isFallback;
     const cleanText = sanitizeRawBoardData(text || "");
 
-    if (isFallback || isAcademicNotes || (wasFallback && !isFallback)) {
+    const isExplainerModeActive =
+      (isExplainerRef.current && choreographyStyleRef.current !== "simultaneous_chalk_and_talk") ||
+      choreographyStyleRef.current === "write_then_read";
+
+    if (isFallback || isAcademicNotes || (wasFallback && !isFallback) || isExplainerModeActive) {
       textRef.current = cleanText;
+      sectionBoundariesRef.current = parseSectionBoundaries(cleanText);
       indexRef.current = cleanText.length;
       setDisplayedText(cleanText);
       isTypingActiveRef.current = false;
@@ -200,6 +206,10 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
   }, [text, isAcademicNotes, isFallback, startTypingLoop]);
 
   useEffect(() => {
+    const isExplainerModeActive =
+      (isExplainerRef.current && choreographyStyleRef.current !== "simultaneous_chalk_and_talk") ||
+      choreographyStyleRef.current === "write_then_read";
+    if (isExplainerModeActive) return;
     const cleanInitText = sanitizeRawBoardData(text || "");
     if (cleanInitText && indexRef.current < cleanInitText.length && !isTypingActiveRef.current && !isFallback && !isAcademicNotes) {
       startTypingLoop(50);
