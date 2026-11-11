@@ -187,7 +187,14 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
         </div>
 
         {/* Animated Visual Progress Track */}
-        <div className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-200/50">
+        <div
+          role="progressbar"
+          aria-valuenow={stats.percent}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={isEnglish ? "Weekly study progress" : "साप्ताहिक अध्ययन प्रगति"}
+          className="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden p-0.5 border border-slate-200/50"
+        >
           <div
             className="bg-gradient-to-r from-[#796AEF] via-indigo-500 to-emerald-400 h-full rounded-full transition-all duration-500 ease-out"
             style={{ width: `${Math.max(stats.percent, 5)}%` }}

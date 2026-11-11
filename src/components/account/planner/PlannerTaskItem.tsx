@@ -110,11 +110,23 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
               question: `Ma'am, please explain the difficult concepts and doubts for ${subject}.`,
             });
           }}
-          className="min-h-[36px] px-3 py-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+            isDone
+              ? "bg-rose-50/70 hover:bg-rose-100 text-rose-700 border border-rose-200/80"
+              : "bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
+          }`}
           title={isEnglish ? "Ask Cherry Ma'am" : "चेरी मैम से पूछें"}
         >
           <MessageSquare className="w-3.5 h-3.5" />
-          <span>{isEnglish ? "Ask Cherry" : "चेरी मैम"}</span>
+          <span>
+            {isDone
+              ? isEnglish
+                ? "Re-ask"
+                : "पुनः पूछें"
+              : isEnglish
+              ? "Ask Cherry"
+              : "चेरी मैम"}
+          </span>
         </button>
       )}
 
@@ -126,11 +138,23 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             e.stopPropagation();
             onOpenKiaraVoice();
           }}
-          className="min-h-[36px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+            isDone
+              ? "bg-emerald-50/70 hover:bg-emerald-100 text-emerald-700 border border-emerald-200/80"
+              : "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+          }`}
           title={isEnglish ? "Consult Kiara AI" : "कियारा AI काउंसलर"}
         >
           <Headphones className="w-3.5 h-3.5" />
-          <span>{isEnglish ? "Kiara AI" : "कियारा AI"}</span>
+          <span>
+            {isDone
+              ? isEnglish
+                ? "Review"
+                : "समीक्षा"
+              : isEnglish
+              ? "Kiara AI"
+              : "कियारा AI"}
+          </span>
         </button>
       )}
 
@@ -142,11 +166,23 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             e.stopPropagation();
             onOpenSpeedSprint();
           }}
-          className="min-h-[36px] px-3 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+            isDone
+              ? "bg-amber-50/70 hover:bg-amber-100 text-amber-700 border border-amber-200/80"
+              : "bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
+          }`}
           title={isEnglish ? "Launch Speed Sprint" : "स्पीड स्प्रिंट खोलें"}
         >
           <Zap className="w-3.5 h-3.5" />
-          <span>{isEnglish ? "Sprint" : "स्प्रिंट"}</span>
+          <span>
+            {isDone
+              ? isEnglish
+                ? "Sprint Again"
+                : "पुनः स्प्रिंट"
+              : isEnglish
+              ? "Sprint"
+              : "स्प्रिंट"}
+          </span>
         </button>
       )}
 
@@ -158,10 +194,22 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             e.stopPropagation();
             onEnterClassroom();
           }}
-          className="min-h-[36px] px-3 py-1.5 bg-[#796AEF] hover:bg-[#6857ea] active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          className={`min-h-[36px] px-3 py-1.5 rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+            isDone
+              ? "bg-white hover:bg-slate-100 text-slate-600 border border-slate-200"
+              : "bg-[#796AEF] hover:bg-[#6857ea] text-white shadow-xs"
+          }`}
         >
           <Sparkles className="w-3.5 h-3.5" />
-          <span>{isEnglish ? "Practice" : "अभ्यास"}</span>
+          <span>
+            {isDone
+              ? isEnglish
+                ? "Practice Again"
+                : "पुनः अभ्यास"
+              : isEnglish
+              ? "Practice"
+              : "अभ्यास"}
+          </span>
         </button>
       )}
     </div>
