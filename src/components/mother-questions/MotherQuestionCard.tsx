@@ -25,6 +25,27 @@ export const MotherQuestionCard: React.FC<MotherQuestionCardProps> = ({
 }) => {
   const [showSolution, setShowSolution] = useState(true);
   const [showUnlockedPYQs, setShowUnlockedPYQs] = useState(true);
+  const [isPracticeMode, setIsPracticeMode] = useState(false);
+  const [revealedStepCount, setRevealedStepCount] = useState(
+    question.stepByStepSolution.length
+  );
+
+  const startPracticeMode = () => {
+    setIsPracticeMode(true);
+    setRevealedStepCount(1);
+    setShowSolution(true);
+  };
+
+  const showAllSteps = () => {
+    setIsPracticeMode(false);
+    setRevealedStepCount(question.stepByStepSolution.length);
+  };
+
+  const revealNextStep = () => {
+    setRevealedStepCount((prev) =>
+      Math.min(prev + 1, question.stepByStepSolution.length)
+    );
+  };
 
   return (
     <div
@@ -160,21 +181,44 @@ export const MotherQuestionCard: React.FC<MotherQuestionCardProps> = ({
 
       {/* Step-by-Step Comprehensive Solution */}
       <div className="rounded-2xl border border-slate-800 bg-slate-950/60 overflow-hidden">
-        <button
-          onClick={() => setShowSolution(!showSolution)}
-          className="w-full px-4 py-3 flex items-center justify-between text-xs font-bold text-slate-300 hover:bg-slate-800/40 transition-colors cursor-pointer"
-        >
-          <div className="flex items-center gap-2 text-emerald-400">
+        <div className="w-full px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/60 bg-slate-900/40">
+          <button
+            onClick={() => setShowSolution(!showSolution)}
+            className="flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300 transition-colors cursor-pointer"
+          >
             <FileCheck className="w-4 h-4 text-emerald-400" />
-            <span>Step-by-Step Master Solution ({question.stepByStepSolution.length} Steps)</span>
+            <span>
+              {isPracticeMode
+                ? `Self-Solve Drill (Revealed ${revealedStepCount} of ${question.stepByStepSolution.length} Steps)`
+                : `Step-by-Step Master Solution (${question.stepByStepSolution.length} Steps)`}
+            </span>
+            {showSolution ? <ChevronUp className="w-4 h-4 ml-1" /> : <ChevronDown className="w-4 h-4 ml-1" />}
+          </button>
+
+          {/* Drill Mode Toggle */}
+          <div className="flex items-center gap-1.5">
+            {!isPracticeMode ? (
+              <button
+                onClick={startPracticeMode}
+                className="px-2.5 py-1 rounded-lg bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40 text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                ✍️ Try Self-Solve Mode
+              </button>
+            ) : (
+              <button
+                onClick={showAllSteps}
+                className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] font-bold transition-colors cursor-pointer"
+              >
+                📖 Show Full Solution
+              </button>
+            )}
           </div>
-          {showSolution ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
-        </button>
+        </div>
 
         {showSolution && (
-          <div className="p-4 pt-2 space-y-3.5 border-t border-slate-800/60">
-            {question.stepByStepSolution.map((s) => (
-              <div key={s.stepNumber} className="space-y-1.5">
+          <div className="p-4 pt-3 space-y-4">
+            {question.stepByStepSolution.slice(0, revealedStepCount).map((s) => (
+              <div key={s.stepNumber} className="space-y-1.5 animate-fadeIn">
                 <div className="flex items-center gap-2 text-xs font-bold text-slate-300">
                   <span className="w-5 h-5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/40 flex items-center justify-center text-[10px]">
                     {s.stepNumber}
@@ -185,12 +229,42 @@ export const MotherQuestionCard: React.FC<MotherQuestionCardProps> = ({
                   {s.stepDetail}
                 </p>
                 {s.mathExpression && (
-                  <div className="ml-7 p-2 rounded-xl bg-slate-900 font-mono text-xs text-amber-300 border border-slate-800">
+                  <div className="ml-7 p-2.5 rounded-xl bg-slate-900 font-mono text-xs text-amber-300 border border-slate-800">
                     {s.mathExpression}
                   </div>
                 )}
               </div>
             ))}
+
+            {/* Self-Solve Reveal Step Controls */}
+            {isPracticeMode && revealedStepCount < question.stepByStepSolution.length && (
+              <div className="pt-2 flex items-center gap-2.5 border-t border-slate-800/80">
+                <button
+                  onClick={revealNextStep}
+                  className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition-all shadow-md cursor-pointer"
+                >
+                  Reveal Next Step (Step {revealedStepCount + 1})
+                </button>
+                <button
+                  onClick={showAllSteps}
+                  className="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
+                >
+                  Reveal All Steps
+                </button>
+              </div>
+            )}
+
+            {isPracticeMode && revealedStepCount >= question.stepByStepSolution.length && !isMastered && (
+              <div className="pt-2 flex items-center gap-2 border-t border-slate-800/80">
+                <button
+                  onClick={() => onToggleMastered(question.id)}
+                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-all shadow-md cursor-pointer flex items-center gap-1.5"
+                >
+                  <CheckCircle2 className="w-4 h-4" />
+                  <span>All Steps Solved! Mark as Mastered</span>
+                </button>
+              </div>
+            )}
           </div>
         )}
       </div>
