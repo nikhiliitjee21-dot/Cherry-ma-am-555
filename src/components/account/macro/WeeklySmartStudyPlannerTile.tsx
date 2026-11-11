@@ -16,6 +16,7 @@ import {
 
 export interface WeeklySmartStudyPlannerTileProps {
   subject: string;
+  isEnglish?: boolean;
   onEnterClassroom?: () => void;
   controlledActiveDay?: number;
   onSelectDay?: (idx: number) => void;
@@ -25,6 +26,7 @@ export interface WeeklySmartStudyPlannerTileProps {
 
 export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTileProps> = ({
   subject,
+  isEnglish = false,
   onEnterClassroom,
   controlledActiveDay,
   onSelectDay,
@@ -60,7 +62,10 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
     }
   };
 
-  const days = useMemo(() => getStudyDaysPlan(subject), [subject]);
+  const days = useMemo(
+    () => getStudyDaysPlan(subject, isEnglish),
+    [subject, isEnglish]
+  );
   const currentDayPlan = days[activeDayIndex] || days[0];
 
   return (
@@ -73,11 +78,20 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
           </span>
           <div>
             <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider font-sans flex items-center gap-1.5">
-              <span>Personalized AI Study Timetable</span>
+              <span>{isEnglish ? "Personalized AI Study Timetable" : "व्यक्तिगत AI अध्ययन समय-सारणी"}</span>
             </h4>
             <p className="text-[11px] text-slate-500 font-sans">
-              Structured 7-day revision regimen aligned with your{" "}
-              <strong className="text-[#796AEF] font-bold">Cognitive Radar</strong> deficits
+              {isEnglish ? (
+                <>
+                  Structured 7-day revision regimen aligned with your{" "}
+                  <strong className="text-[#796AEF] font-bold">Cognitive Radar</strong> deficits
+                </>
+              ) : (
+                <>
+                  आपके{" "}
+                  <strong className="text-[#796AEF] font-bold">कॉग्निटिव रडार</strong> की कमजोरियों के अनुसार 7-दिवसीय रिवीज़न योजना
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -86,7 +100,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         <div className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 shrink-0 self-start sm:self-auto shadow-2xs">
           <div className="text-right">
             <span className="text-[9.5px] font-sans uppercase font-bold text-slate-400 block leading-tight">
-              Focus Goal
+              {isEnglish ? "Focus Goal" : "दैनिक लक्ष्य"}
             </span>
             <span className="text-xs font-bold text-slate-800">
               {currentDayPlan.theme}
@@ -105,6 +119,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         todayIndex={todayIdx}
         completedTasks={completedTasks}
         onSelectDay={handleSelectDay}
+        isEnglish={isEnglish}
       />
 
       {/* 3. Selected Day Revision Panel */}
@@ -117,7 +132,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
               </span>
               {activeDayIndex === todayIdx && (
                 <span className="text-[9px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full">
-                  TODAY
+                  {isEnglish ? "TODAY" : "आज"}
                 </span>
               )}
             </div>
@@ -126,7 +141,8 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
             </h5>
           </div>
           <span className="text-[11px] text-slate-500 italic font-sans">
-            Focus: {currentDayPlan.focus}
+            {isEnglish ? "Focus: " : "लक्ष्य: "}
+            {currentDayPlan.focus}
           </span>
         </div>
 
@@ -139,6 +155,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
               isDone={!!completedTasks[task.id]}
               onToggle={handleToggleTask}
               onEnterClassroom={onEnterClassroom}
+              isEnglish={isEnglish}
             />
           ))}
         </div>
@@ -147,7 +164,10 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         <div className="pt-2 flex items-start gap-2 text-slate-500 text-[11px] font-medium leading-relaxed bg-white/70 border border-slate-200/50 rounded-xl p-2.5">
           <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
           <span>
-            <strong>Daily Study Tip:</strong> Practice step-by-step active recall without checking solutions first to maximize cognitive retention and board exam confidence.
+            <strong>{isEnglish ? "Daily Study Tip: " : "दैनिक अध्ययन सुझाव: "}</strong>
+            {isEnglish
+              ? "Practice step-by-step active recall without checking solutions first to maximize cognitive retention and board exam confidence."
+              : "उत्तर देखने से पहले स्वयं चरणबद्ध हल करने का अभ्यास करें, इससे परीक्षा में आत्मविश्वास और स्मरण शक्ति बढ़ती है।"}
           </span>
         </div>
       </div>

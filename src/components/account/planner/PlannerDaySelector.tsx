@@ -13,6 +13,7 @@ interface PlannerDaySelectorProps {
   todayIndex: number;
   completedTasks: Record<string, boolean>;
   onSelectDay: (index: number) => void;
+  isEnglish?: boolean;
 }
 
 export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
@@ -21,6 +22,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
   todayIndex,
   completedTasks,
   onSelectDay,
+  isEnglish = false,
 }) => {
   return (
     <div className="flex items-center gap-2 overflow-x-auto pb-2 pt-1 px-0.5 scrollbar-thin scroll-smooth snap-x">
@@ -47,7 +49,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
             <div className="flex items-center gap-1.5">
               <span className="text-sm leading-none">{d.icon}</span>
               <span className="font-sans font-bold tracking-tight">
-                {d.day.slice(0, 3)}
+                {isEnglish ? d.day.slice(0, 3) : d.day.slice(0, 4)}
               </span>
             </div>
 
@@ -61,7 +63,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
                       : "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
                   }`}
                 >
-                  Today
+                  {isEnglish ? "Today" : "आज"}
                 </span>
               )}
               {allTasksDone && (

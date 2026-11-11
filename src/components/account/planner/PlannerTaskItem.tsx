@@ -12,6 +12,7 @@ interface PlannerTaskItemProps {
   isDone: boolean;
   onToggle: (taskId: string) => void;
   onEnterClassroom?: () => void;
+  isEnglish?: boolean;
 }
 
 export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
@@ -19,12 +20,15 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
   isDone,
   onToggle,
   onEnterClassroom,
+  isEnglish = false,
 }) => {
   const isClassroomActionable =
     task.id.includes("-1") ||
     task.id.includes("-2") ||
     task.label.toLowerCase().includes("derivation") ||
-    task.label.toLowerCase().includes("quiz");
+    task.label.toLowerCase().includes("quiz") ||
+    task.label.includes("क्विज़") ||
+    task.label.includes("अभ्यास");
 
   return (
     <div
@@ -41,7 +45,15 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
       <div className="flex items-center gap-3 min-w-0 flex-1">
         <button
           type="button"
-          aria-label={isDone ? "Mark incomplete" : "Mark complete"}
+          aria-label={
+            isDone
+              ? isEnglish
+                ? "Mark incomplete"
+                : "अपूर्ण चिह्नित करें"
+              : isEnglish
+              ? "Mark complete"
+              : "पूर्ण चिह्नित करें"
+          }
           className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all shrink-0 cursor-pointer ${
             isDone
               ? "bg-emerald-600 text-white shadow-2xs"
@@ -75,7 +87,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
           className="min-h-[34px] px-3 py-1.5 bg-[#796AEF] hover:bg-[#6857ea] active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
         >
           <Sparkles className="w-3 h-3" />
-          <span>Practice</span>
+          <span>{isEnglish ? "Practice" : "अभ्यास"}</span>
         </button>
       )}
     </div>

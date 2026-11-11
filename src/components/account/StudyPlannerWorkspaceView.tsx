@@ -65,7 +65,10 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
     );
   }, [subject, completedTasks]);
 
-  const days = useMemo(() => getStudyDaysPlan(subject), [subject]);
+  const days = useMemo(
+    () => getStudyDaysPlan(subject, isEnglish),
+    [subject, isEnglish]
+  );
 
   const stats = useMemo(
     () => calculateWeeklyStats(days, completedTasks),
@@ -149,6 +152,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
       {/* 3. Interactive Weekly 7-Day Study Planner Tile */}
       <WeeklySmartStudyPlannerTile
         subject={subject}
+        isEnglish={isEnglish}
         onEnterClassroom={onEnterClassroom}
         controlledActiveDay={activeDayIndex}
         onSelectDay={setActiveDayIndex}
