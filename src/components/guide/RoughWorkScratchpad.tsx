@@ -12,18 +12,23 @@ import {
   Trash2,
   FileText,
   Calculator,
+  Sparkles,
+  Send,
+  AlertCircle,
 } from "lucide-react";
 
 interface RoughWorkScratchpadProps {
   isOpen: boolean;
   onClose: () => void;
   onInsertToChat?: (text: string) => void;
+  onSendDrawingToChat?: (dataUrl: string) => void;
 }
 
 export const RoughWorkScratchpad: React.FC<RoughWorkScratchpadProps> = ({
   isOpen,
   onClose,
   onInsertToChat,
+  onSendDrawingToChat,
 }) => {
   const [activeTab, setActiveTab] = useState<"draw" | "notes">("draw");
   const [notesText, setNotesText] = useState("");
@@ -32,6 +37,8 @@ export const RoughWorkScratchpad: React.FC<RoughWorkScratchpadProps> = ({
   const [penWidth, setPenWidth] = useState<number>(3);
   const [copied, setCopied] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [hasDrawn, setHasDrawn] = useState(false);
+  const [canvasEmptyWarning, setCanvasEmptyWarning] = useState(false);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const isDrawing = useRef(false);
@@ -151,6 +158,11 @@ export const RoughWorkScratchpad: React.FC<RoughWorkScratchpadProps> = ({
     ctx.restore();
 
     lastPoint.current = currentPt;
+
+    if (!hasDrawn) {
+      setHasDrawn(true);
+      if (canvasEmptyWarning) setCanvasEmptyWarning(false);
+    }
   };
 
   const stopDrawing = () => {
@@ -164,6 +176,48 @@ export const RoughWorkScratchpad: React.FC<RoughWorkScratchpadProps> = ({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    setHasDrawn(false);
+  };
+
+  const exportCanvasAsImage = (): string | null => {
+    const canvas = canvasRef.current;
+    if (!canvas || canvas.width === 0 || canvas.height === 0) return null;
+
+    // Create an export canvas with solid white background so dark/indigo strokes are crisp
+    const exportCanvas = document.createElement("canvas");
+    exportCanvas.width = canvas.width;
+    exportCanvas.height = canvas.height;
+    const ctx = exportCanvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+    ctx.drawImage(canvas, 0, 0);
+
+    return exportCanvas.toDataURL("image/png");
+  };
+
+  const handleSendDrawing = () => {
+    if (!hasDrawn) {
+      setCanvasEmptyWarning(true);
+      setTimeout(() => setCanvasEmptyWarning(false), 3000);
+      return;
+    }
+    const dataUrl = exportCanvasAsImage();
+    if (!dataUrl) return;
+    if (onSendDrawingToChat) {
+      onSendDrawingToChat(dataUrl);
+      onClose();
+    }
+  };
+
+  const handleDownloadCanvas = () => {
+    const dataUrl = exportCanvasAsImage();
+    if (!dataUrl) return;
+    const link = document.createElement("a");
+    link.download = `rough-work-${Date.now()}.png`;
+    link.href = dataUrl;
+    link.click();
   };
 
   const handleCopyNotes = () => {
@@ -371,6 +425,39 @@ export const RoughWorkScratchpad: React.FC<RoughWorkScratchpadProps> = ({
               onTouchEnd={stopDrawing}
               className="absolute inset-0 w-full h-full block"
             />
+          </div>
+
+          {/* Canvas Bottom Action Bar */}
+          <div className="px-3 py-2 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-2 shrink-0">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleDownloadCanvas}
+                disabled={!hasDrawn}
+                className="px-2.5 py-1.5 bg-white hover:bg-slate-100 disabled:opacity-40 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1 cursor-pointer transition-all"
+                title="Download drawing as PNG"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Save</span>
+              </button>
+
+              {canvasEmptyWarning && (
+                <span className="text-[11px] font-medium text-amber-600 flex items-center gap-1 bg-amber-50 px-2 py-1 rounded-lg border border-amber-200 animate-pulse">
+                  <AlertCircle className="w-3.5 h-3.5" />
+                  <span>Pehle kuch draw karein!</span>
+                </span>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSendDrawing}
+              className="px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-[#796AEF] hover:from-indigo-700 hover:to-indigo-600 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer"
+              title="Tara Ma'am ko dikhayein aur check karayein"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Tara Ma'am ko Check Karayein 🚀</span>
+            </button>
           </div>
         </div>
       ) : (
