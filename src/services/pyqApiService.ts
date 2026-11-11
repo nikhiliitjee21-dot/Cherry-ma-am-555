@@ -11,12 +11,14 @@ import {
   PYQWeightageHeatmapReport,
   AIPredictedPaperReport,
   TriggerToActionReport,
+  MotherQuestionsReport,
 } from "../types";
 import {
   getCurated8020Report,
   getCuratedWeightageHeatmapReport,
   getCuratedPredictedPaperReport,
   getCuratedTriggerToActionReport,
+  getCuratedMotherQuestionsReport,
 } from "../utils/pyqAnalysisEngine";
 
 export interface PYQApiRequestPayload {
@@ -166,6 +168,42 @@ export async function fetchTriggerToActionReport(
   }
 
   return getCuratedTriggerToActionReport(
+    payload.subject || "Mathematics",
+    payload.grade || "Class 10",
+    payload.board || "CBSE"
+  );
+}
+
+/**
+ * Fetches 'Mother Questions' Synthesizer Report (Tool 3)
+ */
+export async function fetchMotherQuestionsReport(
+  payload: PYQApiRequestPayload
+): Promise<MotherQuestionsReport> {
+  const abortCtrl = new AbortController();
+  const timeoutId = setTimeout(() => abortCtrl.abort(), 40000);
+
+  try {
+    const res = await apiFetch("/api/pyq-mother-questions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: abortCtrl.signal,
+      body: JSON.stringify(payload),
+    });
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) {
+        return json.data as MotherQuestionsReport;
+      }
+    }
+  } catch (err) {
+    clearTimeout(timeoutId);
+    console.warn("[PYQApiService] Mother Questions fetch error, falling back to curated report:", err);
+  }
+
+  return getCuratedMotherQuestionsReport(
     payload.subject || "Mathematics",
     payload.grade || "Class 10",
     payload.board || "CBSE"

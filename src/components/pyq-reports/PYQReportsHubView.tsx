@@ -5,6 +5,7 @@ import { PYQReportsHubHeader } from "./PYQReportsHubHeader";
 import { PYQReportsOverviewBanner } from "./PYQReportsOverviewBanner";
 import { PYQReportCard8020 } from "./PYQReportCard8020";
 import { PYQReportCardTriggerMap } from "./PYQReportCardTriggerMap";
+import { PYQReportCardMotherQuestions } from "./PYQReportCardMotherQuestions";
 import { PYQReportCardHeatmap } from "./PYQReportCardHeatmap";
 import { PYQReportCardPredictedPaper } from "./PYQReportCardPredictedPaper";
 import { PYQReportsBottomBar } from "./PYQReportsBottomBar";
@@ -17,15 +18,18 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
   onOpenReport2_Heatmap,
   onOpenReport3_PredictedPaper,
   onOpenReport4_TriggerMap,
+  onOpenReport5_MotherQuestions,
   onUploadNewPaper,
   loading8020,
   loadingHeatmap,
   loadingPredictedPaper,
   loadingTriggerMap = false,
+  loadingMotherQuestions = false,
   pyq8020Report,
   heatmapReport,
   predictedPaperReport,
   triggerReport,
+  motherQuestionsReport,
 }) => {
   const content = (
     <div className="fixed inset-0 z-[99999] w-screen w-full h-[100dvh] h-screen max-w-none max-h-none rounded-none shadow-none border-0 overflow-hidden flex flex-col bg-[#f8fafc] text-slate-800 font-sans animate-fadeIn select-none">
@@ -47,8 +51,8 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
             onUploadNewPaper={onUploadNewPaper}
           />
 
-          {/* 4 Main Action Report Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {/* 5 Main Action Report Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {/* REPORT 1: 80/20 REPEAT TOPICS */}
             <PYQReportCard8020
               pyq8020Report={pyq8020Report}
@@ -63,14 +67,21 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
               onOpenReport4_TriggerMap={onOpenReport4_TriggerMap || (() => {})}
             />
 
-            {/* REPORT 3: MARKING HEATMAP & BLUEPRINT */}
+            {/* REPORT 3: MOTHER QUESTIONS SYNTHESIZER (TOOL 3) */}
+            <PYQReportCardMotherQuestions
+              motherQuestionsReport={motherQuestionsReport || null}
+              loadingMotherQuestions={loadingMotherQuestions}
+              onOpenReport5_MotherQuestions={onOpenReport5_MotherQuestions || (() => {})}
+            />
+
+            {/* REPORT 4: MARKING HEATMAP & BLUEPRINT */}
             <PYQReportCardHeatmap
               heatmapReport={heatmapReport}
               loadingHeatmap={loadingHeatmap}
               onOpenReport2_Heatmap={onOpenReport2_Heatmap}
             />
 
-            {/* REPORT 4: 2026 AI PREDICTED PAPER */}
+            {/* REPORT 5: 2026 AI PREDICTED PAPER */}
             <PYQReportCardPredictedPaper
               predictedPaperReport={predictedPaperReport}
               loadingPredictedPaper={loadingPredictedPaper}
