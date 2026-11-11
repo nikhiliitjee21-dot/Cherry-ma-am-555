@@ -81,7 +81,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
       {/* 1. Header with Focus pill */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <span className="p-2 rounded-xl bg-indigo-50 text-[#796AEF] border border-indigo-100/80 text-base">
+          <span className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100/90 text-base">
             📅
           </span>
           <div>
@@ -92,12 +92,12 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
               {isEnglish ? (
                 <>
                   Structured 7-day revision regimen aligned with your{" "}
-                  <strong className="text-[#796AEF] font-bold">Cognitive Radar</strong> deficits
+                  <strong className="text-[#067A5B] font-bold">Cognitive Radar</strong> deficits
                 </>
               ) : (
                 <>
                   आपके{" "}
-                  <strong className="text-[#796AEF] font-bold">कॉग्निटिव रडार</strong> की कमजोरियों के अनुसार 7-दिवसीय रिवीज़न योजना
+                  <strong className="text-[#067A5B] font-bold">कॉग्निटिव रडार</strong> की कमजोरियों के अनुसार 7-दिवसीय रिवीज़न योजना
                 </>
               )}
             </p>
@@ -114,7 +114,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
               {currentDayPlan.theme}
             </span>
           </div>
-          <div className="w-7 h-7 rounded-lg bg-indigo-50 text-[#796AEF] flex items-center justify-center text-sm font-bold border border-indigo-100">
+          <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-sm font-bold border border-emerald-100">
             {currentDayPlan.icon}
           </div>
         </div>
@@ -135,7 +135,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2.5">
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-[10.5px] font-extrabold uppercase text-[#796AEF] tracking-wider font-sans">
+              <span className="text-[10.5px] font-extrabold uppercase text-[#067A5B] tracking-wider font-sans">
                 {currentDayPlan.day} • {currentDayPlan.theme}
               </span>
               {activeDayIndex === todayIdx && (

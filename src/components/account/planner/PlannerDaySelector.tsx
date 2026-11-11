@@ -42,7 +42,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
               onClick={() => onSelectDay(idx)}
               className={`min-h-[46px] min-w-[72px] px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer flex flex-col items-center justify-center gap-0.5 shrink-0 border relative snap-start active:scale-95 ${
                 isActive
-                  ? "bg-[#796AEF] text-white border-[#796AEF] shadow-sm font-extrabold ring-2 ring-indigo-200"
+                  ? "bg-[#067A5B] text-white border-[#067A5B] shadow-sm font-extrabold ring-2 ring-emerald-200"
                   : "bg-white hover:bg-slate-50 text-slate-700 border-slate-200/90 shadow-2xs"
               }`}
             >
@@ -70,7 +70,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
                 {allTasksDone && (
                   <span
                     className={`w-3.5 h-3.5 rounded-full flex items-center justify-center ${
-                      isActive ? "bg-white text-[#796AEF]" : "bg-emerald-500 text-white"
+                      isActive ? "bg-white text-[#067A5B]" : "bg-emerald-500 text-white"
                     }`}
                   >
                     <Check className="w-2.5 h-2.5 stroke-[3]" />

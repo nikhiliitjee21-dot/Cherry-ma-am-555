@@ -120,13 +120,13 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
     <div className="space-y-4 text-left select-none max-w-4xl mx-auto w-full pb-32 sm:pb-16">
       {/* 1. Header Banner: AI Study Plan Status & Academic Context */}
       <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-2xs relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-indigo-100/50 via-transparent to-transparent pointer-events-none rounded-bl-full" />
+        <div className="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-emerald-100/40 via-transparent to-transparent pointer-events-none rounded-bl-full" />
         
         <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-indigo-50 text-[#796AEF] border border-indigo-100/80">
-                <Sparkles className="w-3 h-3 text-[#796AEF]" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-800 border border-emerald-200/80">
+                <Sparkles className="w-3 h-3 text-emerald-600" />
                 {isEnglish ? "AI Adaptive Engine" : "AI अडैप्टिव शेड्यूलर"}
               </span>
               <span className="text-[10.5px] font-mono font-bold text-slate-500">
@@ -135,7 +135,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
             </div>
             
             <h2 className="text-base sm:text-lg font-sans font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-[#796AEF]" />
+              <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600" />
               {isEnglish ? "7-Day Smart Study Timetable" : "7-दिवसीय स्मार्ट स्टडी टाइमटेबल"}
             </h2>
             
@@ -151,7 +151,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
             <button
               type="button"
               onClick={onEnterClassroom}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#796AEF] hover:bg-[#6857ea] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-[#067A5B] hover:bg-[#056E52] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer shrink-0"
             >
               <BookOpen className="w-4 h-4" />
               <span>{isEnglish ? "Open Classroom" : "क्लासरूम खोलें"}</span>
