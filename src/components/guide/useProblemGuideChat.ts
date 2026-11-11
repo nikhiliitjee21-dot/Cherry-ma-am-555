@@ -175,24 +175,38 @@ export function useProblemGuideChat({
     if (cameraInputRef.current) cameraInputRef.current.value = "";
   };
 
-  const handleSendMessage = async (textToSend?: string) => {
+  const handleSendMessage = async (
+    textToSend?: string,
+    imageOverride?: { base64: string; mimeType: string; previewUrl: string }
+  ) => {
     const queryText = (textToSend !== undefined ? textToSend : inputText).trim();
-    if ((!queryText && !selectedImage) || isLoading) return;
+    if ((!queryText && !selectedImage && !imageOverride) || isLoading) return;
 
     let base64Data: string | undefined = undefined;
     let mimeType: string | undefined = undefined;
+    let previewToDisplay: string | undefined = undefined;
 
-    if (imagePreview) {
+    if (imageOverride) {
+      base64Data = imageOverride.base64;
+      mimeType = imageOverride.mimeType;
+      previewToDisplay = imageOverride.previewUrl;
+      setPersistedImage({ base64: base64Data, mimeType });
+    } else if (imagePreview) {
       base64Data = imagePreview.split(",")[1];
       mimeType = selectedImage?.type || "image/jpeg";
+      previewToDisplay = imagePreview;
       setPersistedImage({ base64: base64Data, mimeType });
     }
+
+    const defaultText = imageOverride
+      ? "Tara Ma'am, kripya mera ye rough work / calculation check karke batayein ki mere steps sahi hain ya nahi? ✍️"
+      : "Please guide me on the attached numerical question.";
 
     const userMsg: ChatMessage = {
       id: `user-guide-${Date.now()}`,
       sender: "user",
-      text: queryText || "Please guide me on the attached numerical question.",
-      imagePreview: imagePreview || undefined,
+      text: queryText || defaultText,
+      imagePreview: previewToDisplay,
       timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
     };
 
@@ -389,6 +403,20 @@ export function useProblemGuideChat({
     setTaraVoiceModalOpen(true);
   };
 
+  const handleSendRoughWorkDrawing = async (dataUrl: string) => {
+    if (!dataUrl || isLoading) return;
+    const base64 = dataUrl.split(",")[1];
+    const mimeType = "image/png";
+    await handleSendMessage(
+      "Tara Ma'am, kripya mera ye rough work / calculation check karke batayein ki mere steps sahi hain ya nahi? ✍️",
+      {
+        base64,
+        mimeType,
+        previewUrl: dataUrl,
+      }
+    );
+  };
+
   return {
     messages,
     inputText,
@@ -412,6 +440,7 @@ export function useProblemGuideChat({
     handleCropCancel,
     removeAttachedImage,
     handleSendMessage,
+    handleSendRoughWorkDrawing,
     copyToClipboard,
     clearChat,
     handleSpeechPlayback,

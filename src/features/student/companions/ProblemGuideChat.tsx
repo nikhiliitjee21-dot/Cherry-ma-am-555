@@ -54,6 +54,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     handleCropCancel,
     removeAttachedImage,
     handleSendMessage,
+    handleSendRoughWorkDrawing,
     copyToClipboard,
     clearChat,
     handleSpeechPlayback,
@@ -210,6 +211,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         isOpen={roughWorkOpen}
         onClose={() => setRoughWorkOpen(false)}
         onInsertToChat={(text) => handleSendMessage(text)}
+        onSendDrawingToChat={(dataUrl) => handleSendRoughWorkDrawing(dataUrl)}
       />
     </>
   );

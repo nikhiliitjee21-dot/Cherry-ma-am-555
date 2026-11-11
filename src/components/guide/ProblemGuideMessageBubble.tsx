@@ -114,12 +114,23 @@ export const ProblemGuideMessageBubble: React.FC<ProblemGuideMessageBubbleProps>
 
         {/* Attached Image Preview */}
         {msg.imagePreview && (
-          <div className="mb-2.5 rounded-xl overflow-hidden border border-slate-200 max-h-56 bg-slate-900 flex items-center justify-center">
-            <img
-              src={msg.imagePreview}
-              alt="Problem uploaded"
-              className="max-h-56 w-auto object-contain"
-            />
+          <div className="mb-2.5 rounded-xl overflow-hidden border border-indigo-200/60 bg-white flex flex-col relative shadow-xs text-slate-800">
+            {msg.text.toLowerCase().includes("rough work") && (
+              <div className="px-2.5 py-1 bg-indigo-50 border-b border-indigo-100 flex items-center justify-between text-[10px] font-semibold text-indigo-700">
+                <span className="flex items-center gap-1">
+                  <span>✍️</span>
+                  <span>Student's Rough Work Pad</span>
+                </span>
+                <span className="font-mono text-[9px] text-indigo-500 uppercase">Canvas Snapshot</span>
+              </div>
+            )}
+            <div className="p-1 flex items-center justify-center max-h-56 overflow-hidden bg-white">
+              <img
+                src={msg.imagePreview}
+                alt="Problem or Rough Work"
+                className="max-h-52 w-auto object-contain rounded-lg"
+              />
+            </div>
           </div>
         )}
 
