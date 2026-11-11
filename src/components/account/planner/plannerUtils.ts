@@ -113,3 +113,69 @@ export function savePlannerTasks(
     localStorage.setItem(key, JSON.stringify(tasks));
   } catch (_) {}
 }
+
+/**
+ * Returns current ISO week identifier (e.g. "2026-W46")
+ */
+export function getCurrentIsoWeek(): string {
+  const now = new Date();
+  const d = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+  const dayNum = d.getUTCDay() || 7;
+  d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+  const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((d.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
+  return `${d.getUTCFullYear()}-W${String(weekNo).padStart(2, "0")}`;
+}
+
+/**
+ * Returns formatted Monday to Sunday date range for current week
+ */
+export function getCurrentWeekDateRange(isEnglish = false): string {
+  const now = new Date();
+  const day = now.getDay(); // 0 is Sun, 1 is Mon...
+  const diffToMonday = day === 0 ? -6 : 1 - day;
+  const monday = new Date(now);
+  monday.setDate(now.getDate() + diffToMonday);
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+
+  const options: Intl.DateTimeFormatOptions = { month: "short", day: "numeric" };
+  const monStr = monday.toLocaleDateString(isEnglish ? "en-US" : "hi-IN", options);
+  const sunStr = sunday.toLocaleDateString(isEnglish ? "en-US" : "hi-IN", options);
+  return `${monStr} – ${sunStr}`;
+}
+
+/**
+ * Retrieves the saved week ID for a subject
+ */
+export function getSavedPlannerWeek(subject?: string): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const key = `cherry_study_planner_week_${(subject || "Mathematics").trim().toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
+    return localStorage.getItem(key);
+  } catch (_) {
+    return null;
+  }
+}
+
+/**
+ * Saves the active week ID for a subject
+ */
+export function savePlannerWeek(subject: string | undefined, weekIso: string): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = `cherry_study_planner_week_${(subject || "Mathematics").trim().toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
+    localStorage.setItem(key, weekIso);
+  } catch (_) {}
+}
+
+/**
+ * Clears checklist tasks and sets active week to current ISO week
+ */
+export function resetPlannerWeek(subject: string | undefined): void {
+  if (typeof window === "undefined") return;
+  try {
+    savePlannerTasks(subject, {});
+    savePlannerWeek(subject, getCurrentIsoWeek());
+  } catch (_) {}
+}

@@ -1,10 +1,5 @@
-/**
- * PlannerMotivationalHud.tsx
- * Motivational HUD showing weekly study completion meter, active streak, and XP rewards.
- * Strict Mobile-First Touch Ergonomics (< 120 LOC).
- */
-import React from "react";
-import { Flame, Trophy, CheckCircle2, ArrowRight } from "lucide-react";
+import React, { useState } from "react";
+import { Flame, Trophy, CheckCircle2, ArrowRight, RotateCcw, CalendarDays, AlertCircle } from "lucide-react";
 import { PlannerWeeklyStats } from "./plannerUtils";
 
 interface PlannerMotivationalHudProps {
@@ -12,6 +7,10 @@ interface PlannerMotivationalHudProps {
   isEnglish?: boolean;
   onJumpToToday: () => void;
   isViewingToday: boolean;
+  weekDateRange?: string;
+  onResetWeek?: () => void;
+  isNewWeekDetected?: boolean;
+  subject?: string;
 }
 
 export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
@@ -19,9 +18,99 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
   isEnglish = false,
   onJumpToToday,
   isViewingToday,
+  weekDateRange,
+  onResetWeek,
+  isNewWeekDetected = false,
+  subject = "Mathematics",
 }) => {
+  const [showConfirmReset, setShowConfirmReset] = useState(false);
+
+  const handleConfirmReset = () => {
+    setShowConfirmReset(false);
+    if (onResetWeek) onResetWeek();
+  };
+
   return (
     <div className="bg-gradient-to-br from-white via-indigo-50/20 to-slate-50 border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4">
+      {/* 0. Weekly Cycle Meta Header Strip */}
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100/90">
+        <div className="flex items-center gap-1.5 text-slate-600 font-sans text-xs">
+          <CalendarDays className="w-3.5 h-3.5 text-[#796AEF] shrink-0" />
+          <span className="font-bold text-slate-800">
+            {weekDateRange || (isEnglish ? "Current Study Week" : "सप्ताहिक सत्र")}
+          </span>
+        </div>
+
+        {onResetWeek && (
+          <button
+            type="button"
+            onClick={() => setShowConfirmReset(true)}
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[36px] text-[11px] font-bold text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/80 active:scale-95 rounded-lg border border-slate-200/80 transition-all cursor-pointer shadow-2xs"
+            title={isEnglish ? "Reset checklist for a new week" : "नया सप्ताह शुरू करें"}
+          >
+            <RotateCcw className="w-3 h-3 text-slate-500 hover:text-indigo-600" />
+            <span>{isEnglish ? "New Week" : "नया सप्ताह"}</span>
+          </button>
+        )}
+      </div>
+
+      {/* 0.1 New Week Rollover Prompt Banner (if previous week was completed) */}
+      {isNewWeekDetected && onResetWeek && (
+        <div className="bg-amber-50/90 border border-amber-200/80 rounded-xl p-3 flex items-center justify-between gap-3 text-left">
+          <div className="flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+            <p className="text-xs text-amber-900 font-medium">
+              {isEnglish
+                ? "A fresh calendar week has begun! Would you like to clear completed tasks for this week's plan?"
+                : "नया सप्ताह शुरू हो चुका है! क्या आप इस हफ़्ते के नए प्लान के लिए चेकलिस्ट रीसेट करना चाहते हैं?"}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowConfirmReset(true)}
+            className="px-3 py-1.5 min-h-[36px] bg-amber-600 hover:bg-amber-700 text-white rounded-lg text-[11px] font-extrabold shrink-0 shadow-2xs cursor-pointer active:scale-95 transition-all"
+          >
+            {isEnglish ? "Start Fresh Week" : "नया सप्ताह शुरू करें"}
+          </button>
+        </div>
+      )}
+
+      {/* 0.2 Safe Confirmation Modal Popover */}
+      {showConfirmReset && (
+        <div className="bg-white border-2 border-indigo-200 rounded-xl p-3.5 shadow-md text-left space-y-2.5 animate-in fade-in zoom-in-95 duration-150">
+          <div className="flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+            <div>
+              <h5 className="text-xs font-bold text-slate-900">
+                {isEnglish ? `Start New Week for ${subject}?` : `${subject} के लिए नया सप्ताह शुरू करें?`}
+              </h5>
+              <p className="text-[11px] text-slate-500 leading-relaxed">
+                {isEnglish
+                  ? "This will clear all checked tasks for this subject so you can start a fresh 7-day study cycle."
+                  : "यह इस विषय के सभी चेक किए गए टास्क को रीसेट कर देगा ताकि आप नया 7-दिवसीय अभ्यास चक्र शुरू कर सकें।"}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowConfirmReset(false)}
+              className="px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 cursor-pointer"
+            >
+              {isEnglish ? "Cancel" : "रद्द करें"}
+            </button>
+            <button
+              type="button"
+              onClick={handleConfirmReset}
+              className="px-3 py-1.5 min-h-[36px] bg-[#796AEF] hover:bg-[#6857ea] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 transition-all"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>{isEnglish ? "Yes, Reset Checklist" : "हाँ, रीसेट करें"}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Top Quick Stats Strip */}
       <div className="grid grid-cols-3 gap-2 sm:gap-3">
         {/* Metric 1: Weekly Progress */}

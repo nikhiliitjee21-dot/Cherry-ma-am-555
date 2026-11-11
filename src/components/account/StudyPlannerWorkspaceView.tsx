@@ -12,6 +12,11 @@ import {
   getTodayDayIndex,
   loadPlannerTasks,
   savePlannerTasks,
+  getCurrentIsoWeek,
+  getCurrentWeekDateRange,
+  getSavedPlannerWeek,
+  savePlannerWeek,
+  resetPlannerWeek,
 } from "./planner/plannerUtils";
 import { getStudyDaysPlan } from "./macro/plannerData";
 
@@ -45,6 +50,21 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
     setCompletedTasks(loadPlannerTasks(subject));
   }, [subject]);
 
+  const weekDateRange = useMemo(
+    () => getCurrentWeekDateRange(isEnglish),
+    [isEnglish]
+  );
+
+  const isNewWeekDetected = useMemo(() => {
+    const savedWeek = getSavedPlannerWeek(subject);
+    const currentWeek = getCurrentIsoWeek();
+    return Boolean(
+      savedWeek &&
+        savedWeek !== currentWeek &&
+        Object.keys(completedTasks).length > 0
+    );
+  }, [subject, completedTasks]);
+
   const days = useMemo(() => getStudyDaysPlan(subject), [subject]);
 
   const stats = useMemo(
@@ -56,8 +76,14 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
     setCompletedTasks((prev) => {
       const updated = { ...prev, [taskId]: !prev[taskId] };
       savePlannerTasks(subject, updated);
+      savePlannerWeek(subject, getCurrentIsoWeek());
       return updated;
     });
+  };
+
+  const handleResetWeek = () => {
+    resetPlannerWeek(subject);
+    setCompletedTasks({});
   };
 
   const handleJumpToToday = () => {
@@ -114,6 +140,10 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         isEnglish={isEnglish}
         onJumpToToday={handleJumpToToday}
         isViewingToday={activeDayIndex === todayIdx}
+        weekDateRange={weekDateRange}
+        onResetWeek={handleResetWeek}
+        isNewWeekDetected={isNewWeekDetected}
+        subject={subject}
       />
 
       {/* 3. Interactive Weekly 7-Day Study Planner Tile */}
