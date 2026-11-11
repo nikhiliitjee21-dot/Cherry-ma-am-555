@@ -16,6 +16,7 @@ export interface AppBottomNavProps {
   setShowOnboarding: (val: boolean) => void;
   addToast: (message: string, type: "info" | "success" | "error") => void;
   t: any;
+  uploadMode?: string;
 }
 
 export const AppBottomNav: React.FC<AppBottomNavProps> = ({
@@ -32,10 +33,16 @@ export const AppBottomNav: React.FC<AppBottomNavProps> = ({
   setShowOnboarding,
   addToast,
   t,
+  uploadMode,
 }) => {
   const { t: translate } = useLanguage();
 
   if (currentScreen === "home" || currentScreen === "admin") {
+    return null;
+  }
+
+  // When Guide (Socratic Problem Guide) is active in Study Desk, suppress bottom nav for true full-page experience
+  if (currentScreen === "syllabus" && (uploadMode === "guide" || uploadMode === "socratic")) {
     return null;
   }
 

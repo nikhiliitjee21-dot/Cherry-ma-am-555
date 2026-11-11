@@ -208,6 +208,7 @@ export const AppShell: React.FC<AppShellProps> = ({ app }) => {
             setShowOnboarding={authBundle.setShowOnboarding}
             addToast={addToast}
             t={t}
+            uploadMode={docBundle.uploadMode}
           />
         </div>
       </div>

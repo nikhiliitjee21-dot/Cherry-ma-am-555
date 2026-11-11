@@ -1,5 +1,4 @@
 import React, { useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "motion/react";
 import { ImageCropRotateModal } from "../../../components/ImageCropRotateModal";
 import { TaraGuideFloatingVoiceBar } from "./TaraGuideFloatingVoiceBar";
@@ -29,7 +28,6 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
   chapters,
   initialTopic,
 }) => {
-  const [isFullscreen, setIsFullscreen] = useState(defaultFullScreen);
   const [numericalsDrawerOpen, setNumericalsDrawerOpen] = useState(false);
   const [roughWorkOpen, setRoughWorkOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -70,21 +68,11 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     addToast,
   });
 
-  const isModal = !embedded || isFullscreen;
-
   const activeChapterTitle =
     initialTopic || (typeof chapters?.[0] === "string" ? chapters[0] : chapters?.[0]?.name);
 
   const innerChat = (
-    <div
-      className={`w-full overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative ${
-        isFullscreen
-          ? "w-full h-full h-[100dvh] max-w-none rounded-none border-0 shadow-none"
-          : isModal
-          ? "max-w-2xl sm:max-w-3xl lg:max-w-4xl h-[100dvh] sm:h-[95vh] sm:rounded-3xl sm:border sm:border-slate-200/90 shadow-2xl"
-          : "h-full rounded-3xl border border-slate-200/90 shadow-lg"
-      }`}
-    >
+    <div className="flex-1 w-full h-full min-h-0 overflow-hidden flex flex-col bg-slate-50 text-slate-800 relative">
       <ProblemGuideHeader
         grade={grade}
         subject={subject}
@@ -92,8 +80,6 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         onClearChat={clearChat}
         onSelectSubjectPrompt={handleSendMessage}
         onStartVoice={() => handleStartTaraVoiceDiscussion("")}
-        isFullscreen={isFullscreen}
-        onToggleFullscreen={() => setIsFullscreen((prev) => !prev)}
         onOpenNumericalsDrawer={() => setNumericalsDrawerOpen(true)}
         activeChapterName={activeChapterTitle}
         onOpenRoughWork={() => setRoughWorkOpen(true)}
@@ -168,7 +154,7 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
         </div>
       </div>
 
-      <div className="bg-white shrink-0">
+      <div className="bg-white shrink-0 pb-[max(0.6rem,env(safe-area-inset-bottom))]">
         <div className="max-w-4xl mx-auto w-full">
           <ProblemGuideInputBar
             inputText={inputText}
@@ -231,31 +217,22 @@ export const ProblemGuideChat: React.FC<ProblemGuideChatProps> = ({
     </>
   );
 
-  if (isModal) {
-    const modalWrapper = (
+  if (embedded) {
+    return (
       <div
         ref={containerRef}
-        className={
-          isFullscreen
-            ? "fixed inset-0 z-[999999] bg-slate-50 flex flex-col p-0 overflow-hidden font-sans w-screen h-[100dvh]"
-            : "fixed inset-0 z-[999999] bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-0 sm:p-4 overflow-hidden font-sans"
-        }
+        className="w-full max-w-4xl mx-auto h-[700px] sm:h-[760px] my-2 font-sans select-none flex flex-col relative rounded-3xl border border-slate-200/90 shadow-lg overflow-hidden"
       >
         {innerChat}
         {modals}
       </div>
     );
-
-    if (typeof document !== "undefined") {
-      return createPortal(modalWrapper, document.body);
-    }
-    return modalWrapper;
   }
 
   return (
     <div
       ref={containerRef}
-      className="w-full max-w-4xl mx-auto h-[700px] sm:h-[760px] my-2 font-sans select-none flex flex-col relative"
+      className="flex-1 w-full h-full min-h-0 flex flex-col bg-slate-50 text-slate-800 overflow-hidden font-sans relative"
     >
       {innerChat}
       {modals}
