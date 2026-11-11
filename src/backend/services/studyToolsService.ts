@@ -20,6 +20,7 @@ export interface HomeworkParams {
   mediumOfLearning?: string;
   homeworkFormat?: string;
   chatHistory?: Array<{ role: string; text: string }>;
+  apiKey?: string;
 }
 
 /**
@@ -173,7 +174,7 @@ REQUIREMENTS:
 /**
  * Solves homework queries and student notebook questions with adaptive formatting and KaTeX rendering.
  */
-export async function generateHomeworkSolution(params: HomeworkParams): Promise<string> {
+export async function generateHomeworkSolution(params: HomeworkParams, customApiKey?: string): Promise<string> {
   const {
     userMessage,
     imageBase64,
@@ -184,8 +185,11 @@ export async function generateHomeworkSolution(params: HomeworkParams): Promise<
     board,
     mediumOfLearning,
     homeworkFormat,
-    chatHistory
+    chatHistory,
+    apiKey,
   } = params;
+
+  const effectiveApiKey = customApiKey || apiKey;
 
   const studentGradeStr = grade || "Class 10";
   const studentBoardStr = board || "CBSE";
@@ -264,14 +268,19 @@ CRITICAL RULES FOR ACCURACY & FORMAT:
 
   console.log(`[Study Tools Service] Processing Homework Maker request for ${nameStr} (${studentGradeStr}, ${studentBoardStr})`);
 
-  const aiRes = await generateContentWithRetry({
-    model: "gemini-3.8-flash",
-    contents,
-    config: {
-      systemInstruction: systemPrompt,
-      temperature: 0.5,
-    }
-  });
+  const aiRes = await generateContentWithRetry(
+    {
+      model: "gemini-3.8-flash",
+      contents,
+      config: {
+        systemInstruction: systemPrompt,
+        temperature: 0.5,
+      },
+    },
+    5,
+    1500,
+    effectiveApiKey
+  );
 
   const rawReply = aiRes?.text ? aiRes.text.trim() : "Homework Maker could not generate a response right now. Please try again! 📝";
   return cleanHomeworkReply(rawReply);

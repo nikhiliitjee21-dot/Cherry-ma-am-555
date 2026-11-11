@@ -99,7 +99,8 @@ export async function homeworkMakerHandler(req: Request, res: Response) {
       return res.status(400).json({ error: "userMessage or imageBase64 is required" });
     }
 
-    const reply = await generateHomeworkSolution(req.body);
+    const apiKey = resolveApiKey(req);
+    const reply = await generateHomeworkSolution(req.body, apiKey);
     return res.json({ success: true, reply });
   } catch (err: any) {
     console.error("[Study Controller] Error in homeworkMakerHandler:", err);
