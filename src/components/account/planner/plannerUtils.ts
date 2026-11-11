@@ -67,3 +67,49 @@ export function calculateWeeklyStats(
     earnedXp,
   };
 }
+
+/**
+ * Returns subject-scoped localStorage key to prevent cross-subject progress bleed
+ */
+export function getPlannerStorageKey(subject?: string): string {
+  const normalized = (subject || "Mathematics")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "_");
+  return `cherry_study_planner_tasks_${normalized}`;
+}
+
+/**
+ * Safely loads planner tasks for a specific subject with legacy fallback
+ */
+export function loadPlannerTasks(subject?: string): Record<string, boolean> {
+  if (typeof window === "undefined") return {};
+  try {
+    const key = getPlannerStorageKey(subject);
+    const saved = localStorage.getItem(key);
+    if (saved) return JSON.parse(saved);
+
+    // Backward compatibility: If no subject-specific key exists yet, check legacy un-scoped key
+    const legacy = localStorage.getItem("cherry_study_planner_tasks");
+    if (legacy && (!subject || subject.toLowerCase().includes("math"))) {
+      return JSON.parse(legacy);
+    }
+    return {};
+  } catch (_) {
+    return {};
+  }
+}
+
+/**
+ * Safely saves planner tasks for a specific subject
+ */
+export function savePlannerTasks(
+  subject: string | undefined,
+  tasks: Record<string, boolean>
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = getPlannerStorageKey(subject);
+    localStorage.setItem(key, JSON.stringify(tasks));
+  } catch (_) {}
+}

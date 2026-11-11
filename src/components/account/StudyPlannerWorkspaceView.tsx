@@ -7,7 +7,12 @@ import React, { useState, useMemo, useEffect } from "react";
 import { Calendar, Sparkles, BookOpen } from "lucide-react";
 import { WeeklySmartStudyPlannerTile } from "./macro/WeeklySmartStudyPlannerTile";
 import { PlannerMotivationalHud } from "./planner/PlannerMotivationalHud";
-import { calculateWeeklyStats, getTodayDayIndex } from "./planner/plannerUtils";
+import {
+  calculateWeeklyStats,
+  getTodayDayIndex,
+  loadPlannerTasks,
+  savePlannerTasks,
+} from "./planner/plannerUtils";
 import { getStudyDaysPlan } from "./macro/plannerData";
 
 export interface StudyPlannerWorkspaceViewProps {
@@ -31,17 +36,14 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(todayIdx);
 
-  const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>(() => {
-    try {
-      const saved =
-        typeof window !== "undefined"
-          ? localStorage.getItem("cherry_study_planner_tasks")
-          : null;
-      return saved ? JSON.parse(saved) : {};
-    } catch (_) {
-      return {};
-    }
-  });
+  const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>(() =>
+    loadPlannerTasks(subject)
+  );
+
+  // Sync tasks whenever subject changes to guarantee zero cross-subject bleeding
+  useEffect(() => {
+    setCompletedTasks(loadPlannerTasks(subject));
+  }, [subject]);
 
   const days = useMemo(() => getStudyDaysPlan(subject), [subject]);
 
@@ -53,9 +55,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   const handleToggleTask = (taskId: string) => {
     setCompletedTasks((prev) => {
       const updated = { ...prev, [taskId]: !prev[taskId] };
-      try {
-        localStorage.setItem("cherry_study_planner_tasks", JSON.stringify(updated));
-      } catch (_) {}
+      savePlannerTasks(subject, updated);
       return updated;
     });
   };

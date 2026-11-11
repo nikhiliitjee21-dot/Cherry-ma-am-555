@@ -8,7 +8,11 @@ import { Sparkles, Lightbulb } from "lucide-react";
 import { getStudyDaysPlan } from "./plannerData";
 import { PlannerDaySelector } from "../planner/PlannerDaySelector";
 import { PlannerTaskItem } from "../planner/PlannerTaskItem";
-import { getTodayDayIndex } from "../planner/plannerUtils";
+import {
+  getTodayDayIndex,
+  loadPlannerTasks,
+  savePlannerTasks,
+} from "../planner/plannerUtils";
 
 export interface WeeklySmartStudyPlannerTileProps {
   subject: string;
@@ -31,17 +35,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   const [internalDayIndex, setInternalDayIndex] = useState<number>(todayIdx);
   const [internalCompletedTasks, setInternalCompletedTasks] = useState<
     Record<string, boolean>
-  >(() => {
-    try {
-      const saved =
-        typeof window !== "undefined"
-          ? localStorage.getItem("cherry_study_planner_tasks")
-          : null;
-      return saved ? JSON.parse(saved) : {};
-    } catch (_) {
-      return {};
-    }
-  });
+  >(() => loadPlannerTasks(subject));
 
   const activeDayIndex = controlledActiveDay !== undefined ? controlledActiveDay : internalDayIndex;
   const completedTasks = completedTasksMap || internalCompletedTasks;
@@ -60,9 +54,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
     } else {
       setInternalCompletedTasks((prev) => {
         const updated = { ...prev, [taskId]: !prev[taskId] };
-        try {
-          localStorage.setItem("cherry_study_planner_tasks", JSON.stringify(updated));
-        } catch (_) {}
+        savePlannerTasks(subject, updated);
         return updated;
       });
     }
