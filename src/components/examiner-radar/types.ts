@@ -5,6 +5,7 @@
 import { ExaminerMutationReport } from "../../types/examinerMutationTypes";
 
 export type ExaminerRadarTab = "mutations" | "twists" | "next_gen";
+export type ExaminerMasteryFilter = "all" | "pending" | "mastered";
 
 export interface ExaminerMutationModalProps {
   isOpen: boolean;

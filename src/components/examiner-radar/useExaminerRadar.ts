@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { ExaminerMutationReport } from "../../types/examinerMutationTypes";
-import { ExaminerRadarTab } from "./types";
+import { ExaminerRadarTab, ExaminerMasteryFilter } from "./types";
 
 const MASTERED_STORAGE_KEY = "pyq_examiner_radar_mastered_ids";
 
@@ -9,6 +9,7 @@ export const useExaminerRadar = (
   addToast?: (msg: string, type?: "success" | "error" | "info") => void
 ) => {
   const [activeTab, setActiveTab] = useState<ExaminerRadarTab>("mutations");
+  const [masteryFilter, setMasteryFilter] = useState<ExaminerMasteryFilter>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [copied, setCopied] = useState(false);
   const [masteredIds, setMasteredIds] = useState<string[]>(() => {
@@ -34,6 +35,13 @@ export const useExaminerRadar = (
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     );
   }, []);
+
+  const handleResetMastery = useCallback(() => {
+    setMasteredIds([]);
+    if (addToast) {
+      addToast("Mastery progress reset to 0%", "info");
+    }
+  }, [addToast]);
 
   const q = searchQuery.toLowerCase().trim();
 
@@ -65,11 +73,30 @@ export const useExaminerRadar = (
     );
   }, [report?.topTwistPatterns, q]);
 
+  // Total Next Gen Questions Count
+  const totalNextGenCount = report?.nextGenExpectedQuestions.length || 0;
+  const masteredCount = useMemo(() => {
+    if (!report?.nextGenExpectedQuestions) return 0;
+    return report.nextGenExpectedQuestions.filter((q) => masteredIds.includes(q.id)).length;
+  }, [report?.nextGenExpectedQuestions, masteredIds]);
+  const pendingCount = Math.max(0, totalNextGenCount - masteredCount);
+  const masteryPercentage = totalNextGenCount > 0 ? Math.round((masteredCount / totalNextGenCount) * 100) : 0;
+
   // Filtered Next-Gen Questions
   const filteredNextGen = useMemo(() => {
     if (!report?.nextGenExpectedQuestions) return [];
-    if (!q) return report.nextGenExpectedQuestions;
-    return report.nextGenExpectedQuestions.filter(
+    let list = report.nextGenExpectedQuestions;
+
+    // Filter by mastery status
+    if (masteryFilter === "mastered") {
+      list = list.filter((nq) => masteredIds.includes(nq.id));
+    } else if (masteryFilter === "pending") {
+      list = list.filter((nq) => !masteredIds.includes(nq.id));
+    }
+
+    // Filter by search query
+    if (!q) return list;
+    return list.filter(
       (nq) =>
         nq.title.toLowerCase().includes(q) ||
         nq.chapterName.toLowerCase().includes(q) ||
@@ -77,7 +104,7 @@ export const useExaminerRadar = (
         nq.twistPatternApplied.toLowerCase().includes(q) ||
         nq.category.toLowerCase().includes(q)
     );
-  }, [report?.nextGenExpectedQuestions, q]);
+  }, [report?.nextGenExpectedQuestions, masteryFilter, masteredIds, q]);
 
   // Copy comprehensive markdown
   const handleCopyAllRadarNotes = useCallback(() => {
@@ -138,11 +165,18 @@ export const useExaminerRadar = (
   return {
     activeTab,
     setActiveTab,
+    masteryFilter,
+    setMasteryFilter,
     searchQuery,
     setSearchQuery,
     copied,
     masteredIds,
     toggleMastered,
+    handleResetMastery,
+    masteredCount,
+    pendingCount,
+    totalNextGenCount,
+    masteryPercentage,
     filteredMutations,
     filteredTwists,
     filteredNextGen,
