@@ -9,11 +9,11 @@ import React, { useState, useMemo } from "react";
 import {
   AccountBooksLibraryViewProps,
   MediaVaultTab,
-  SavedPodcastItem,
   MediaVaultHeader,
   SnapshotsGridList,
   AudioPodcastsVaultList,
 } from "./library";
+import { useAudioOverviewVaultList } from "../../utils/vault/audioOverviewVaultSync";
 
 export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = ({
   studentName,
@@ -27,18 +27,8 @@ export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (
   const [activeTab, setActiveTab] = useState<MediaVaultTab>("screenshots");
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Saved audio podcasts loaded from session/localStorage
-  const [savedPodcasts] = useState<SavedPodcastItem[]>(() => {
-    try {
-      const raw =
-        typeof window !== "undefined"
-          ? localStorage.getItem("cherry_saved_podcasts")
-          : null;
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  // Live auto-synced podcasts strictly from "Audio Overview" learning mode
+  const { podcasts: savedPodcasts, handleDelete: handleDeletePodcast } = useAudioOverviewVaultList();
 
   const q = searchQuery.toLowerCase().trim();
 
@@ -98,6 +88,7 @@ export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (
           podcasts={savedPodcasts}
           filteredPodcasts={filteredPodcasts}
           searchQuery={searchQuery}
+          onDeletePodcast={handleDeletePodcast}
         />
       )}
     </div>

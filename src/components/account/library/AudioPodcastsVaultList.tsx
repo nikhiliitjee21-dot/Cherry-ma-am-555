@@ -8,6 +8,7 @@ interface AudioPodcastsVaultListProps {
   searchQuery: string;
   onPlayPodcast?: (podcast: SavedPodcastItem) => void;
   onDownloadMP3?: (podcast: SavedPodcastItem) => void;
+  onDeletePodcast?: (id: string) => void;
 }
 
 export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
@@ -16,6 +17,7 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
   searchQuery,
   onPlayPodcast,
   onDownloadMP3,
+  onDeletePodcast,
 }) => {
   if (!podcasts || podcasts.length === 0) {
     return (

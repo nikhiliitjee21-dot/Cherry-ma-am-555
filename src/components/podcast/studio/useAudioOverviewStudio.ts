@@ -7,6 +7,7 @@ import { AudioPodcastData, PodcastLanguage, PodcastEpisodeType } from "../../../
 import { generateAudioPodcast } from "../../../services/podcastService";
 import { buildProceduralPodcast } from "../../../utils/podcastEngine";
 import { downloadAndSavePodcastForOffline } from "../../../utils/offlineAudioStorage";
+import { registerAudioOverviewInVault } from "../../../utils/vault/audioOverviewVaultSync";
 import {
   AudioOverviewStudioProps,
   SourceFileState,
@@ -210,6 +211,7 @@ export function useAudioOverviewStudio({
 
       podcastData.enableInteractiveMode = enableInteractiveMode;
       setGeneratedPodcast(podcastData);
+      registerAudioOverviewInVault(podcastData);
       setGenerationStep("🎙️ Synthesizing 24kHz Seamless Audio (Zero Gap)...");
 
       try {
@@ -241,6 +243,7 @@ export function useAudioOverviewStudio({
         );
         fallbackPodcast.enableInteractiveMode = enableInteractiveMode;
         setGeneratedPodcast(fallbackPodcast);
+        registerAudioOverviewInVault(fallbackPodcast);
         setGenerationStep("🎙️ Synthesizing 24kHz Seamless Audio...");
         try {
           await downloadAndSavePodcastForOffline(fallbackPodcast, {
