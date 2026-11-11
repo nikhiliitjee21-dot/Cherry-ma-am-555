@@ -52,30 +52,29 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
             </span>
           </div>
 
-          <div className="text-left min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm sm:text-base font-bold text-white tracking-wide truncate flex items-center gap-1.5">
-                <span>Tara Ma'am (तारा मैम)</span>
-                <span className="text-indigo-200 font-mono text-xs">• Guide (गाइड)</span>
+          <div className="text-left min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h3 className="text-sm sm:text-base font-bold text-white tracking-tight truncate">
+                Tara Ma'am
               </h3>
-              <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full bg-white/20 text-white uppercase tracking-wider shrink-0 border border-white/30">
+              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-white/20 text-white tracking-wider shrink-0 border border-white/25">
                 SOCRATIC
               </span>
             </div>
-            <p className="text-[11px] text-indigo-100 truncate flex items-center gap-1.5 font-sans">
+            <p className="text-[11px] text-indigo-100/90 truncate flex items-center gap-1 font-sans">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span>online • {subject ? `${subject} Guide` : "Maths, Physics & Chem"} • {grade}</span>
+              <span>online • {subject || "Science"} • {grade}</span>
             </p>
           </div>
         </div>
 
         {/* Dropdown Menu & Voice Trigger */}
-        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
           {onOpenRoughWork && (
             <button
               type="button"
               onClick={onOpenRoughWork}
-              className="p-1.5 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold flex items-center justify-center cursor-pointer transition-all border border-white/25 shadow-xs"
+              className="hidden sm:flex p-1.5 hover:bg-white/20 active:scale-95 text-white rounded-xl text-xs font-bold items-center justify-center cursor-pointer transition-all border border-white/25 shadow-xs"
               title="Open Rough Work Scratchpad (रफ़ वर्क नोट / कैनवास)"
               aria-label="Rough Work Scratchpad"
             >
@@ -140,19 +139,30 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
         </div>
       </div>
 
-      {/* Subject & Chapter Focus Pills */}
-      <div className="bg-white border-b border-slate-200/90 px-3 py-1.5 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar shrink-0 text-xs">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-wider shrink-0 flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-[#796AEF]" /> Focus:
-          </span>
+      {/* Subject & Chapter Focus Bar */}
+      <div className="bg-white/95 backdrop-blur-xs border-b border-slate-200/80 px-3 py-1 flex items-center justify-between gap-1.5 overflow-x-auto no-scrollbar shrink-0 text-xs select-none">
+        <div className="flex items-center gap-1 min-w-0">
+          {activeChapterName ? (
+            <span
+              className="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200/80 text-indigo-800 text-[11px] font-bold shrink-0 truncate max-w-[170px] sm:max-w-xs flex items-center gap-1"
+              title={activeChapterName}
+            >
+              <BookOpen className="w-3 h-3 text-indigo-600 shrink-0" />
+              <span className="truncate">{activeChapterName}</span>
+            </span>
+          ) : (
+            <span className="text-[10.5px] font-bold text-slate-600 px-1 shrink-0 flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-[#796AEF]" /> Topics:
+            </span>
+          )}
+
           <button
             type="button"
             onClick={() => onSelectSubjectPrompt("Let's guide a Mathematics numerical problem.")}
-            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
+            className={`px-2 py-0.5 rounded-lg text-[10.5px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
               activeSubjectLower.includes("math")
                 ? "bg-[#796AEF] text-white shadow-xs font-bold"
-                : "bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200"
+                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
             }`}
           >
             <span>📐</span> Maths
@@ -160,10 +170,10 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
           <button
             type="button"
             onClick={() => onSelectSubjectPrompt("Let's guide a Physics numerical problem.")}
-            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
+            className={`px-2 py-0.5 rounded-lg text-[10.5px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
               activeSubjectLower.includes("phys")
                 ? "bg-[#796AEF] text-white shadow-xs font-bold"
-                : "bg-blue-50 hover:bg-blue-100 text-blue-900 border border-blue-200"
+                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
             }`}
           >
             <span>⚛️</span> Physics
@@ -171,31 +181,25 @@ export const ProblemGuideHeader: React.FC<ProblemGuideHeaderProps> = ({
           <button
             type="button"
             onClick={() => onSelectSubjectPrompt("Let's guide a Chemistry numerical/reaction problem.")}
-            className={`px-2.5 py-1 rounded-xl text-[11px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
+            className={`px-2 py-0.5 rounded-lg text-[10.5px] font-semibold shrink-0 cursor-pointer flex items-center gap-1 transition-all ${
               activeSubjectLower.includes("chem")
                 ? "bg-[#796AEF] text-white shadow-xs font-bold"
-                : "bg-purple-50 hover:bg-purple-100 text-purple-900 border border-purple-200"
+                : "bg-slate-100 hover:bg-slate-200 text-slate-700"
             }`}
           >
-            <span>🧪</span> Chemistry
+            <span>🧪</span> Chem
           </button>
-
-          {activeChapterName && (
-            <span className="px-2 py-0.5 rounded-lg bg-indigo-50 border border-indigo-200/90 text-indigo-700 text-[10.5px] font-medium shrink-0 truncate max-w-[200px]" title={activeChapterName}>
-              📖 {activeChapterName}
-            </span>
-          )}
         </div>
 
         {onOpenNumericalsDrawer && (
           <button
             type="button"
             onClick={onOpenNumericalsDrawer}
-            className="px-2.5 py-1 bg-gradient-to-r from-indigo-500 to-[#796AEF] hover:from-indigo-600 hover:to-indigo-700 text-white rounded-xl text-[11px] font-bold shrink-0 cursor-pointer flex items-center gap-1.5 shadow-2xs transition-all active:scale-95 ml-auto"
+            className="px-2 py-0.5 bg-indigo-50 hover:bg-indigo-100 active:scale-95 text-indigo-700 rounded-lg text-[11px] font-bold shrink-0 cursor-pointer flex items-center gap-1 transition-all border border-indigo-200/80 shadow-2xs ml-auto"
             title="Browse NCERT & textbook numerical exercises"
           >
-            <BookOpen className="w-3 h-3 text-white" />
-            <span>Chapter Exercises</span>
+            <BookOpen className="w-3 h-3 text-indigo-600" />
+            <span>Exercises</span>
           </button>
         )}
       </div>

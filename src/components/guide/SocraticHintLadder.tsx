@@ -62,52 +62,40 @@ export const SocraticHintLadder: React.FC<SocraticHintLadderProps> = ({ messages
   ];
 
   return (
-    <div className="bg-white/95 backdrop-blur-xs border-b border-slate-200/90 px-3 py-1.5 shadow-2xs shrink-0 select-none">
+    <div className="bg-slate-50/95 backdrop-blur-xs border-b border-slate-200/70 px-3 py-1 shadow-2xs shrink-0 select-none">
       <div className="flex items-center justify-between gap-2 max-w-4xl mx-auto">
         {/* Stages Strip */}
-        <div className="flex-1 flex items-center justify-between gap-1 overflow-x-auto no-scrollbar py-0.5">
+        <div className="flex-1 flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar py-0.5">
           {stages.map((stage, idx) => {
             const isCompleted = currentPhase > stage.num;
             const isActive = currentPhase === stage.num;
-            const Icon = stage.icon;
 
             return (
               <React.Fragment key={stage.num}>
                 <div
-                  className={`flex items-center gap-1.5 px-2 py-1 rounded-xl transition-all ${
+                  className={`flex items-center gap-1 px-1.5 py-0.5 rounded-md transition-all shrink-0 text-[10.5px] ${
                     isActive
-                      ? "bg-indigo-50 border border-indigo-200 text-[#796AEF] shadow-2xs"
+                      ? "bg-indigo-100/80 text-indigo-900 font-bold border border-indigo-200/90 shadow-2xs"
                       : isCompleted
-                      ? "text-emerald-700 bg-emerald-50/60"
+                      ? "text-emerald-700 font-semibold"
                       : "text-slate-400 opacity-60"
                   }`}
                 >
-                  <div
-                    className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold font-mono shrink-0 ${
-                      isActive
-                        ? "bg-[#796AEF] text-white shadow-xs animate-pulse"
-                        : isCompleted
-                        ? "bg-emerald-600 text-white"
-                        : "bg-slate-200 text-slate-600"
-                    }`}
-                  >
-                    {isCompleted ? <CheckCircle2 className="w-3.5 h-3.5" /> : stage.num}
-                  </div>
-                  <div className="text-left hidden sm:block">
-                    <span className="text-[11px] font-bold block leading-tight">
-                      {stage.label}
+                  {isCompleted ? (
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                  ) : isActive ? (
+                    <span className="w-2 h-2 rounded-full bg-[#796AEF] animate-pulse shrink-0" />
+                  ) : (
+                    <span className="w-3.5 h-3.5 rounded-full bg-slate-200 text-slate-500 text-[9px] font-mono font-bold flex items-center justify-center shrink-0">
+                      {stage.num}
                     </span>
-                    {!isCollapsed && (
-                      <span className="text-[9px] text-slate-500 font-sans block leading-none">
-                        {stage.sub}
-                      </span>
-                    )}
-                  </div>
+                  )}
+                  <span>{stage.label}</span>
                 </div>
 
                 {idx < stages.length - 1 && (
                   <div
-                    className={`flex-1 h-0.5 min-w-[8px] max-w-[32px] rounded-full ${
+                    className={`h-0.5 w-3 sm:w-5 rounded-full shrink-0 ${
                       currentPhase > stage.num ? "bg-emerald-500" : "bg-slate-200"
                     }`}
                   />
@@ -118,8 +106,8 @@ export const SocraticHintLadder: React.FC<SocraticHintLadderProps> = ({ messages
         </div>
 
         {/* Phase Badge */}
-        <div className="shrink-0 flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
-          <span>Phase {currentPhase}/4</span>
+        <div className="shrink-0 flex items-center gap-1 text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200/80 text-slate-600 shadow-2xs">
+          <span>{currentPhase}/4</span>
         </div>
       </div>
     </div>
