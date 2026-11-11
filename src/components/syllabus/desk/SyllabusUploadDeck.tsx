@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Upload, RefreshCw, FileText, Youtube, ArrowRight, Camera } from "lucide-react";
 import { LearningUploadMode } from "./syllabusDeskTypes";
 import { useLanguage } from "../../../context/LanguageContext";
+import { ImageCropRotateModal } from "../../ImageCropRotateModal";
 
 interface SyllabusUploadDeckProps {
   uploadMode: LearningUploadMode;
@@ -29,17 +30,45 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
 }) => {
   const { t: translate } = useLanguage();
   const [contentTab, setContentTab] = useState<"upload" | "youtube">("upload");
+  const [rawImageForCrop, setRawImageForCrop] = useState<string | null>(null);
 
   const youtubeVideoId = extractYoutubeId && youtubeUrl ? extractYoutubeId(youtubeUrl) : null;
   const youtubeThumbnail = youtubeVideoId
     ? `https://img.youtube.com/vi/${youtubeVideoId}/hqdefault.jpg`
     : null;
 
+  const processFileSelection = (file: File) => {
+    if (!file) return;
+    // If it's an image (JPG, PNG, WebP), open the question cropper modal!
+    if (file.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp)$/i.test(file.name)) {
+      if (file.size > 25 * 1024 * 1024) {
+        addToast?.("Please choose an image under 25MB.", "error");
+        return;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setRawImageForCrop(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    } else {
+      // PDF or text file
+      handleFileUpload?.(file);
+    }
+  };
+
+  const handleDeskCropComplete = (croppedDataUrl: string, croppedFile: File) => {
+    setRawImageForCrop(null);
+    if (handleFileUpload) {
+      handleFileUpload(croppedFile);
+    }
+    addToast?.("Selected question cropped & uploaded! 📸", "success");
+  };
+
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.dataTransfer.files && e.dataTransfer.files[0] && handleFileUpload) {
-      handleFileUpload(e.dataTransfer.files[0]);
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+      processFileSelection(e.dataTransfer.files[0]);
     }
   };
 
@@ -49,8 +78,9 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0] && handleFileUpload) {
-      handleFileUpload(e.target.files[0]);
+    if (e.target.files && e.target.files[0]) {
+      processFileSelection(e.target.files[0]);
+      e.target.value = "";
     }
   };
 
@@ -122,6 +152,14 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
               className="hidden"
               onChange={handleFileChange}
             />
+            <input
+              type="file"
+              id="camera-syllabus-upload-deck"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={handleFileChange}
+            />
 
             {isUploading ? (
               <div className="space-y-2.5 flex flex-col items-center z-10">
@@ -155,6 +193,27 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
                       ? "Tap to snap a photo with mobile camera or choose images/PDF (Max 25MB)"
                       : (translate("dragFilesHint") || "Drag PDF, PNG, JPG files here or tap to browse from device (Max 25MB)")}
                   </p>
+
+                  <div className="flex items-center justify-center gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById("camera-syllabus-upload-deck")?.click()}
+                      className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-[#796AEF] border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-2xs cursor-pointer"
+                      title="Snap photo directly using mobile camera"
+                    >
+                      <Camera className="w-3.5 h-3.5" />
+                      <span>Camera (फोटो खींचें)</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => document.getElementById("file-syllabus-upload-deck")?.click()}
+                      className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 shadow-2xs cursor-pointer"
+                      title="Browse documents or gallery images"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Browse / PDF</span>
+                    </button>
+                  </div>
                 </div>
               </>
             )}
@@ -217,6 +276,15 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
             )}
           </button>
         </form>
+      )}
+
+      {rawImageForCrop && (
+        <ImageCropRotateModal
+          rawImageSrc={rawImageForCrop}
+          onCropComplete={handleDeskCropComplete}
+          onCancel={() => setRawImageForCrop(null)}
+          addToast={addToast}
+        />
       )}
     </div>
   );

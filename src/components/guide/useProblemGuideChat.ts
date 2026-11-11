@@ -125,16 +125,13 @@ export function useProblemGuideChat({
   const handleGallerySelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
-      if (file.size > 10 * 1024 * 1024) {
-        addToast("Please select an image smaller than 10MB.", "error");
+      if (file.size > 15 * 1024 * 1024) {
+        addToast("Please select an image smaller than 15MB.", "error");
         return;
       }
       const reader = new FileReader();
       reader.onloadend = () => {
-        const dataUrl = reader.result as string;
-        setImagePreview(dataUrl);
-        setSelectedImage(file);
-        addToast("Problem photo attached from gallery! 🖼️", "success");
+        setRawImageForCrop(reader.result as string);
       };
       reader.readAsDataURL(file);
       e.target.value = "";
