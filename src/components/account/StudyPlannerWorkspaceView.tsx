@@ -29,6 +29,8 @@ export interface StudyPlannerWorkspaceViewProps {
   lowestMetric?: any;
   onEnterClassroom?: () => void;
   onDiscussWithCherry?: (topic: any) => void;
+  onOpenKiaraVoice?: () => void;
+  onOpenSpeedSprint?: () => void;
 }
 
 export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps> = ({
@@ -39,6 +41,9 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   isEnglish = false,
   lowestMetric,
   onEnterClassroom,
+  onDiscussWithCherry,
+  onOpenKiaraVoice,
+  onOpenSpeedSprint,
 }) => {
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(todayIdx);
@@ -157,6 +162,9 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         isEnglish={isEnglish}
         lowestMetric={lowestMetric}
         onEnterClassroom={onEnterClassroom}
+        onDiscussWithCherry={onDiscussWithCherry}
+        onOpenKiaraVoice={onOpenKiaraVoice}
+        onOpenSpeedSprint={onOpenSpeedSprint}
         controlledActiveDay={activeDayIndex}
         onSelectDay={setActiveDayIndex}
         completedTasksMap={completedTasks}

@@ -19,6 +19,9 @@ export interface WeeklySmartStudyPlannerTileProps {
   isEnglish?: boolean;
   lowestMetric?: any;
   onEnterClassroom?: () => void;
+  onDiscussWithCherry?: (topic: any) => void;
+  onOpenKiaraVoice?: () => void;
+  onOpenSpeedSprint?: () => void;
   controlledActiveDay?: number;
   onSelectDay?: (idx: number) => void;
   completedTasksMap?: Record<string, boolean>;
@@ -30,6 +33,9 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   isEnglish = false,
   lowestMetric,
   onEnterClassroom,
+  onDiscussWithCherry,
+  onOpenKiaraVoice,
+  onOpenSpeedSprint,
   controlledActiveDay,
   onSelectDay,
   completedTasksMap,
@@ -157,6 +163,10 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
               isDone={!!completedTasks[task.id]}
               onToggle={handleToggleTask}
               onEnterClassroom={onEnterClassroom}
+              onDiscussWithCherry={onDiscussWithCherry}
+              onOpenKiaraVoice={onOpenKiaraVoice}
+              onOpenSpeedSprint={onOpenSpeedSprint}
+              subject={subject}
               isEnglish={isEnglish}
             />
           ))}

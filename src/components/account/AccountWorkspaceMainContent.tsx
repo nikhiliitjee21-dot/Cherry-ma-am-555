@@ -151,6 +151,12 @@ export const AccountWorkspaceMainContent: React.FC<AccountWorkspaceMainContentPr
         lowestMetric={lowestMetric}
         onEnterClassroom={onEnterClassroom}
         onDiscussWithCherry={onDiscussWithCherry}
+        onOpenKiaraVoice={onOpenKiaraVoice}
+        onOpenSpeedSprint={() => {
+          setActiveDesktopTab("stats");
+          setActiveMobileSubTab("stats");
+          setPerformanceWorkspaceTab("sprint");
+        }}
       />
     );
   }

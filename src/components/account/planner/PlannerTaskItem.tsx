@@ -1,10 +1,5 @@
-/**
- * PlannerTaskItem.tsx
- * Single interactive study task item with ergonomic >= 48px touch targets, tactile check, and CTA.
- * Strict Mobile-First Touch Ergonomics (< 100 LOC).
- */
 import React from "react";
-import { Check, Sparkles } from "lucide-react";
+import { Check, Sparkles, MessageSquare, Headphones, Zap } from "lucide-react";
 import { PlannerTask } from "../macro/plannerData";
 
 interface PlannerTaskItemProps {
@@ -12,6 +7,10 @@ interface PlannerTaskItemProps {
   isDone: boolean;
   onToggle: (taskId: string) => void;
   onEnterClassroom?: () => void;
+  onDiscussWithCherry?: (topic: any) => void;
+  onOpenKiaraVoice?: () => void;
+  onOpenSpeedSprint?: () => void;
+  subject?: string;
   isEnglish?: boolean;
 }
 
@@ -20,15 +19,37 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
   isDone,
   onToggle,
   onEnterClassroom,
+  onDiscussWithCherry,
+  onOpenKiaraVoice,
+  onOpenSpeedSprint,
+  subject = "Mathematics",
   isEnglish = false,
 }) => {
+  const isCherryAction =
+    task.id === "thu-2" ||
+    task.label.toLowerCase().includes("cherry") ||
+    task.label.includes("चेरी");
+
+  const isKiaraAction =
+    task.id === "sun-2" ||
+    task.label.toLowerCase().includes("kiara") ||
+    task.label.includes("कियारा");
+
+  const isSprintAction =
+    task.id === "fri-1" ||
+    task.label.toLowerCase().includes("speed sprint") ||
+    task.label.includes("स्पीड स्प्रिंट");
+
   const isClassroomActionable =
-    task.id.includes("-1") ||
-    task.id.includes("-2") ||
-    task.label.toLowerCase().includes("derivation") ||
-    task.label.toLowerCase().includes("quiz") ||
-    task.label.includes("क्विज़") ||
-    task.label.includes("अभ्यास");
+    !isCherryAction &&
+    !isKiaraAction &&
+    !isSprintAction &&
+    (task.id.includes("-1") ||
+      task.id.includes("-2") ||
+      task.label.toLowerCase().includes("derivation") ||
+      task.label.toLowerCase().includes("quiz") ||
+      task.label.includes("क्विज़") ||
+      task.label.includes("अभ्यास"));
 
   return (
     <div
@@ -76,7 +97,60 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
         </span>
       </div>
 
-      {/* Right: Quick Action Button (if applicable) */}
+      {/* Right: Specialized Action Buttons */}
+      {/* 1. Cherry AI Doubt Solver Action */}
+      {isCherryAction && onDiscussWithCherry && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDiscussWithCherry({
+              topic: `${subject} Doubt Clearing & Weak Areas`,
+              subject: subject,
+              question: `Ma'am, please explain the difficult concepts and doubts for ${subject}.`,
+            });
+          }}
+          className="min-h-[36px] px-3 py-1.5 bg-rose-600 hover:bg-rose-700 active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          title={isEnglish ? "Ask Cherry Ma'am" : "चेरी मैम से पूछें"}
+        >
+          <MessageSquare className="w-3.5 h-3.5" />
+          <span>{isEnglish ? "Ask Cherry" : "चेरी मैम"}</span>
+        </button>
+      )}
+
+      {/* 2. Kiara AI Counselor Action */}
+      {isKiaraAction && onOpenKiaraVoice && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenKiaraVoice();
+          }}
+          className="min-h-[36px] px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          title={isEnglish ? "Consult Kiara AI" : "कियारा AI काउंसलर"}
+        >
+          <Headphones className="w-3.5 h-3.5" />
+          <span>{isEnglish ? "Kiara AI" : "कियारा AI"}</span>
+        </button>
+      )}
+
+      {/* 3. Speed Sprint Simulator Action */}
+      {isSprintAction && onOpenSpeedSprint && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            onOpenSpeedSprint();
+          }}
+          className="min-h-[36px] px-3 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          title={isEnglish ? "Launch Speed Sprint" : "स्पीड स्प्रिंट खोलें"}
+        >
+          <Zap className="w-3.5 h-3.5" />
+          <span>{isEnglish ? "Sprint" : "स्प्रिंट"}</span>
+        </button>
+      )}
+
+      {/* 4. Classroom Practice Action */}
       {isClassroomActionable && onEnterClassroom && (
         <button
           type="button"
@@ -84,9 +158,9 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             e.stopPropagation();
             onEnterClassroom();
           }}
-          className="min-h-[34px] px-3 py-1.5 bg-[#796AEF] hover:bg-[#6857ea] active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
+          className="min-h-[36px] px-3 py-1.5 bg-[#796AEF] hover:bg-[#6857ea] active:scale-95 text-white rounded-lg text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all"
         >
-          <Sparkles className="w-3 h-3" />
+          <Sparkles className="w-3.5 h-3.5" />
           <span>{isEnglish ? "Practice" : "अभ्यास"}</span>
         </button>
       )}
