@@ -129,8 +129,8 @@ export const HomeworkMakerView: React.FC<HomeworkMakerProps> = (props) => {
       {/* Image Crop & Rotate Modal Overlay */}
       {rawImageForCrop && (
         <ImageCropRotateModal
-          imageSrc={rawImageForCrop}
-          onComplete={handleCropComplete}
+          rawImageSrc={rawImageForCrop}
+          onCropComplete={handleCropComplete}
           onCancel={handleCropCancel}
           addToast={addToast}
         />

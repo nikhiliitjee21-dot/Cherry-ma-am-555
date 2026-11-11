@@ -66,10 +66,7 @@ export function useHomeworkChat({
       }
       const reader = new FileReader();
       reader.onloadend = () => {
-        const dataUrl = reader.result as string;
-        setImagePreview(dataUrl);
-        setSelectedImage(file);
-        addToast("Homework photo attached from gallery! 🖼️", "success");
+        setRawImageForCrop(reader.result as string);
       };
       reader.readAsDataURL(file);
       e.target.value = "";
