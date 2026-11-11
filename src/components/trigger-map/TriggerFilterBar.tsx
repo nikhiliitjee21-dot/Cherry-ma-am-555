@@ -1,5 +1,6 @@
 import React from "react";
-import { Filter, CheckCircle2 } from "lucide-react";
+import { Filter, CheckCircle2, LayoutGrid, Zap } from "lucide-react";
+import { TriggerViewMode } from "./types";
 
 interface TriggerFilterBarProps {
   categories: string[];
@@ -11,6 +12,8 @@ interface TriggerFilterBarProps {
   totalCount: number;
   filteredCount: number;
   masteredCount: number;
+  viewMode: TriggerViewMode;
+  onViewModeChange: (mode: TriggerViewMode) => void;
 }
 
 export const TriggerFilterBar: React.FC<TriggerFilterBarProps> = ({
@@ -23,6 +26,8 @@ export const TriggerFilterBar: React.FC<TriggerFilterBarProps> = ({
   totalCount,
   filteredCount,
   masteredCount,
+  viewMode,
+  onViewModeChange,
 }) => {
   const percentMastered = totalCount > 0 ? Math.round((masteredCount / totalCount) * 100) : 0;
 
@@ -30,6 +35,32 @@ export const TriggerFilterBar: React.FC<TriggerFilterBarProps> = ({
     <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/60 border border-slate-800">
       {/* Category Pills & Chapter Dropdown */}
       <div className="flex flex-wrap items-center gap-2">
+        {/* View Mode Toggle */}
+        <div className="flex items-center bg-slate-800/90 rounded-lg p-0.5 border border-slate-700/80 mr-2">
+          <button
+            onClick={() => onViewModeChange("table")}
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              viewMode === "table"
+                ? "bg-amber-500 text-slate-950 shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <LayoutGrid className="w-3.5 h-3.5" />
+            <span>4-Col Table</span>
+          </button>
+          <button
+            onClick={() => onViewModeChange("drill")}
+            className={`px-2.5 py-1 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+              viewMode === "drill"
+                ? "bg-amber-500 text-slate-950 shadow-sm"
+                : "text-slate-400 hover:text-slate-200"
+            }`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+            <span>Flash Drill</span>
+          </button>
+        </div>
+
         <div className="flex items-center gap-1.5 text-xs text-slate-400 mr-1 font-medium">
           <Filter className="w-3.5 h-3.5 text-amber-400" />
           <span>Filter:</span>

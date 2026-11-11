@@ -1,10 +1,12 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { TriggerToActionReport, TriggerToActionItem } from "../../types/triggerToActionTypes";
+import { TriggerViewMode } from "./types";
 
 export function useTriggerToAction(
   report: TriggerToActionReport | null,
   addToast?: (msg: string, type?: "success" | "error" | "info") => void
 ) {
+  const [viewMode, setViewMode] = useState<TriggerViewMode>("table");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("all");
   const [selectedChapter, setSelectedChapter] = useState("all");
@@ -152,5 +154,7 @@ export function useTriggerToAction(
     masteredCount,
     handlePrint,
     handleCopyCheatSheet,
+    viewMode,
+    setViewMode,
   };
 }

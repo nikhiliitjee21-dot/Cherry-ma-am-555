@@ -15,3 +15,4 @@ export interface TriggerToActionModalProps {
 }
 
 export type TriggerCategoryFilter = "all" | string;
+export type TriggerViewMode = "table" | "drill";

@@ -6,6 +6,7 @@ import { useTriggerToAction } from "./useTriggerToAction";
 import { TriggerToActionHeader } from "./TriggerToActionHeader";
 import { TriggerFilterBar } from "./TriggerFilterBar";
 import { TriggerToActionTable } from "./TriggerToActionTable";
+import { TriggerFlashDrill } from "./TriggerFlashDrill";
 
 export const TriggerToActionModal: React.FC<TriggerToActionModalProps> = ({
   isOpen,
@@ -32,6 +33,8 @@ export const TriggerToActionModal: React.FC<TriggerToActionModalProps> = ({
     masteredCount,
     handlePrint,
     handleCopyCheatSheet,
+    viewMode,
+    setViewMode,
   } = useTriggerToAction(report, addToast);
 
   if (!isOpen) return null;
@@ -113,14 +116,24 @@ export const TriggerToActionModal: React.FC<TriggerToActionModalProps> = ({
                 totalCount={allTriggers.length}
                 filteredCount={filteredTriggers.length}
                 masteredCount={masteredCount}
+                viewMode={viewMode}
+                onViewModeChange={setViewMode}
               />
 
-              {/* 4-Column Table & Responsive Cards */}
-              <TriggerToActionTable
-                triggers={filteredTriggers}
-                masteredIds={masteredIds}
-                onToggleMastered={toggleMastered}
-              />
+              {/* View Content: 4-Column Table OR Flash-Recall Drill */}
+              {viewMode === "drill" ? (
+                <TriggerFlashDrill
+                  triggers={filteredTriggers}
+                  masteredIds={masteredIds}
+                  onToggleMastered={toggleMastered}
+                />
+              ) : (
+                <TriggerToActionTable
+                  triggers={filteredTriggers}
+                  masteredIds={masteredIds}
+                  onToggleMastered={toggleMastered}
+                />
+              )}
             </>
           )}
         </div>
