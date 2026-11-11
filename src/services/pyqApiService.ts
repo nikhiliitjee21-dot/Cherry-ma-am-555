@@ -10,11 +10,13 @@ import {
   PYQ8020AnalysisReport,
   PYQWeightageHeatmapReport,
   AIPredictedPaperReport,
+  TriggerToActionReport,
 } from "../types";
 import {
   getCurated8020Report,
   getCuratedWeightageHeatmapReport,
   getCuratedPredictedPaperReport,
+  getCuratedTriggerToActionReport,
 } from "../utils/pyqAnalysisEngine";
 
 export interface PYQApiRequestPayload {
@@ -129,6 +131,42 @@ export async function fetchPYQPredictedPaper(
 
   return getCuratedPredictedPaperReport(
     payload.subject || "Science",
+    payload.grade || "Class 10",
+    payload.board || "CBSE"
+  );
+}
+
+/**
+ * Fetches Exam Hall Trigger-to-Action Cheat Code Map Report (Tool 2)
+ */
+export async function fetchTriggerToActionReport(
+  payload: PYQApiRequestPayload
+): Promise<TriggerToActionReport> {
+  const abortCtrl = new AbortController();
+  const timeoutId = setTimeout(() => abortCtrl.abort(), 35000);
+
+  try {
+    const res = await apiFetch("/api/pyq-trigger-to-action", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: abortCtrl.signal,
+      body: JSON.stringify(payload),
+    });
+    clearTimeout(timeoutId);
+
+    if (res.ok) {
+      const json = await res.json();
+      if (json.success && json.data) {
+        return json.data as TriggerToActionReport;
+      }
+    }
+  } catch (err) {
+    clearTimeout(timeoutId);
+    console.warn("[PYQApiService] Trigger-to-Action fetch error, falling back to curated report:", err);
+  }
+
+  return getCuratedTriggerToActionReport(
+    payload.subject || "Mathematics",
     payload.grade || "Class 10",
     payload.board || "CBSE"
   );

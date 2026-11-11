@@ -4,6 +4,7 @@ import { PYQReportsHubProps } from "./pyqReportTypes";
 import { PYQReportsHubHeader } from "./PYQReportsHubHeader";
 import { PYQReportsOverviewBanner } from "./PYQReportsOverviewBanner";
 import { PYQReportCard8020 } from "./PYQReportCard8020";
+import { PYQReportCardTriggerMap } from "./PYQReportCardTriggerMap";
 import { PYQReportCardHeatmap } from "./PYQReportCardHeatmap";
 import { PYQReportCardPredictedPaper } from "./PYQReportCardPredictedPaper";
 import { PYQReportsBottomBar } from "./PYQReportsBottomBar";
@@ -15,13 +16,16 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
   onOpenReport1_8020,
   onOpenReport2_Heatmap,
   onOpenReport3_PredictedPaper,
+  onOpenReport4_TriggerMap,
   onUploadNewPaper,
   loading8020,
   loadingHeatmap,
   loadingPredictedPaper,
+  loadingTriggerMap = false,
   pyq8020Report,
   heatmapReport,
   predictedPaperReport,
+  triggerReport,
 }) => {
   const content = (
     <div className="fixed inset-0 z-[99999] w-screen w-full h-[100dvh] h-screen max-w-none max-h-none rounded-none shadow-none border-0 overflow-hidden flex flex-col bg-[#f8fafc] text-slate-800 font-sans animate-fadeIn select-none">
@@ -35,7 +39,7 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
 
       {/* SCROLLABLE FULL SCREEN BODY */}
       <div className="flex-1 overflow-y-auto p-4 sm:p-6 md:p-8 bg-slate-100/60">
-        <div className="max-w-5xl mx-auto space-y-6 pb-12 select-text">
+        <div className="max-w-6xl mx-auto space-y-6 pb-12 select-text">
           {/* Overview Intelligence Banner */}
           <PYQReportsOverviewBanner
             studentDetails={studentDetails}
@@ -43,8 +47,8 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
             onUploadNewPaper={onUploadNewPaper}
           />
 
-          {/* 3 Main Action Report Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {/* 4 Main Action Report Cards Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {/* REPORT 1: 80/20 REPEAT TOPICS */}
             <PYQReportCard8020
               pyq8020Report={pyq8020Report}
@@ -52,14 +56,21 @@ export const PYQReportsHubView: React.FC<PYQReportsHubProps> = ({
               onOpenReport1_8020={onOpenReport1_8020}
             />
 
-            {/* REPORT 2: MARKING HEATMAP & BLUEPRINT */}
+            {/* REPORT 2: TRIGGER-TO-ACTION MAP (TOOL 2) */}
+            <PYQReportCardTriggerMap
+              triggerReport={triggerReport || null}
+              loadingTriggerMap={loadingTriggerMap}
+              onOpenReport4_TriggerMap={onOpenReport4_TriggerMap || (() => {})}
+            />
+
+            {/* REPORT 3: MARKING HEATMAP & BLUEPRINT */}
             <PYQReportCardHeatmap
               heatmapReport={heatmapReport}
               loadingHeatmap={loadingHeatmap}
               onOpenReport2_Heatmap={onOpenReport2_Heatmap}
             />
 
-            {/* REPORT 3: 2026 AI PREDICTED PAPER */}
+            {/* REPORT 4: 2026 AI PREDICTED PAPER */}
             <PYQReportCardPredictedPaper
               predictedPaperReport={predictedPaperReport}
               loadingPredictedPaper={loadingPredictedPaper}

@@ -12,14 +12,16 @@ import {
   PYQ8020AnalysisReport,
   PYQWeightageHeatmapReport,
   AIPredictedPaperReport,
+  TriggerToActionReport,
 } from "../types";
 import {
   fetchPYQ8020Report,
   fetchPYQHeatmapReport,
   fetchPYQPredictedPaper,
+  fetchTriggerToActionReport,
 } from "../services/pyqApiService";
 
-export type PYQActiveModalType = "none" | "8020" | "heatmap" | "predictedPaper";
+export type PYQActiveModalType = "none" | "8020" | "heatmap" | "predictedPaper" | "triggerMap";
 
 export type UsePYQReportsReturn = ReturnType<typeof usePYQReports>;
 
@@ -51,10 +53,12 @@ export function usePYQReports({
   const [pyq8020Report, setPyq8020Report] = useState<PYQ8020AnalysisReport | null>(null);
   const [heatmapReport, setHeatmapReport] = useState<PYQWeightageHeatmapReport | null>(null);
   const [predictedPaperReport, setPredictedPaperReport] = useState<AIPredictedPaperReport | null>(null);
+  const [triggerReport, setTriggerReport] = useState<TriggerToActionReport | null>(null);
 
   const [loading8020, setLoading8020] = useState(false);
   const [loadingHeatmap, setLoadingHeatmap] = useState(false);
   const [loadingPredictedPaper, setLoadingPredictedPaper] = useState(false);
+  const [loadingTriggerMap, setLoadingTriggerMap] = useState(false);
 
   const getPayload = useCallback(() => {
     return {
@@ -102,6 +106,18 @@ export function usePYQReports({
     }
   }, [getPayload, addToast]);
 
+  const loadReport4_TriggerMap = useCallback(async () => {
+    setLoadingTriggerMap(true);
+    try {
+      const data = await fetchTriggerToActionReport(getPayload());
+      setTriggerReport(data);
+    } catch {
+      addToast?.("Notice: Loaded curated Trigger-to-Action cheat sheet.", "info");
+    } finally {
+      setLoadingTriggerMap(false);
+    }
+  }, [getPayload, addToast]);
+
   const openReport1_8020 = useCallback(async () => {
     setActiveModal("8020");
     if (!pyq8020Report) {
@@ -123,12 +139,20 @@ export function usePYQReports({
     }
   }, [predictedPaperReport, loadReport3_PredictedPaper]);
 
+  const openReport4_TriggerMap = useCallback(async () => {
+    setActiveModal("triggerMap");
+    if (!triggerReport) {
+      await loadReport4_TriggerMap();
+    }
+  }, [triggerReport, loadReport4_TriggerMap]);
+
   const openHub = useCallback(() => {
     setIsHubOpen(true);
     // Preload reports if not yet loaded
     if (!pyq8020Report && !loading8020) void loadReport1_8020();
     if (!heatmapReport && !loadingHeatmap) void loadReport2_Heatmap();
     if (!predictedPaperReport && !loadingPredictedPaper) void loadReport3_PredictedPaper();
+    if (!triggerReport && !loadingTriggerMap) void loadReport4_TriggerMap();
   }, [
     pyq8020Report,
     loading8020,
@@ -139,6 +163,9 @@ export function usePYQReports({
     predictedPaperReport,
     loadingPredictedPaper,
     loadReport3_PredictedPaper,
+    triggerReport,
+    loadingTriggerMap,
+    loadReport4_TriggerMap,
   ]);
 
   const closeHub = useCallback(() => {
@@ -158,14 +185,18 @@ export function usePYQReports({
     openReport1_8020,
     openReport2_Heatmap,
     openReport3_PredictedPaper,
+    openReport4_TriggerMap,
     loadReport1_8020,
     loadReport2_Heatmap,
     loadReport3_PredictedPaper,
+    loadReport4_TriggerMap,
     pyq8020Report,
     heatmapReport,
     predictedPaperReport,
+    triggerReport,
     loading8020,
     loadingHeatmap,
     loadingPredictedPaper,
+    loadingTriggerMap,
   };
 }
