@@ -71,6 +71,18 @@ router.post("/api/pyq-analyze-8020", async (req, res) => {
         throw new Error("AI output missing guaranteedTopics array");
       }
 
+      // Merge curated defaults for any missing advanced Pareto sections
+      const curated = getCurated8020Report(subject, grade, board);
+      if (!parsedData.chapterRoiRanking || !Array.isArray(parsedData.chapterRoiRanking) || parsedData.chapterRoiRanking.length === 0) {
+        parsedData.chapterRoiRanking = curated.chapterRoiRanking;
+      }
+      if (!parsedData.skipOrDoLaterList || !Array.isArray(parsedData.skipOrDoLaterList) || parsedData.skipOrDoLaterList.length === 0) {
+        parsedData.skipOrDoLaterList = curated.skipOrDoLaterList;
+      }
+      if (!parsedData.actionableQuestionChecklist || !Array.isArray(parsedData.actionableQuestionChecklist) || parsedData.actionableQuestionChecklist.length === 0) {
+        parsedData.actionableQuestionChecklist = curated.actionableQuestionChecklist;
+      }
+
       console.log(`[REST Server] Successfully generated AI 10-Year PYQ 80/20 Report with ${parsedData.guaranteedTopics.length} guaranteed topics`);
       return res.json({ success: true, data: parsedData });
     } catch (aiErr: any) {

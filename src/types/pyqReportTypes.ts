@@ -19,6 +19,30 @@ export interface PYQRepeatTopic {
   [key: string]: any;
 }
 
+export interface ChapterRoiItem {
+  chapterName: string;
+  roiTier: "high_roi" | "medium_roi" | "low_roi";
+  marksPotential: number;
+  effortLevel: "Low" | "Medium" | "High";
+  reasoning: string;
+}
+
+export interface SkipOrDoLaterItem {
+  topicName: string;
+  chapterName: string;
+  reasonToDefer: string;
+  alternativePriority: string;
+}
+
+export interface ActionableQuestionType {
+  id: string;
+  questionType: string;
+  chapterName: string;
+  marksCategory: "+1M" | "+2M" | "+3M" | "+4M" | "+5M";
+  frequencyNote: string;
+  isMastered?: boolean;
+}
+
 export interface PYQ8020AnalysisReport {
   subject: string;
   grade: string;
@@ -29,6 +53,9 @@ export interface PYQ8020AnalysisReport {
   guaranteedTopics: PYQRepeatTopic[];
   highYieldTopics: PYQRepeatTopic[];
   moderateYieldTopics: PYQRepeatTopic[];
+  chapterRoiRanking?: ChapterRoiItem[];
+  skipOrDoLaterList?: SkipOrDoLaterItem[];
+  actionableQuestionChecklist?: ActionableQuestionType[];
   topTrapsToAvoid: Array<{
     trap: string;
     prevention: string;
