@@ -17,6 +17,7 @@ import {
 export interface WeeklySmartStudyPlannerTileProps {
   subject: string;
   isEnglish?: boolean;
+  lowestMetric?: any;
   onEnterClassroom?: () => void;
   controlledActiveDay?: number;
   onSelectDay?: (idx: number) => void;
@@ -27,6 +28,7 @@ export interface WeeklySmartStudyPlannerTileProps {
 export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTileProps> = ({
   subject,
   isEnglish = false,
+  lowestMetric,
   onEnterClassroom,
   controlledActiveDay,
   onSelectDay,
@@ -63,8 +65,8 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   };
 
   const days = useMemo(
-    () => getStudyDaysPlan(subject, isEnglish),
-    [subject, isEnglish]
+    () => getStudyDaysPlan(subject, isEnglish, lowestMetric),
+    [subject, isEnglish, lowestMetric]
   );
   const currentDayPlan = days[activeDayIndex] || days[0];
 

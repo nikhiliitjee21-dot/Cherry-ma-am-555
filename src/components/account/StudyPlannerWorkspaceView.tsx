@@ -26,6 +26,7 @@ export interface StudyPlannerWorkspaceViewProps {
   grade?: any;
   board?: string;
   isEnglish?: boolean;
+  lowestMetric?: any;
   onEnterClassroom?: () => void;
   onDiscussWithCherry?: (topic: any) => void;
 }
@@ -36,6 +37,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   grade = "Class 10",
   board = "CBSE",
   isEnglish = false,
+  lowestMetric,
   onEnterClassroom,
 }) => {
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
@@ -66,8 +68,8 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   }, [subject, completedTasks]);
 
   const days = useMemo(
-    () => getStudyDaysPlan(subject, isEnglish),
-    [subject, isEnglish]
+    () => getStudyDaysPlan(subject, isEnglish, lowestMetric),
+    [subject, isEnglish, lowestMetric]
   );
 
   const stats = useMemo(
@@ -153,6 +155,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
       <WeeklySmartStudyPlannerTile
         subject={subject}
         isEnglish={isEnglish}
+        lowestMetric={lowestMetric}
         onEnterClassroom={onEnterClassroom}
         controlledActiveDay={activeDayIndex}
         onSelectDay={setActiveDayIndex}

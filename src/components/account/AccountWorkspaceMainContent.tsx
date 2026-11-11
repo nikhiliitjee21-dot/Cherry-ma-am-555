@@ -148,6 +148,7 @@ export const AccountWorkspaceMainContent: React.FC<AccountWorkspaceMainContentPr
         grade={grade}
         board={board}
         isEnglish={isEnglish}
+        lowestMetric={lowestMetric}
         onEnterClassroom={onEnterClassroom}
         onDiscussWithCherry={onDiscussWithCherry}
       />
