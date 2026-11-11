@@ -10,6 +10,8 @@ export interface PacerOptions {
   isCherrySpeaking: boolean;
   cherryVolume: number;
   speechSpeed: number;
+  isExplainer?: boolean;
+  choreographyStyle?: string;
 }
 
 export interface PacerResult {
@@ -18,19 +20,47 @@ export interface PacerResult {
 }
 
 export function calculateChalkCadence(opts: PacerOptions): PacerResult {
-  const { currentIndex, currentTarget, isCherrySpeaking, cherryVolume, speechSpeed } = opts;
+  const {
+    currentIndex,
+    currentTarget,
+    isCherrySpeaking,
+    cherryVolume,
+    speechSpeed,
+    isExplainer,
+    choreographyStyle,
+  } = opts;
   const lagLength = currentTarget.length - currentIndex;
   const sliceFromCurrent = currentTarget.slice(currentIndex);
 
   let charsPerStep = 2;
   let baseDelay = 22;
 
-  const isInsidePollContent =
-    sliceFromCurrent.toLowerCase().includes("poll") ||
-    currentTarget.slice(0, currentIndex).toLowerCase().includes("prediction poll") ||
-    currentTarget.slice(0, currentIndex).includes("❓");
+  // Style 1: "Write First then Read" / Explainer Mode:
+  // Notes must write briskly (3–5 chars per step, 28–36 CPS) so notes are ready on the board as Cherry begins decoding
+  const isExplainerStyle =
+    isExplainer ||
+    choreographyStyle === "write_then_read";
 
-  if (isCherrySpeaking) {
+  if (isExplainerStyle && choreographyStyle !== "simultaneous_chalk_and_talk") {
+    if (lagLength > 200) {
+      charsPerStep = 5;
+      baseDelay = 18;
+    } else if (lagLength > 80) {
+      charsPerStep = 3;
+      baseDelay = 20;
+    } else if (lagLength > 20) {
+      charsPerStep = 2;
+      baseDelay = 22;
+    } else {
+      charsPerStep = 1;
+      baseDelay = 24;
+    }
+  } else if (isCherrySpeaking) {
+    const isInsidePollContent =
+      sliceFromCurrent.toLowerCase().includes("poll") ||
+      currentTarget.slice(0, currentIndex).toLowerCase().includes("prediction poll") ||
+      currentTarget.slice(0, currentIndex).includes("❓");
+
     if (isInsidePollContent) {
       charsPerStep = 2;
       baseDelay = 24;

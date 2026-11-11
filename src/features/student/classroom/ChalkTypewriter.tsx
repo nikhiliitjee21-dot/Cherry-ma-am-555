@@ -134,6 +134,8 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
           isCherrySpeaking: isSpeaking,
           cherryVolume: volumeRef.current,
           speechSpeed: speechSpeedRef.current,
+          isExplainer: !!isExplainerRef.current,
+          choreographyStyle: choreographyStyleRef.current,
         });
 
         const nextIndex = Math.min(currentIndex + cadence.charsPerStep, currentTarget.length);
@@ -221,6 +223,7 @@ const ChalkTypewriterComponent: React.FC<ChalkTypewriterProps> = ({
   return (
     <span
       onClick={handleContainerClick}
+      onTouchEnd={handleContainerClick}
       title={!isComplete ? "Tap to reveal chalkboard text instantly / तुरंत देखने के लिए टैप करें" : undefined}
       className={`relative inline-wrap w-full select-text ${!isComplete ? "cursor-pointer" : ""}`}
     >
