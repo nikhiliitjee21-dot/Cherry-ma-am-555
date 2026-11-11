@@ -23,11 +23,94 @@ export function getTodayDayIndex(): number {
 }
 
 /**
- * Calculates completion statistics across 7-day study schedule
+ * Records activity timestamp for authentic streak tracking
+ */
+export function recordPlannerActivityDate(): void {
+  if (typeof window === "undefined") return;
+  try {
+    const today = new Date().toISOString().split("T")[0];
+    const key = "cherry_study_activity_dates";
+    const saved = localStorage.getItem(key);
+    const dates: string[] = saved ? JSON.parse(saved) : [];
+    if (!dates.includes(today)) {
+      dates.push(today);
+      if (dates.length > 90) dates.shift();
+      localStorage.setItem(key, JSON.stringify(dates));
+    }
+  } catch (_) {}
+}
+
+/**
+ * Calculates genuine consecutive active study streak based on actual session dates and planner activity
+ */
+export function calculateRealStreak(
+  pastSessions?: any[],
+  isTodayActive: boolean = false
+): number {
+  if (typeof window === "undefined") return isTodayActive ? 1 : 0;
+  try {
+    const dateSet = new Set<string>();
+
+    // 1. Stored planner activity dates
+    const saved = localStorage.getItem("cherry_study_activity_dates");
+    if (saved) {
+      const dates: string[] = JSON.parse(saved);
+      dates.forEach((d) => dateSet.add(d));
+    }
+
+    // 2. Dates from past student classroom sessions
+    if (Array.isArray(pastSessions)) {
+      pastSessions.forEach((s) => {
+        const raw = s.timestamp || s.date || s.createdAt;
+        if (raw) {
+          const dStr = new Date(raw).toISOString().split("T")[0];
+          dateSet.add(dStr);
+        }
+      });
+    }
+
+    const todayStr = new Date().toISOString().split("T")[0];
+    if (isTodayActive) {
+      dateSet.add(todayStr);
+    }
+
+    if (dateSet.size === 0) return 0;
+
+    // Check consecutive days starting from today or yesterday
+    const currentCheck = new Date();
+    // If today hasn't had activity, check if yesterday was active
+    if (!dateSet.has(todayStr)) {
+      currentCheck.setDate(currentCheck.getDate() - 1);
+      const yesterdayStr = currentCheck.toISOString().split("T")[0];
+      if (!dateSet.has(yesterdayStr)) {
+        return 0; // Streak broken
+      }
+    }
+
+    let streak = 0;
+    while (true) {
+      const dStr = currentCheck.toISOString().split("T")[0];
+      if (dateSet.has(dStr)) {
+        streak += 1;
+        currentCheck.setDate(currentCheck.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+
+    return streak;
+  } catch (_) {
+    return isTodayActive ? 1 : 0;
+  }
+}
+
+/**
+ * Calculates completion statistics across 7-day study schedule with authentic streak and XP
  */
 export function calculateWeeklyStats(
   days: PlannerDay[],
-  completedMap: Record<string, boolean>
+  completedMap: Record<string, boolean>,
+  pastSessions?: any[]
 ): PlannerWeeklyStats {
   let totalTasks = 0;
   let completedCount = 0;
@@ -53,8 +136,8 @@ export function calculateWeeklyStats(
   });
 
   const percent = totalTasks > 0 ? Math.round((completedCount / totalTasks) * 100) : 0;
-  // Dynamic streak with base 3 days + today's progress
-  const streakDays = todayCompletedCount > 0 ? 4 : 3;
+  const isTodayActive = todayCompletedCount > 0;
+  const streakDays = calculateRealStreak(pastSessions, isTodayActive);
   const earnedXp = completedCount * 35;
 
   return {

@@ -17,6 +17,7 @@ import {
   getSavedPlannerWeek,
   savePlannerWeek,
   resetPlannerWeek,
+  recordPlannerActivityDate,
 } from "./planner/plannerUtils";
 import { getStudyDaysPlan } from "./macro/plannerData";
 
@@ -27,6 +28,7 @@ export interface StudyPlannerWorkspaceViewProps {
   board?: string;
   isEnglish?: boolean;
   lowestMetric?: any;
+  pastSessions?: any[];
   onEnterClassroom?: () => void;
   onDiscussWithCherry?: (topic: any) => void;
   onOpenKiaraVoice?: () => void;
@@ -40,6 +42,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   board = "CBSE",
   isEnglish = false,
   lowestMetric,
+  pastSessions,
   onEnterClassroom,
   onDiscussWithCherry,
   onOpenKiaraVoice,
@@ -78,15 +81,28 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   );
 
   const stats = useMemo(
-    () => calculateWeeklyStats(days, completedTasks),
-    [days, completedTasks]
+    () => calculateWeeklyStats(days, completedTasks, pastSessions),
+    [days, completedTasks, pastSessions]
   );
 
   const handleToggleTask = (taskId: string) => {
     setCompletedTasks((prev) => {
-      const updated = { ...prev, [taskId]: !prev[taskId] };
+      const isNowDone = !prev[taskId];
+      const updated = { ...prev, [taskId]: isNowDone };
       savePlannerTasks(subject, updated);
       savePlannerWeek(subject, getCurrentIsoWeek());
+      if (isNowDone) {
+        recordPlannerActivityDate();
+        try {
+          const earned = Object.values(updated).filter(Boolean).length * 35;
+          localStorage.setItem("cherry_study_planner_total_xp", String(earned));
+          if (typeof window !== "undefined") {
+            window.dispatchEvent(
+              new CustomEvent("STUDY_PLANNER_XP_SYNC", { detail: { earnedXp: earned } })
+            );
+          }
+        } catch (_) {}
+      }
       return updated;
     });
   };
