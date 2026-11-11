@@ -9,9 +9,11 @@ import {
   Trash2,
   Volume2,
   VolumeX,
+  Loader2,
 } from "lucide-react";
 import { SavedPodcastItem } from "./libraryTypes";
 import { getOfflinePodcast } from "../../../utils/storage/offlineAudioStorage";
+import { downloadPodcastAudioFile } from "../../../utils/vault/audioOverviewVaultSync";
 
 interface AudioPodcastsVaultListProps {
   podcasts: SavedPodcastItem[];
@@ -37,8 +39,26 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
   const [duration, setDuration] = useState<number>(0);
   const [playbackRateIndex, setPlaybackRateIndex] = useState<number>(0);
   const [isMuted, setIsMuted] = useState<boolean>(false);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  const handleDownload = async (podcast: SavedPodcastItem, e: React.MouseEvent) => {
+    e.stopPropagation();
+    if (onDownloadMP3) {
+      onDownloadMP3(podcast);
+      return;
+    }
+
+    setDownloadingId(podcast.id);
+    try {
+      await downloadPodcastAudioFile(podcast);
+    } catch (err) {
+      console.error("Audio download error:", err);
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   // Stop audio on unmount
   useEffect(() => {
@@ -314,11 +334,16 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
               {/* Download MP3 */}
               <button
                 type="button"
-                onClick={() => onDownloadMP3?.(podcast)}
-                title="Download MP3 Audio"
-                className="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                onClick={(e) => handleDownload(podcast, e)}
+                disabled={downloadingId === podcast.id}
+                title="Download MP3 Audio File"
+                className="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer disabled:opacity-50"
               >
-                <Download className="w-4 h-4" />
+                {downloadingId === podcast.id ? (
+                  <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
+                ) : (
+                  <Download className="w-4 h-4" />
+                )}
               </button>
 
               {/* Delete Podcast */}

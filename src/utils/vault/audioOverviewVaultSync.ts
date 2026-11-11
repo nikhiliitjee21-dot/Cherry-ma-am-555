@@ -3,6 +3,7 @@
  * Manages storage, syncing, and retrieval of audio generated specifically
  * in the "Audio Overview" Learning Mode for the Classroom Media Vault.
  */
+import React from "react";
 import { AudioPodcastData } from "../../types";
 import { getSavedPodcasts, savePodcastLocally } from "../../services/podcastService";
 import { getAllOfflinePodcastsSync, deleteOfflinePodcast } from "../storage/offlineAudioStorage";
@@ -158,4 +159,77 @@ export function useAudioOverviewVaultList() {
     handleDelete,
   };
 }
-import React from "react";
+
+/**
+ * Triggers direct browser download of the Audio Overview audio file (.mp3 / .wav)
+ */
+export async function downloadPodcastAudioFile(podcast: SavedPodcastItem): Promise<boolean> {
+  try {
+    const sanitizedTitle = (podcast.title || podcast.topicTitle || "Audio_Overview")
+      .replace(/[^a-zA-Z0-9_-]/g, "_")
+      .slice(0, 40);
+    const dateStr = new Date().toISOString().slice(0, 10);
+    const filename = `${sanitizedTitle}_${dateStr}.mp3`;
+
+    // 1. Direct audioUrl
+    if (podcast.audioUrl) {
+      if (podcast.audioUrl.startsWith("data:") || podcast.audioUrl.startsWith("blob:")) {
+        const link = document.createElement("a");
+        link.href = podcast.audioUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return true;
+      } else {
+        const res = await fetch(podcast.audioUrl);
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        return true;
+      }
+    }
+
+    // 2. Offline storage record
+    const { getOfflinePodcast } = await import("../storage/offlineAudioStorage");
+    const offlineRec = await getOfflinePodcast(podcast.id);
+    if (offlineRec?.fullBlob || offlineRec?.audioBlob) {
+      const blob = offlineRec.fullBlob || offlineRec.audioBlob;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      return true;
+    }
+
+    // 3. Segment fallback
+    if (offlineRec?.segmentAudios) {
+      const keys = Object.keys(offlineRec.segmentAudios);
+      if (keys.length > 0) {
+        const firstSeg = offlineRec.segmentAudios[Number(keys[0])];
+        const link = document.createElement("a");
+        link.href = firstSeg;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return true;
+      }
+    }
+
+    return false;
+  } catch (err) {
+    console.error("Failed to download audio file:", err);
+    return false;
+  }
+}
