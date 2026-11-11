@@ -7,3 +7,4 @@ export * from "./pyqWeightageHeatmap";
 export * from "./pyqPredictedPaper";
 export * from "./triggerToActionAnalyzer";
 export * from "./motherQuestionsAnalyzer";
+export * from "./examinerMutationAnalyzer";

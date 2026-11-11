@@ -12,3 +12,4 @@ export * from "./studentCrmNotesTypes";
 export * from "./slashCommandTypes";
 export * from "./triggerToActionTypes";
 export * from "./motherQuestionTypes";
+export * from "./examinerMutationTypes";

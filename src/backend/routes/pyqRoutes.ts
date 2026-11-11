@@ -11,7 +11,9 @@ import {
   buildTriggerToActionPrompt,
   getCuratedTriggerToActionReport,
   buildMotherQuestionsPrompt,
-  getCuratedMotherQuestionsReport
+  getCuratedMotherQuestionsReport,
+  buildExaminerMutationPrompt,
+  getCuratedExaminerMutationReport
 } from "../../utils/pyqAnalysisEngine";
 
 const router = Router();
@@ -365,6 +367,69 @@ router.post("/api/pyq-mother-questions", async (req, res) => {
   } catch (err: any) {
     console.error("[REST Server] Critical error in /api/pyq-mother-questions:", err);
     sendApiError(res, "Failed to generate Mother Questions", err);
+  }
+});
+
+// =========================================================================
+// 🎯 Examiner Evolution & Mutation Radar API (Tool 4)
+// =========================================================================
+router.post("/api/pyq-examiner-mutation", async (req, res) => {
+  try {
+    const { 
+      subject = "Mathematics", 
+      grade = "Class 10th", 
+      board = "CBSE", 
+      pyqDocumentText = "", 
+      sessionId
+    } = req.body;
+
+    console.log(`[REST Server] Received Examiner Mutation Radar request for ${grade} ${subject} (${board})`);
+
+    let docContext = pyqDocumentText;
+    if (!docContext && sessionId) {
+      const sess = getSession(sessionId);
+      if (sess?.activeDocument?.markdown) {
+        docContext = sess.activeDocument.markdown;
+      }
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "";
+    if (!apiKey) {
+      console.warn("[REST Server] GEMINI_API_KEY not found, using curated Examiner Mutation Radar report");
+      const fallbackReport = getCuratedExaminerMutationReport(subject, grade, board);
+      return res.json({ success: true, data: fallbackReport, isFallback: true });
+    }
+
+    try {
+      const prompt = buildExaminerMutationPrompt(subject, grade, board, docContext);
+
+      const response = await generateContentWithRetry({
+        model: "gemini-3.8-flash",
+        contents: [{ role: "user", parts: [{ text: prompt }] }],
+        config: {
+          temperature: 0.2,
+          responseMimeType: "application/json"
+        }
+      });
+
+      const rawText = response.text ? response.text.trim() : "";
+      const cleanedJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+      const parsedData = JSON.parse(cleanedJson);
+
+      if (!parsedData.topConceptMutations || !Array.isArray(parsedData.topConceptMutations)) {
+        throw new Error("AI output missing topConceptMutations array");
+      }
+
+      console.log(`[REST Server] Successfully decoded Examiner Mutations with ${parsedData.topConceptMutations.length} mutations and ${parsedData.nextGenExpectedQuestions?.length || 0} next-gen questions`);
+      return res.json({ success: true, data: parsedData });
+    } catch (aiErr: any) {
+      console.warn("[REST Server] Gemini Examiner Mutation generation failed. Using curated domain report:", aiErr?.message);
+      const curatedReport = getCuratedExaminerMutationReport(subject, grade, board);
+      return res.json({ success: true, data: curatedReport, isFallback: true });
+    }
+  } catch (err: any) {
+    console.error("[REST Server] Critical error in /api/pyq-examiner-mutation:", err);
+    sendApiError(res, "Failed to analyze Examiner Mutations", err);
   }
 });
 
