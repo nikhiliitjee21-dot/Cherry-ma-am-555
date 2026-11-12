@@ -29,15 +29,21 @@ const ChalkboardTopicBlockComponent: React.FC<ChalkboardTopicBlockProps> = ({
 }) => {
   const filteredContent = filterBoardContentByPhase(blockContent, teachingPhase, isCurrent, true);
 
+  const activeFocusClasses = isCurrent
+    ? isNotebook
+      ? "border-l-[3px] border-blue-600/90 pl-3 sm:pl-4 bg-blue-50/20 rounded-r-xl"
+      : isLightBg
+      ? "border-l-[3px] border-[#796AEF]/90 pl-3 sm:pl-4 bg-indigo-50/20 rounded-r-xl"
+      : "border-l-[3px] border-emerald-400/90 pl-3 sm:pl-4 bg-emerald-950/15 rounded-r-xl"
+    : "border-l-[3px] border-transparent pl-3 sm:pl-4 py-0.5 opacity-100";
+
   return (
     <div
       ref={isCurrent && activeBlockRef ? activeBlockRef : undefined}
       id={isCurrent ? "active-chalkboard-topic-block" : `past-topic-block-${idx}`}
       className={`w-full transition-all duration-300 relative select-text ${
         idx > 0 ? "mt-6 sm:mt-7" : ""
-      } ${
-        !isCurrent ? "opacity-60 hover:opacity-90 py-1" : ""
-      }`}
+      } ${activeFocusClasses}`}
     >
       <div className={`chalk-font leading-relaxed tracking-wide text-sm md:text-base w-full ${
         isNotebook ? "text-[#1e3a8a]" : isLightBg ? "text-[#1E293B]" : "text-zinc-100"
@@ -57,30 +63,22 @@ const ChalkboardTopicBlockComponent: React.FC<ChalkboardTopicBlockProps> = ({
             getAudioClock={getAudioClock}
           />
         ) : isCurrent ? (
-          <div className={`py-6 px-4 rounded-xl text-center space-y-2.5 ${
+          <div className={`py-3 px-3.5 rounded-xl text-left flex items-center gap-2.5 transition-all ${
             isNotebook
-              ? "bg-[#faf6ee] border border-amber-900/15 text-[#1e3a8a]"
+              ? "bg-[#faf6ee] border border-amber-900/10 text-[#1e3a8a]"
               : isLightBg
-              ? "bg-slate-50 border border-slate-200 text-slate-800"
-              : "bg-black/30 border border-white/15 text-zinc-200"
+              ? "bg-slate-50 border border-slate-200/80 text-slate-700"
+              : "bg-emerald-950/30 border border-emerald-500/20 text-emerald-200"
           }`}>
-            <span className={`text-[11.5px] font-mono uppercase font-bold tracking-wider ${
-              isNotebook ? "text-amber-800" : isLightBg ? "text-amber-700" : "text-amber-300"
-            }`}>
+            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping shrink-0" />
+            <span className="text-xs font-mono tracking-wide font-medium">
               {isExplainerDocumentMode(activeDocumentMode)
-                ? "🎒 STUDY CHAPTER LAUNCHPAD"
-                : "⚡ PHASE 1: PREDICTION POLL ACTIVE"}
+                ? "Writing live chapter notes & formulas on chalkboard..."
+                : "Sketching live concept notes on chalkboard..."}
             </span>
-            <p className={`text-[13.5px] font-sans ${
-              isNotebook ? "text-[#1e3a8a]/85" : isLightBg ? "text-slate-600" : "text-zinc-300"
-            }`}>
-              {isExplainerDocumentMode(activeDocumentMode)
-                ? "Cherry Ma'am is preparing your chapter notes, formulas & live chalk breakdown..."
-                : "Cherry Ma'am is drawing live chalk schematics & writing mystery questions on this board..."}
-            </p>
           </div>
         ) : (
-          <p className="text-zinc-400/60 font-mono text-[11px] uppercase tracking-wider italic py-3 select-none">
+          <p className="text-zinc-400/60 font-mono text-[11px] uppercase tracking-wider italic py-2 select-none">
             No notes written on this past topic.
           </p>
         )}
