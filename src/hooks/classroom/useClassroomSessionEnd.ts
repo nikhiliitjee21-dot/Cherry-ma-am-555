@@ -54,6 +54,28 @@ export function useClassroomSessionEnd({
   addToast,
 }: UseClassroomSessionEndProps) {
   const hasManuallyEndedRef = useRef(false);
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  const graduationTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const graduationIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const isGraduatingRef = useRef(false);
+
+  // Clean up any pending graduation timers on unmount
+  useEffect(() => {
+    return () => {
+      if (graduationTimerRef.current) {
+        clearTimeout(graduationTimerRef.current);
+        graduationTimerRef.current = null;
+      }
+      if (graduationIntervalRef.current) {
+        clearInterval(graduationIntervalRef.current);
+        graduationIntervalRef.current = null;
+      }
+    };
+  }, []);
 
   // Gracefully end, compile, and archive the active session
   const handleEndAndArchiveSession = useCallback(
@@ -197,6 +219,16 @@ export function useClassroomSessionEnd({
   }, [currentScreen, sessionId, state]);
 
   const handlePowerToggle = useCallback(() => {
+    if (graduationTimerRef.current) {
+      clearTimeout(graduationTimerRef.current);
+      graduationTimerRef.current = null;
+    }
+    if (graduationIntervalRef.current) {
+      clearInterval(graduationIntervalRef.current);
+      graduationIntervalRef.current = null;
+    }
+    isGraduatingRef.current = false;
+
     if (state === "disconnected") {
       hasManuallyEndedRef.current = false;
       setUploadedButWaitingWakeup(false);
@@ -212,13 +244,43 @@ export function useClassroomSessionEnd({
   }, [state, sessionId, connect, handleEndAndArchiveSession, setUploadedButWaitingWakeup, setSessionId]);
 
   const handleClassComplete = useCallback(() => {
+    if (isGraduatingRef.current) return;
+    isGraduatingRef.current = true;
+
     triggerCelebrationConfetti();
-    if (sessionId) {
-      handleEndAndArchiveSession(sessionId);
-    } else {
-      disconnect();
-    }
-    addToast("Congratulations! Class is complete. Cherry is heading to the staff room! 🎓🎉☕", "success");
+    addToast("Congratulations! 100% Chapter Mastery! 🎓🎉 Listen to Cherry Ma'am's graduation message...", "success");
+
+    // Graceful Audio Drain Guard:
+    // Allow Cherry Ma'am's closing speech to stream and finish playing through the audio buffer.
+    // Check every 500ms after an initial 3s window. Once speaking ends (or after 12s safety timeout), archive gracefully.
+    const startTime = Date.now();
+    graduationIntervalRef.current = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      const isSpeaking = stateRef.current === "speaking";
+
+      // If Cherry has finished speaking after minimum 3s, or reached 12s max timeout:
+      if ((!isSpeaking && elapsed >= 3000) || elapsed >= 12000) {
+        if (graduationIntervalRef.current) {
+          clearInterval(graduationIntervalRef.current);
+          graduationIntervalRef.current = null;
+        }
+        if (graduationTimerRef.current) {
+          clearTimeout(graduationTimerRef.current);
+          graduationTimerRef.current = null;
+        }
+        // Small 1.5s grace pad for audio echo/tail before finalizing
+        graduationTimerRef.current = setTimeout(() => {
+          graduationTimerRef.current = null;
+          isGraduatingRef.current = false;
+          if (sessionId) {
+            handleEndAndArchiveSession(sessionId);
+          } else {
+            disconnect();
+          }
+          addToast("Class graduation complete. Cherry is heading to the staff room! 🎓🎉☕", "success");
+        }, 1500);
+      }
+    }, 500);
   }, [sessionId, handleEndAndArchiveSession, disconnect, addToast]);
 
   return {
