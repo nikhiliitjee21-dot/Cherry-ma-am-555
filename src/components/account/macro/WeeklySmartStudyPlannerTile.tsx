@@ -168,14 +168,14 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
 
         {/* Daily Goal Celebration Banner (Subtle & Non-intrusive) */}
         {isCurrentDayFullyCompleted && (
-          <div className="flex items-center justify-between gap-3 p-3 bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-300/80 rounded-xl text-emerald-950 shadow-2xs transition-all animate-in fade-in duration-300">
+          <div className="flex items-center justify-between gap-3 p-3 sm:p-3.5 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-300/90 rounded-2xl text-emerald-950 shadow-2xs transition-all animate-in fade-in duration-300">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-lg bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                <Sparkles className="w-4 h-4 text-emerald-100" />
+              <div className="w-8 h-8 rounded-xl bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Sparkles className="w-4 h-4 text-emerald-100 animate-pulse" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-black text-emerald-950 font-sans tracking-tight">
+                  <span className="text-xs sm:text-sm font-black text-emerald-950 font-sans tracking-tight">
                     {isEnglish ? "Daily Goal Achieved!" : "दैनिक लक्ष्य पूर्ण!"}
                   </span>
                   <span className="text-[10px] font-extrabold bg-[#067A5B] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
@@ -189,7 +189,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                 </p>
               </div>
             </div>
-            <div className="hidden xs:flex items-center gap-1 text-xs font-black text-[#067A5B] bg-white/90 border border-emerald-200/90 px-2.5 py-1 rounded-lg shrink-0 shadow-2xs">
+            <div className="hidden xs:flex items-center gap-1 text-xs font-black text-[#067A5B] bg-white/95 border border-emerald-200/90 px-2.5 py-1 rounded-xl shrink-0 shadow-2xs">
               <span>{completedInCurrentDay} / {currentDayPlan.tasks.length}</span>
               <span className="text-[#067A5B]">✓</span>
             </div>
@@ -215,10 +215,12 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         </div>
 
         {/* Socratic Study Advice & Strategy */}
-        <div className="pt-2 flex items-start gap-2 text-slate-500 text-[11px] font-medium leading-relaxed bg-white/70 border border-slate-200/50 rounded-xl p-2.5">
-          <Lightbulb className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
-          <span>
-            <strong>{isEnglish ? "Daily Study Tip: " : "दैनिक अध्ययन सुझाव: "}</strong>
+        <div className="pt-2 flex items-start gap-2.5 text-slate-600 text-[11px] font-medium leading-relaxed bg-white/80 border border-slate-200/80 rounded-2xl p-3 shadow-2xs">
+          <div className="p-1 rounded-lg bg-amber-50 text-amber-600 shrink-0 mt-0.5 border border-amber-200/60">
+            <Lightbulb className="w-3.5 h-3.5" />
+          </div>
+          <span className="min-w-0">
+            <strong className="text-slate-800 font-bold">{isEnglish ? "Daily Study Tip: " : "दैनिक अध्ययन सुझाव: "}</strong>
             {isEnglish
               ? "Practice step-by-step active recall without checking solutions first to maximize cognitive retention and board exam confidence."
               : "उत्तर देखने से पहले स्वयं चरणबद्ध हल करने का अभ्यास करें, इससे परीक्षा में आत्मविश्वास और स्मरण शक्ति बढ़ती है।"}
