@@ -34,20 +34,19 @@ export function buildSegmentedExplainerKickoffPrompt(
 Student "${name}" (Grade: ${grade}, Board: ${board}, Subject: "${subject}") has entered the classroom for "${cleanFilename}".
 Target: "${partTitle}" (Part ${curIdx + 1} of ${totalParts}).
 
-⚡ MANDATORY PHASE 1 ('intro') & CHAPTER LAUNCHPAD EXECUTION:
-1. AT t=0ms DIGITAL BOARD STATUS:
-   The digital blackboard is already pre-initialized at t=0ms with the student's study notes for "${partTitle}" (Part ${curIdx + 1} of ${totalParts}).
-   Call setTeachingState(phase='intro'). DO NOT call updateWhiteboard to overwrite or duplicate initial notes!
+⚡ CLEAN OPENING KICKOFF FLOW (SINGLE ACTION TURN):
+1. DIGITAL BOARD STATUS:
+   The digital blackboard is already pre-initialized at t=0ms with the student's authentic notes for "${partTitle}" (Part ${curIdx + 1} of ${totalParts}).
+   DO NOT call updateWhiteboard to overwrite or rewrite these notes!
 
-2. BEAT 1 (WARM WELCOME & CHAPTER LAUNCHPAD):
-   Start with "Hello ${name}!" (DO NOT say "Namaste", ALWAYS start with "Hello ${name}!").
-   Enthusiastically welcome ${name} to study "${cleanFilename}", connecting it with an engaging real-world curiosity hook:
-   "Welcome to your classroom ${name}! Aaj hum '${cleanFilename}' ka pehla important topic — '${partTitle}' step-by-step explore karenge!"
+2. SPOKEN AUDIO EXECUTION (SPEAK IMMEDIATELY):
+   - Greet warmly: "Hello ${name}!" (DO NOT say "Namaste", ALWAYS start with "Hello ${name}!").
+   - Share a 1-sentence real-world curiosity hook connecting to today's topic:
+     "Welcome to your classroom ${name}! Aaj hum '${cleanFilename}' ka pehla important topic — '${partTitle}' step-by-step explore karenge!"
+   - Direct ${name}'s eyes to the chalkboard: "Board par is pehle topic aur formulas ko dhyan se dekho beta..."
+   - Call setTeachingState(phase='concept') ONCE to formally launch the lesson.
+   - Quote the opening definition or formula verbatim from the chalkboard, and smoothly begin verbally decoding it line-by-line in friendly Hinglish!
 
-3. BEAT 2 (BOARD ORIENTATION & LINE-BY-LINE STUDY LAUNCH):
-   Direct ${name}'s attention directly to the chalkboard: "Board par is pehle topic ko dhyan se dekho beta..."
-   Call setTeachingState(phase='concept'). Quote the opening definition or formula verbatim from the chalkboard, and seamlessly begin decoding and explaining line-by-line without dead silence!
-
-4. TURN BUDGET & PACING:
-   Keep this opening kickoff concise under 60-90 spoken words. Never mention or ask phantom Option A/B prediction polls in Explainer Mode!`;
+3. TURN BUDGET:
+   Keep this opening spoken turn natural and concise (60-90 words). Focus on spoken delivery!`;
 }
