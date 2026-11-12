@@ -162,9 +162,30 @@ export function handleWhiteboardUpdateCall({
     console.log("[WS Server] Synchronized whiteboardNotes. Length:", activeSessionBackup.whiteboardNotes.length);
   }
 
+  let responseMessage = "Whiteboard updated successfully. Continue your turn without repeating previously spoken text.";
+  if (isExplainer) {
+    const curPhase = (activeSessionBackup.teachingPhase || "concept").toLowerCase();
+    if (curPhase === "concept" || curPhase === "example") {
+      responseMessage =
+        "Whiteboard notes are now visible on the student's screen! " +
+        "MANDATORY VERBAL TEACHING DIRECTIVE: Speak aloud now without dead silence. " +
+        "Walk the student through the notes line-by-line: quote each key definition or formula verbatim from the board, " +
+        "explain the underlying intuition and 1 real-world daily-life example in warm, friendly Hinglish, highlight common exam traps ('Dhyan se dekho beta!'), " +
+        "and conclude your explanation turn by asking: 'Kya board ke ye saare concept points bilkul achhe se clear hue beta? Koi chota sa bhi doubt ho to freely poochho!'. " +
+        "STOP SPEAKING IMMEDIATELY after asking this check-in question and WAIT for the student's voice input. Do NOT call any tools until the student speaks!";
+    } else if (curPhase === "doubt") {
+      responseMessage =
+        "Doubt clarification is now on the board! Explain this resolution verbally, give a step-by-step hint, and ask: " +
+        "'Kya abhi ye point crystal clear hua beta, ya koi aur doubt hai?' Then wait for student voice input.";
+    } else if (curPhase === "transition") {
+      responseMessage =
+        "Quick Retrieval Flashcard is on the board! Speak aloud the 10-second recall challenge and WAIT for the student's answer.";
+    }
+  }
+
   return {
     success: true,
-    message: "Whiteboard updated successfully. Continue your turn without repeating previously spoken text.",
+    message: responseMessage,
     appendEnforced: effectiveAppend,
   };
 }
