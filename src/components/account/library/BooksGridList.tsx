@@ -83,28 +83,46 @@ export const BooksGridList: React.FC<BooksGridListProps> = ({
     );
   }
 
+  const cleanBookTitle = (rawTitle?: string, subj?: string): string => {
+    if (!rawTitle) return `${subj || "Classroom"} Lecture Handbook`;
+    // Clean raw file extensions
+    let clean = rawTitle.replace(/\.(jpe?g|png|webp|pdf|docx?|txt)$/i, "").trim();
+    // If it's a raw camera/homework photo timestamp pattern like "homework_photo_179439..."
+    if (/^(homework_photo|photo|img|screenshot|upload|capture)[_-]?\d*/i.test(clean)) {
+      return `${subj || "Classroom"} Lecture Handbook`;
+    }
+    // Strip trailing long numeric IDs or timestamps
+    clean = clean.replace(/[_-]\d{6,}/g, "").trim();
+    // Replace underscores and hyphens with spaces
+    clean = clean.replace(/[_-]+/g, " ").trim();
+    // Title Case
+    clean = clean.replace(/\b\w/g, (c) => c.toUpperCase());
+    return clean || `${subj || "Classroom"} Lecture Handbook`;
+  };
+
   const renderBookCard = (book: ProcessedBook, idx: number) => {
     const isStarred = !!starredBookIds[book.sessionId];
     const theme = getSubjectBookTheme(book.inferredSubject || book.subject || subject || "Science");
     const chaptersCount = book.topics?.length || 1;
-    const bookTitle = book.activeDocumentName || book.title || "Lecture Handbook";
+    const rawTitle = book.activeDocumentName || book.title || "Lecture Handbook";
+    const bookTitle = cleanBookTitle(rawTitle, theme.name || book.subject || subject);
     const isPodcastGenerating =
       generatingPodcastBookId === (book.sessionId || book.id || `book_${book.index || 0}`);
 
     return (
       <div
         key={`${book.sessionId || "book"}_${idx}`}
-        className={`bg-white border border-[#EFF1F5]/90 rounded-2xl p-4.5 hover:shadow-md transition-all flex flex-col justify-between group relative space-y-3 ${
+        className={`bg-white border border-[#EFF1F5]/90 rounded-2xl p-4 sm:p-4.5 hover:shadow-md transition-all flex flex-col justify-between group relative space-y-3 ${
           booksViewMode === "carousel" ? "snap-start shrink-0 w-[88vw] sm:w-[360px]" : ""
         }`}
       >
         <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-[#EEF2FF] border border-[#796AEF]/20 flex items-center justify-center text-base shrink-0">
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span className="w-8 h-8 rounded-xl bg-[#EEF2FF] border border-[#796AEF]/20 flex items-center justify-center text-base shrink-0 shadow-2xs">
               {theme.icon || "📘"}
             </span>
-            <div className="min-w-0">
-              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#796AEF] bg-[#EEF2FF] px-2 py-0.5 rounded-md border border-[#796AEF]/20 inline-block truncate max-w-[140px]">
+            <div className="min-w-0 flex-1">
+              <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-[#796AEF] bg-[#EEF2FF] px-2 py-0.5 rounded-md border border-[#796AEF]/20 inline-block truncate max-w-full">
                 {theme.name || book.subject || subject}
               </span>
               <span className="text-[11px] text-slate-400 font-mono block mt-0.5">
@@ -115,9 +133,9 @@ export const BooksGridList: React.FC<BooksGridListProps> = ({
           <button
             type="button"
             onClick={(e) => toggleStarBook(book.sessionId, e)}
-            className={`min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] flex items-center justify-center p-1.5 rounded-lg transition-colors cursor-pointer ${
+            className={`min-h-[44px] min-w-[44px] sm:min-h-[32px] sm:min-w-[32px] flex items-center justify-center p-1.5 rounded-xl transition-colors cursor-pointer select-none active:scale-95 shrink-0 ${
               isStarred
-                ? "text-amber-500 bg-amber-50"
+                ? "text-amber-500 bg-amber-50 border border-amber-200/80"
                 : "text-slate-300 hover:text-slate-500 hover:bg-[#F6F7FB]"
             }`}
             title={isStarred ? "Unstar book" : "Star book"}
@@ -131,7 +149,7 @@ export const BooksGridList: React.FC<BooksGridListProps> = ({
         </div>
 
         <div>
-          <h4 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug group-hover:text-[#796AEF] transition-colors">
+          <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 line-clamp-2 leading-snug group-hover:text-[#796AEF] transition-colors">
             {bookTitle}
           </h4>
         </div>
@@ -142,27 +160,27 @@ export const BooksGridList: React.FC<BooksGridListProps> = ({
             onClick={() => onOpenBookReader(book)}
             className="flex-1 min-h-[44px] sm:min-h-[38px] py-2 px-2.5 rounded-xl bg-[#796AEF] hover:bg-[#6857e8] text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
           >
-            <BookOpen className="w-3.5 h-3.5" />
-            <span>Read Book</span>
+            <BookOpen className="w-3.5 h-3.5 shrink-0" />
+            <span className="truncate">Read Book</span>
           </button>
           <button
             type="button"
             onClick={() => onTriggerBookPodcast(book)}
             disabled={isPodcastGenerating}
-            className="min-h-[44px] sm:min-h-[38px] py-2 px-2.5 rounded-xl border border-[#796AEF]/30 bg-[#EEF2FF] text-[#796AEF] hover:bg-[#796AEF] hover:text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50"
+            className="min-h-[44px] sm:min-h-[38px] py-2 px-2.5 rounded-xl border border-[#796AEF]/30 bg-[#EEF2FF] text-[#796AEF] hover:bg-[#796AEF] hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs active:scale-95 disabled:opacity-50"
             title="Listen to 2-Host Audio Podcast Recap"
           >
             {isPodcastGenerating ? (
-              <Sparkles className="w-3.5 h-3.5 animate-spin" />
+              <Sparkles className="w-3.5 h-3.5 animate-spin shrink-0" />
             ) : (
-              <Headphones className="w-3.5 h-3.5" />
+              <Headphones className="w-3.5 h-3.5 shrink-0" />
             )}
-            <span className="hidden sm:inline">Podcast</span>
+            <span className="truncate">Podcast</span>
           </button>
           <button
             type="button"
             onClick={() => onExportSessionToPDF(book)}
-            className="min-h-[44px] sm:min-h-[38px] p-2.5 rounded-xl border border-[#EFF1F5] text-slate-600 hover:text-[#796AEF] hover:border-[#796AEF]/30 hover:bg-[#EEF2FF] transition-all cursor-pointer flex items-center justify-center"
+            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] p-2.5 rounded-xl border border-[#EFF1F5] text-slate-600 hover:text-[#796AEF] hover:border-[#796AEF]/30 hover:bg-[#EEF2FF] transition-all cursor-pointer flex items-center justify-center active:scale-95 shrink-0"
             title="Export as PDF Book"
           >
             <Download className="w-3.5 h-3.5" />
