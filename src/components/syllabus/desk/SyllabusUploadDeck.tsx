@@ -204,27 +204,29 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
                   <p className="text-[10px] sm:text-[11px] text-slate-500 leading-normal">
                     {uploadMode === "mistake"
                       ? "Tap to snap a photo with mobile camera or choose images/PDF (Max 25MB)"
+                      : uploadMode === "explain"
+                      ? "कैमरा फ़ोटो को क्रॉप कर सकते हैं, या PDF/इमेज पूरी फ़ाइल डायरेक्ट अपलोड करें (Max 25MB)"
                       : (translate("dragFilesHint") || "Drag PDF, PNG, JPG files here or tap to browse from device (Max 25MB)")}
                   </p>
 
-                  <div className="flex items-center justify-center gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-2" onClick={(e) => e.stopPropagation()}>
                     <button
                       type="button"
                       onClick={() => document.getElementById("camera-syllabus-upload-deck")?.click()}
-                      className="px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-[#796AEF] border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all active:scale-95 shadow-2xs cursor-pointer"
-                      title="Snap photo directly using mobile camera"
+                      className="min-h-[42px] px-3.5 py-2 bg-indigo-50 hover:bg-indigo-100 text-[#796AEF] border border-indigo-200/80 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-2xs cursor-pointer select-none"
+                      title="Snap photo directly using mobile camera with crop & rotate options"
                     >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>Camera (फोटो खींचें)</span>
+                      <Camera className="w-4 h-4 shrink-0" />
+                      <span>{uploadMode === "explain" ? "Camera (फ़ोटो & क्रॉप)" : "Camera (फ़ोटो खींचें)"}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => document.getElementById("file-syllabus-upload-deck")?.click()}
-                      className="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all active:scale-95 shadow-2xs cursor-pointer"
-                      title="Browse documents or gallery images"
+                      className="min-h-[42px] px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-800 border border-slate-200/90 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all active:scale-95 shadow-2xs cursor-pointer select-none"
+                      title="Upload complete PDF or image file intact without cropping"
                     >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Browse / PDF</span>
+                      <Upload className="w-4 h-4 shrink-0 text-slate-600" />
+                      <span>{uploadMode === "explain" ? "Upload PDF / Image (पूरी फ़ाइल)" : "Upload PDF / Image"}</span>
                     </button>
                   </div>
                 </div>
