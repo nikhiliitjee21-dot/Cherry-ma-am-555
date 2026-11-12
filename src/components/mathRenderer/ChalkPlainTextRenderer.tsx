@@ -74,9 +74,11 @@ export const renderPlainTextWithChalkStyle = (
         );
         if (checkpointNode) return checkpointNode;
 
-        // Markdown headings e.g. "### Question:", "### Answer:"
+        // Markdown headings e.g. "# Chapter:", "## Topic:", "### Sub-topic:"
         const headingMatch = line.match(/^(\s*)(#{1,4})\s*(.*)/);
         if (headingMatch) {
+          const hashes = headingMatch[2];
+          const level = hashes.length;
           let headingText = headingMatch[3].trim().replace(/^[\*\#\s\-]+|[\*\#\s\-]+$/g, "");
           headingText = headingText.replace(/teacher\s+tip/gi, "Tip for Notebook");
 
@@ -91,14 +93,47 @@ export const renderPlainTextWithChalkStyle = (
             return specialHeading;
           }
 
+          const headingConfig = (() => {
+            if (level === 1) {
+              return {
+                wrapper: `mt-4 mb-2 pt-1 pb-1.5 border-b ${isLight ? "border-slate-300/80" : "border-emerald-500/30"} flex items-center transition-opacity duration-300`,
+                text: isLight
+                  ? "text-slate-950 font-black text-lg sm:text-xl tracking-tight font-sans"
+                  : "text-emerald-200 font-black text-lg sm:text-xl tracking-wide font-sans drop-shadow-xs",
+              };
+            }
+            if (level === 2) {
+              return {
+                wrapper: `mt-3.5 mb-1.5 pt-0.5 pb-1 border-b ${isLight ? "border-slate-200" : "border-emerald-500/20"} flex items-center transition-opacity duration-300`,
+                text: isLight
+                  ? "text-slate-900 font-extrabold text-base sm:text-lg tracking-wide font-sans"
+                  : "text-emerald-300 font-extrabold text-base sm:text-lg tracking-wide font-sans",
+              };
+            }
+            if (level === 3) {
+              return {
+                wrapper: `mt-2.5 mb-1 pt-0.5 flex items-center transition-opacity duration-300`,
+                text: isLight
+                  ? "text-slate-800 font-bold text-[14.5px] sm:text-[15.5px] tracking-wide font-sans"
+                  : "text-emerald-100 font-bold text-[14.5px] sm:text-[15.5px] tracking-wide font-sans",
+              };
+            }
+            return {
+              wrapper: `mt-2 mb-1 pt-0.5 flex items-center transition-opacity duration-300`,
+              text: isLight
+                ? "text-slate-700 font-semibold text-sm sm:text-[14.5px] font-sans"
+                : "text-zinc-200 font-semibold text-sm sm:text-[14.5px] font-sans",
+            };
+          })();
+
           return (
             <div 
               key={`${keyPrefix}-h-${lineIndex}`} 
-              className={`my-2.5 pt-1 pb-1 border-b border-black/5 dark:border-white/10 flex items-center transition-opacity duration-300 ${
+              className={`${headingConfig.wrapper} ${
                 !isHighlighted && isDecodingActive ? "opacity-65" : "opacity-100"
               }`}
             >
-              <span className={isLight ? "text-slate-900 font-bold text-sm sm:text-base tracking-wide font-sans" : "text-emerald-300 font-bold text-sm sm:text-base tracking-wide font-sans"}>
+              <span className={headingConfig.text}>
                 {renderInlineLineContent(headingText, `${keyPrefix}-h-${lineIndex}`, isLight)}
               </span>
             </div>
@@ -156,7 +191,7 @@ export const renderPlainTextWithChalkStyle = (
             <div 
               key={`${keyPrefix}-bullet-${lineIndex}`} 
               className="relative flex items-start text-left pl-1 sm:pl-2 py-0.5"
-              style={{ paddingLeft: `${indent.length * 6 + 4}px` }}
+              style={{ paddingLeft: `${Math.min(indent.length * 6 + 4, 24)}px` }}
             >
               {isNumbered ? (
                 <span className={isLight ? "text-slate-900 font-bold mr-2 select-none shrink-0 font-mono text-[13.5px] sm:text-[14px] mt-0.5" : "text-emerald-300 font-bold mr-2 select-none shrink-0 font-mono text-[13.5px] sm:text-[14px] mt-0.5"}>
