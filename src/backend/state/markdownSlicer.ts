@@ -78,17 +78,25 @@ export function sliceMarkdownToTopics(markdown: string, mode?: string): string[]
     // Detect Level 3 section headers
     const splitRegex = /(?=^###\s+[^#\n]+)/gm;
     rawBlocks = cleanedMarkdown.split(splitRegex);
+  } else if (
+    !isSingleProblemDoc &&
+    (cleanedMarkdown.match(/^(?:Rule\s*\d+|Step\s*\d+|Case\s*\d+|\(?\d+\)?\.?\s+[A-Z*]+|\([ivx]+\)\s+[A-Za-z*]+)/gmi) || []).length >= 2
+  ) {
+    // Detect numbered rules, steps, cases or Roman numerals (e.g., Rule 1, Step 2, (i), (ii))
+    const splitRegex = /(?=^(?:Rule\s*\d+|Step\s*\d+|Case\s*\d+|\(?\d+\)?\.?\s+[A-Z*]+|\([ivx]+\)\s+[A-Za-z*]+)\b)/gmi;
+    rawBlocks = cleanedMarkdown.split(splitRegex);
   } else if (isSingleProblemDoc) {
     // Keep unified diagnostic/doubt report intact without fracturing question and solution
     rawBlocks = [cleanedMarkdown];
   } else {
-    // Single topic or notes without standard markdown headings
+    // Single topic or camera notes without standard markdown headings:
+    // Partition substantial text (>= 600 chars) into 2-3 digestible chunks by paragraphs
     const paragraphs = cleanedMarkdown.split(/\n\s*\n+/);
-    if (paragraphs.length >= 4) {
+    if (paragraphs.length >= 3 && cleanedMarkdown.length >= 600) {
       const grouped: string[] = [];
       let temp = "";
       for (const p of paragraphs) {
-        if (temp && (temp + "\n\n" + p).length > 600) {
+        if (temp && (temp + "\n\n" + p).length > 450) {
           grouped.push(temp.trim());
           temp = p;
         } else {
@@ -96,7 +104,7 @@ export function sliceMarkdownToTopics(markdown: string, mode?: string): string[]
         }
       }
       if (temp.trim()) grouped.push(temp.trim());
-      rawBlocks = grouped;
+      rawBlocks = grouped.length >= 2 ? grouped : [cleanedMarkdown];
     } else {
       rawBlocks = [cleanedMarkdown];
     }

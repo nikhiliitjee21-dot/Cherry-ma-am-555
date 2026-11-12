@@ -129,7 +129,7 @@ export async function resolveDocumentMetadata(
   }
 
   // PYQ Question Paper Validation Guardrail
-  let isQuestionPaper = true;
+  let isQuestionPaper = Boolean(isPYQMode);
   let validationReason = "";
   let detectedDocType = isPYQMode ? "question_paper" : "study_material";
 
