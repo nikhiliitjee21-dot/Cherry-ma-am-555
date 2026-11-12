@@ -178,6 +178,7 @@ export function handleCherryToolCalls(message: any, ctx: ToolDispatcherContext):
         });
       } else {
         activeSessionBackup.teachingState = "complete";
+        activeSessionBackup.teachingPhase = "complete";
         console.log(`[CherryToolDispatcher] Valid classIsComplete accepted. Topic ${currentIdx + 1}/${totalTopics} in phase '${currentPhase}'.`);
         functionResponses.push({
           id,

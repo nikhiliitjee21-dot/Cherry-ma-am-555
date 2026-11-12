@@ -95,18 +95,29 @@ export function dispatchToolCalls(
       toolResult = { success: true, message: "circleTermOnBoard deprecated" };
     } else if (name === "classIsComplete") {
       try {
-        resetDoubtState();
-        callbacks.setTeachingPhase("complete");
-        callbacks.teachingPhaseRef.current = "complete";
-        if (callbacks.onTeachingPhaseChange) {
-          callbacks.onTeachingPhaseChange("complete");
-        }
-        if (callbacks.classCompleteRef.current) {
-          callbacks.classCompleteRef.current();
-          toolResult = { success: true, message: "Class graduation sequence completed successfully." };
+        const curPhase = (callbacks.teachingPhaseRef.current || "intro").toLowerCase();
+        // In Explainer mode, enforce strict progression: Must be in transition or complete phase
+        if (callbacks.isExplainer && curPhase !== "transition" && curPhase !== "complete") {
+          console.warn(`[Client Hook] Blocked premature classIsComplete in phase '${curPhase}'`);
+          toolResult = {
+            success: false,
+            error: `Cannot end class yet: Current phase is '${curPhase}'. You must first complete Phase 2 (Concept decoding), Phase 4 (Doubt check), and Phase 5 (Retrieval flashcard) before graduating.`,
+            currentPhase: curPhase,
+          };
         } else {
-          console.warn("[Client Hook] onClassComplete callback is not registered.");
-          toolResult = { success: false, error: "onClassComplete callback not registered on front-end" };
+          resetDoubtState();
+          callbacks.setTeachingPhase("complete");
+          callbacks.teachingPhaseRef.current = "complete";
+          if (callbacks.onTeachingPhaseChange) {
+            callbacks.onTeachingPhaseChange("complete");
+          }
+          if (callbacks.classCompleteRef.current) {
+            callbacks.classCompleteRef.current();
+            toolResult = { success: true, message: "Class graduation sequence completed successfully." };
+          } else {
+            console.warn("[Client Hook] onClassComplete callback is not registered.");
+            toolResult = { success: false, error: "onClassComplete callback not registered on front-end" };
+          }
         }
       } catch (err: any) {
         console.error("[Client Hook] classIsComplete trigger failed:", err);

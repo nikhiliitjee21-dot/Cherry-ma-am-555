@@ -152,11 +152,19 @@ export function useClassroomPedagogyHandshake({
       // Check if student confirmed clarity / progression
       if (isClarityConfirmed(speech)) {
         const isLast = isFinalSyllabusTopic(topicIdx, totalTopics);
-        if (isLast) {
-          console.log("[Pedagogy Handshake] Final section confirmed, graduating:", speech);
+        const canGraduate = isLast && (capturedPhase === "transition" || capturedPhase === "doubt");
+
+        if (canGraduate) {
+          console.log("[Pedagogy Handshake] Final section confirmed in phase", capturedPhase, ", graduating:", speech);
           injectPromptText(
             `[SYSTEM_EVENT: FINAL_SECTION_MASTERED]: Student confirmed final topic clarity ("${speech}"). Trigger Chapter Graduation: Deliver a warm closing milestone summary, call classIsComplete(), and celebrate 100% chapter mastery!`
           );
+          return;
+        }
+
+        if (isLast && (capturedPhase === "intro" || capturedPhase === "concept" || capturedPhase === "example")) {
+          // Final topic but still in concept decoding or intro: do NOT graduate prematurely
+          console.log("[Pedagogy Handshake] Final topic clarity confirmed in phase", capturedPhase, "- continuing pedagogical flow without premature graduation.");
           return;
         }
 
