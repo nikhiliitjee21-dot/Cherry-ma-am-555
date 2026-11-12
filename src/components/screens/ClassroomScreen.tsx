@@ -53,6 +53,7 @@ export interface ClassroomScreenProps {
   cherryTranscript?: { text: string; finished: boolean };
   dialogueHistory?: Array<{ id: string; sender: "user" | "cherry"; text: string }>;
   injectPromptText?: (text: string) => void;
+  setCurrentScreen?: (screen: any) => void;
   [key: string]: any;
 }
 
@@ -110,8 +111,17 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({
   handleNextTopic,
   studentName = "Scholar",
   studentBoard = "CBSE",
+  setCurrentScreen,
 }) => {
   const THEME_CONFIGS = customThemeConfigs || DEFAULT_THEME_CONFIGS;
+
+  const handleReturnToDesk = React.useCallback(() => {
+    if (typeof setCurrentScreen === "function") {
+      setCurrentScreen("syllabus");
+    } else if (typeof handleOpenSyllabus === "function") {
+      handleOpenSyllabus();
+    }
+  }, [setCurrentScreen, handleOpenSyllabus]);
 
   const currentVideoId = activeDocument?.mimeType === "video/youtube"
     ? ((activeDocument as any)?.videoId ||
@@ -205,7 +215,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({
               isFullScreen={isFullScreenBoard}
               onToggleFullScreen={() => setIsFullScreenBoard(!isFullScreenBoard)}
               cherryVolume={cherryVolume} userVolume={userVolume}
-              onOpenSyllabus={handleOpenSyllabus}
+              onOpenSyllabus={handleReturnToDesk}
               onWakeUp={handlePowerToggle}
               teachingPhase={teachingPhase}
               customBoardContent={customBoardContent}
@@ -261,7 +271,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({
               isFullScreen={isFullScreenBoard}
               onToggleFullScreen={() => setIsFullScreenBoard(!isFullScreenBoard)}
               cherryVolume={cherryVolume} userVolume={userVolume}
-              onOpenSyllabus={handleOpenSyllabus}
+              onOpenSyllabus={handleReturnToDesk}
               onWakeUp={handlePowerToggle}
               teachingPhase={teachingPhase}
               customBoardContent={customBoardContent}

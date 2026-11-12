@@ -66,6 +66,7 @@ export const AppClassroomSlot: React.FC<AppClassroomSlotProps> = ({ app }) => {
       handleEndAndArchiveSession={classroomBundle.handleEndAndArchiveSession}
       handlePowerToggle={classroomBundle.handlePowerToggle}
       handleClassComplete={classroomBundle.handleClassComplete}
+      setCurrentScreen={app.setCurrentScreen}
       user={authBundle.user}
       studentName={authBundle.studentDetails.name}
       studentGrade={authBundle.studentDetails.grade}
