@@ -26,6 +26,7 @@ export interface WeeklySmartStudyPlannerTileProps {
   onSelectDay?: (idx: number) => void;
   completedTasksMap?: Record<string, boolean>;
   onToggleTask?: (taskId: string) => void;
+  hideHeader?: boolean;
 }
 
 export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTileProps> = ({
@@ -40,6 +41,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   onSelectDay,
   completedTasksMap,
   onToggleTask,
+  hideHeader = false,
 }) => {
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
   const [internalDayIndex, setInternalDayIndex] = useState<number>(todayIdx);
@@ -85,48 +87,50 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
     completedInCurrentDay === currentDayPlan.tasks.length;
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-xs text-left space-y-4">
-      {/* 1. Header with Focus pill */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
-        <div className="flex items-center gap-2.5">
-          <span className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100/90 text-base">
-            📅
-          </span>
-          <div>
-            <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider font-sans flex items-center gap-1.5">
-              <span>{isEnglish ? "Personalized AI Study Timetable" : "व्यक्तिगत AI अध्ययन समय-सारणी"}</span>
-            </h4>
-            <p className="text-[11px] text-slate-500 font-sans">
-              {isEnglish ? (
-                <>
-                  Structured 7-day revision regimen aligned with your{" "}
-                  <strong className="text-[#067A5B] font-bold">Cognitive Radar</strong> deficits
-                </>
-              ) : (
-                <>
-                  आपके{" "}
-                  <strong className="text-[#067A5B] font-bold">कॉग्निटिव रडार</strong> की कमजोरियों के अनुसार 7-दिवसीय रिवीज़न योजना
-                </>
-              )}
-            </p>
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-5 shadow-xs text-left space-y-3 sm:space-y-4">
+      {/* 1. Header with Focus pill (hidden when embedded inside workspace to save mobile space) */}
+      {!hideHeader && (
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className="flex items-center gap-2.5">
+            <span className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100/90 text-base">
+              📅
+            </span>
+            <div>
+              <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 uppercase tracking-wider font-sans flex items-center gap-1.5">
+                <span>{isEnglish ? "Personalized AI Study Timetable" : "व्यक्तिगत AI अध्ययन समय-सारणी"}</span>
+              </h4>
+              <p className="text-[11px] text-slate-500 font-sans">
+                {isEnglish ? (
+                  <>
+                    Structured 7-day revision regimen aligned with your{" "}
+                    <strong className="text-[#067A5B] font-bold">Cognitive Radar</strong> deficits
+                  </>
+                ) : (
+                  <>
+                    आपके{" "}
+                    <strong className="text-[#067A5B] font-bold">कॉग्निटिव रडार</strong> की कमजोरियों के अनुसार 7-दिवसीय रिवीज़न योजना
+                  </>
+                )}
+              </p>
+            </div>
           </div>
-        </div>
 
-        {/* Current Day Focus Badge */}
-        <div className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 shrink-0 self-start sm:self-auto shadow-2xs">
-          <div className="text-right">
-            <span className="text-[9.5px] font-sans uppercase font-bold text-slate-400 block leading-tight">
-              {isEnglish ? "Focus Goal" : "दैनिक लक्ष्य"}
-            </span>
-            <span className="text-xs font-bold text-slate-800">
-              {currentDayPlan.theme}
-            </span>
-          </div>
-          <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-sm font-bold border border-emerald-100">
-            {currentDayPlan.icon}
+          {/* Current Day Focus Badge */}
+          <div className="flex items-center gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200/70 shrink-0 self-start sm:self-auto shadow-2xs">
+            <div className="text-right">
+              <span className="text-[9.5px] font-sans uppercase font-bold text-slate-400 block leading-tight">
+                {isEnglish ? "Focus Goal" : "दैनिक लक्ष्य"}
+              </span>
+              <span className="text-xs font-bold text-slate-800">
+                {currentDayPlan.theme}
+              </span>
+            </div>
+            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-sm font-bold border border-emerald-100">
+              {currentDayPlan.icon}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* 2. Touch-friendly Day Selector Strip (>= 44px targets) */}
       <PlannerDaySelector
