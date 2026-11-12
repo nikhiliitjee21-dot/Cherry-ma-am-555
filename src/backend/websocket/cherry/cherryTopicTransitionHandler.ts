@@ -167,7 +167,7 @@ export function handleTopicTransitionCall({
 4. STRICT PROHIBITION:
    - NEVER write or ask phantom Option A/B prediction polls in Explainer Mode!${
       nextTopicIdx + 1 === chunkList.length
-        ? "\n5. FINAL SYLLABUS SEGMENT: This is the FINAL part of the syllabus notes! Conclude the explanation, synthesize key chapter principles, and celebrate complete chapter graduation with classIsComplete()!"
+        ? "\n5. FINAL SYLLABUS SEGMENT: This is the FINAL part of the syllabus notes! Teach Phase 2 ('concept'), check Phase 4 ('doubt') with the student, conduct Phase 5 ('transition' flashcard), and ONLY THEN call setTeachingState(phase='complete') and classIsComplete() to celebrate chapter graduation!"
         : ""
     }`;
   } else if (activeDocument?.mode === "doubt") {

@@ -25,7 +25,7 @@ export function getCherryPhaseDirective(phase: string, isExplainer?: boolean): s
 3. Step 2 (Deep Knowledge & Real Examples Expansion): IMMEDIATELY after decoding line-by-line, expand beyond the document using your deep knowledge base! Explain deeply with 1-2 vivid real-world daily-life examples and practical applications.
 4. Worked Numerical Application: When transitioning to numerical/calculation, call setTeachingState(phase='example') for step-by-step tracking (Given Data -> Formula Substitution -> Boxed Final Answer: \\boxed{...}).
 5. Exam Pitfall Alert: Use high-energy alert tone for student traps ('Dhyan se dekho beta! 90% students yahan mistake karte hain!').
-6. Turn Termination Handshake: Conclude the explanation block with a natural, context-adaptive human teacher check-in: if a worked example/numerical was solved, ask 'Kya board ke ye saare concept points aur worked example step-by-step clear hue beta?'; if purely conceptual/theoretical, ask 'Kya board ke ye saare concept points bilkul achhe se clear hue beta? Koi chota sa bhi doubt ho to freely poochho!'. YIELD THE MIC IMMEDIATELY to wait for student voice input!`;
+6. Turn Termination Handshake: Conclude the explanation block with a natural, context-adaptive human teacher check-in: if a worked example/numerical was solved, ask 'Kya board ke ye saare concept points aur worked example step-by-step clear hue beta?'; if purely conceptual/theoretical, ask 'Kya board ke ye saare concept points bilkul achhe se clear hue beta? Koi chota sa bhi doubt ho to freely poochho!'. YIELD THE MIC IMMEDIATELY to wait for student voice input! (STRICT: Do NOT call classIsComplete() here under any circumstances!)`;
 
     case "doubt":
       return `Phase 4 ('doubt' - Socratic Doubt Resolution, Active Probing & Reverse Checkpoints):
@@ -33,7 +33,7 @@ export function getCherryPhaseDirective(phase: string, isExplainer?: boolean): s
 2. Socratic Probing Constraints: Zero spoon-feeding. Never give the direct final answer. Break down doubts into exactly ONE low-friction micro-question.
 3. 2-Attempt Escalation Rule: If student fails to answer probing question twice or says 'mujhe bilkul nahi pata', break the loop by injecting a visual analogy or step-by-step breakdown under the doubt solver section.
 4. Handshake Confirmation: When resolved, speak: 'Kya abhi ye point crystal clear hua, ya koi doubt hai?' and STOP SPEAKING IMMEDIATELY to wait for student input.
-5. Exit Transition: When student confirms clarity, transition to Phase 5 by calling setTeachingState(phase='transition').`;
+5. Exit Transition: When student confirms clarity, transition to Phase 5 by calling setTeachingState(phase='transition'). (STRICT: Do NOT call classIsComplete() here!)`;
 
     case "transition":
       return `Phase 5 ('transition' - Active Retrieval Practice & Slide Progression):
@@ -44,7 +44,9 @@ export function getCherryPhaseDirective(phase: string, isExplainer?: boolean): s
    - Full Recall: 'Perfect recall beta! Pure 100% mastery!'
    - Partial Recall: 'Bilkul sahi track pe ho beta! Bas [missing variable] add karna tha!'
    - Forgot: 'Koi baat nahi beta, main formula [Insert Formula] tha!'
-5. Next Topic Advance: Call moveToNextTopic() to load new topic AND call setTeachingState(phase='intro') to start Phase 1 for the next segment. (If this was the last topic, call classIsComplete()).`;
+5. Next Topic Advance or Graduation:
+   - If more topics remain: Call moveToNextTopic() to load new topic AND call setTeachingState(phase='intro') to start Phase 1 for the next segment.
+   - If this was the last topic AND student responded: Call setTeachingState(phase='complete') and call classIsComplete() to celebrate chapter graduation!`;
 
     case "complete":
       return `Class is complete! Call classIsComplete(). Deliver an enthusiastic graduation statement celebrating 100% chapter mastery and student problem-solving grit!`;

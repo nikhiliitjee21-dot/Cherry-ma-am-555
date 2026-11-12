@@ -34,8 +34,9 @@ export function handleCherryToolCalls(message: any, ctx: ToolDispatcherContext):
 
   console.log("[WS Server] Tool call from Gemini received:", message.toolCall);
   const functionResponses: any[] = [];
+  const blockedToolCallIds = new Set<string>();
   const hasUpdateWhiteboardInBatch = message.toolCall.functionCalls.some(
-    (fc: any) => fc.name === "updateWhiteboard"
+    (fc: any) => fc.name !== "updateWhiteboard" && !blockedToolCallIds.has(fc.id) ? false : fc.name === "updateWhiteboard"
   );
   const isExplainer = !!(activeDocument && isExplainerDocumentMode(activeDocument.mode));
 
@@ -152,16 +153,41 @@ export function handleCherryToolCalls(message: any, ctx: ToolDispatcherContext):
         name,
         response: { success: true, whiteboardContent: `[BOARD]:\n${notes}\n\n[TRANSCRIPT]:\n${transcript}` },
       });
-    } else if (name === "circleTermOnBoard") {
-      // Deprecated tool: Return safe response without modifying board
-      functionResponses.push({
-        id,
-        name,
-        response: {
-          success: true,
-          message: "Chalk annotation tool deprecated. Verbal line-by-line focus cues are used instead.",
-        },
-      });
+    } else if (name === "classIsComplete") {
+      const currentPhase = (activeSessionBackup.teachingState || "intro").toLowerCase();
+      const currentIdx = activeSessionBackup.activeTopicIndex ?? 0;
+      const totalTopics = activeDocument?.topics?.length ?? 1;
+
+      // In Explainer mode, enforce strict progression: Must be in transition or complete phase, AND on last topic
+      const isAllowedPhase = currentPhase === "transition" || currentPhase === "complete";
+      const isLastTopic = currentIdx >= totalTopics - 1;
+
+      if (isExplainer && (!isAllowedPhase || !isLastTopic)) {
+        console.warn(`[CherryToolDispatcher] Blocked premature classIsComplete: phase='${currentPhase}', topic=${currentIdx + 1}/${totalTopics}`);
+        blockedToolCallIds.add(id);
+        functionResponses.push({
+          id,
+          name,
+          response: {
+            success: false,
+            error: !isLastTopic
+              ? `Cannot end class yet: You are on Part ${currentIdx + 1} of ${totalTopics}. Call moveToNextTopic() to teach subsequent topics first.`
+              : `Cannot end class yet: Current phase is '${currentPhase}'. You must first complete Phase 2 (Concept decoding), Phase 4 (Doubt check with student), and Phase 5 (Retrieval flashcard) before graduating.`,
+            currentPhase,
+          },
+        });
+      } else {
+        activeSessionBackup.teachingState = "complete";
+        console.log(`[CherryToolDispatcher] Valid classIsComplete accepted. Topic ${currentIdx + 1}/${totalTopics} in phase '${currentPhase}'.`);
+        functionResponses.push({
+          id,
+          name,
+          response: {
+            success: true,
+            message: "Class successfully completed! Celebrate 100% chapter mastery with student.",
+          },
+        });
+      }
     } else {
       functionResponses.push({ id, name, response: { success: true } });
     }
@@ -188,7 +214,7 @@ export function handleCherryToolCalls(message: any, ctx: ToolDispatcherContext):
   // Relay toolCall to client browser for real-time UI execution
   // Note: moveToNextTopic is already dispatched with full atomic transition sequence by handleTopicTransitionCall
   const nonTransitionCalls = message.toolCall.functionCalls.filter(
-    (fc: any) => fc.name !== "moveToNextTopic"
+    (fc: any) => fc.name !== "moveToNextTopic" && !blockedToolCallIds.has(fc.id)
   );
   if (nonTransitionCalls.length > 0) {
     clientWs.send(JSON.stringify({ type: "toolCall", toolCall: { ...message.toolCall, functionCalls: nonTransitionCalls } }));
