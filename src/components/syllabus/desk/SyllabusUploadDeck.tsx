@@ -84,13 +84,6 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
     e.stopPropagation();
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      handleDirectFileUpload(e.target.files[0]);
-      e.target.value = "";
-    }
-  };
-
   const handleYouTubeSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!youtubeUrl.trim()) {
@@ -152,20 +145,33 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
             onClick={() => document.getElementById("file-syllabus-upload-deck")?.click()}
             className="border-2 border-dashed border-slate-200/90 hover:border-[#796AEF] bg-slate-50/60 hover:bg-indigo-50/20 rounded-2xl sm:rounded-3xl flex flex-col items-center justify-center text-center p-6 sm:p-8 space-y-3 transition-all duration-300 cursor-pointer group min-h-[160px] active:scale-[0.99] relative overflow-hidden shadow-2xs"
           >
+            {/* 1. Direct PDF / Image Upload Input (Bypasses Cropper) */}
             <input
               type="file"
               id="file-syllabus-upload-deck"
-              accept="image/*,.pdf,.png,.jpg,.jpeg"
+              accept="image/*,.pdf,.txt,.md,.markdown,.png,.jpg,.jpeg,.webp"
               className="hidden"
-              onChange={handleFileChange}
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]) {
+                  handleDirectFileUpload(e.target.files[0]);
+                  e.target.value = "";
+                }
+              }}
             />
+
+            {/* 2. Direct Camera Capture Input (Opens Cropper/Rotator) */}
             <input
               type="file"
               id="camera-syllabus-upload-deck"
               accept="image/*"
               capture="environment"
               className="hidden"
-              onChange={handleFileChange}
+              onChange={(e) => {
+                if (e.target.files && e.target.files[0]) {
+                  handleCameraCapture(e.target.files[0]);
+                  e.target.value = "";
+                }
+              }}
             />
 
             {isUploading ? (
