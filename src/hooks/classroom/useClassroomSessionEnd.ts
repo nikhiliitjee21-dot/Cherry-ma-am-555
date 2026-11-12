@@ -79,7 +79,7 @@ export function useClassroomSessionEnd({
 
   // Gracefully end, compile, and archive the active session
   const handleEndAndArchiveSession = useCallback(
-    async (targetSessionId?: unknown) => {
+    async (targetSessionId?: unknown, options?: { preserveBoardNotes?: boolean; keepOnClassroomScreen?: boolean }) => {
       hasManuallyEndedRef.current = true;
 
       // 1. Immediately terminate audio playback and websocket stream
@@ -167,13 +167,17 @@ export function useClassroomSessionEnd({
         // 5. Clean up active session state and return to study desk ALWAYS
         setSessionId(null);
         setDialogueHistory([]);
-        setCustomBoardContent("");
-        setTopicBoardsContent({});
-
-        addToast("Class session ended. Notes archived! 📁🎓", "success");
-        if (typeof setCurrentScreen === "function") {
+        if (!options?.preserveBoardNotes) {
+          setCustomBoardContent("");
+          setTopicBoardsContent({});
+          if (typeof setCurrentScreen === "function") {
+            setCurrentScreen("syllabus");
+          }
+        } else if (!options?.keepOnClassroomScreen && typeof setCurrentScreen === "function") {
           setCurrentScreen("syllabus");
         }
+
+        addToast("Class session ended. Notes archived! 📁🎓", "success");
       }
     },
 
@@ -273,7 +277,7 @@ export function useClassroomSessionEnd({
           graduationTimerRef.current = null;
           isGraduatingRef.current = false;
           if (sessionId) {
-            handleEndAndArchiveSession(sessionId);
+            handleEndAndArchiveSession(sessionId, { preserveBoardNotes: true, keepOnClassroomScreen: true });
           } else {
             disconnect();
           }

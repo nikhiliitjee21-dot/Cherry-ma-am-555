@@ -4,7 +4,7 @@
  * Domain: Student Classroom Feature
  */
 import React, { useState, useEffect } from "react";
-import { Sparkles } from "lucide-react";
+import { Sparkles, GraduationCap, BookOpen } from "lucide-react";
 import { ClassroomBoardProps, getDetectedSubject } from "../../../components/board/boardTypes";
 import { ChalkboardTopicBlock } from "../../../components/board/ChalkboardTopicBlock";
 import { TeachingPhaseTracker } from "../../../components/board/TeachingPhaseTracker";
@@ -103,6 +103,11 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
     onCanvasRef
   });
 
+  const isClassCompleted =
+    (teachingPhase || "").toLowerCase() === "complete" ||
+    (teachingPhase || "").toLowerCase() === "completed" ||
+    (teachingPhase || "").toLowerCase() === "graduation";
+
   return (
     <div className="flex flex-col h-full w-full select-none" id="classroom-whiteboard-main">
       {/* Active Teaching Flow Phase Progress Tracker */}
@@ -136,7 +141,7 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
           onTouchMove={handleUserInteraction}
           onWheel={handleUserInteraction}
           className={`flex-1 overflow-y-auto ${getBoardInnerPaddingClasses(isNotebook)} flex flex-col items-center ${
-            state === "disconnected"
+            state === "disconnected" && !isClassCompleted
               ? "justify-start"
               : effectiveBoardContent || hasActiveDocument || (activeDocumentText && !overrideBlank) || (topics && topics.length > 0)
                 ? "justify-start"
@@ -144,7 +149,7 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
           } select-text scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent w-full touch-pan-y`}
         >
           <div className="w-full max-w-4xl lg:max-w-5xl text-center space-y-4 z-10 relative pointer-events-auto">
-            {state === "disconnected" ? (
+            {state === "disconnected" && !isClassCompleted ? (
               <PreClassClassroomHub
                 state={state}
                 detectedSubject={detectedSubject}
@@ -168,6 +173,33 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
               />
             ) : topics && topics.length > 0 && hasActiveDocument && !isOpenBoard ? (
               <div className="w-full text-left space-y-4 sm:space-y-5 py-1.5 animate-chalk-fade">
+                {isClassCompleted && (
+                  <div className="mb-4 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg shadow-emerald-950/20 backdrop-blur-md">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                        <GraduationCap className="w-6 h-6" />
+                      </div>
+                      <div className="text-left">
+                        <h4 className="font-semibold text-emerald-200 text-sm sm:text-base flex items-center gap-1.5">
+                          <span>Class Completed • 100% Chapter Mastery!</span>
+                          <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
+                        </h4>
+                        <p className="text-xs text-emerald-400/80">
+                          All chalkboard notes and lesson topics have been preserved for your review.
+                        </p>
+                      </div>
+                    </div>
+                    {onOpenSyllabus && (
+                      <button
+                        onClick={onOpenSyllabus}
+                        className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow hover:shadow-emerald-500/30 shrink-0"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        <span>Return to Syllabus</span>
+                      </button>
+                    )}
+                  </div>
+                )}
                 {state === "connecting" && !effectiveBoardContent && !customBoardContent && (!topics || topics.length === 0) ? (
                   <BoardConnectingState isLightBg={isLightBg} />
                 ) : (
@@ -178,7 +210,7 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
                         <span>{translate("connecting") || "Reconnecting live voice stream... 🔄"}</span>
                       </div>
                     )}
-                    {topics.slice(0, activeTopicIndex + 1).map((topicText, idx) => {
+                    {topics.slice(0, isClassCompleted ? topics.length : activeTopicIndex + 1).map((topicText, idx) => {
                       const isCurrent = idx === activeTopicIndex;
                       const isExplainerDoc = isExplainerDocumentMode(activeDocumentMode);
                       const fallbackContent = isExplainerDoc && topicText ? topicText : "";
@@ -222,6 +254,33 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
               </div>
             ) : effectiveBoardContent ? (
               <div className="animate-chalk-fade text-left w-full space-y-4">
+                {isClassCompleted && (
+                  <div className="mb-4 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg shadow-emerald-950/20 backdrop-blur-md">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 shrink-0">
+                        <GraduationCap className="w-6 h-6" />
+                      </div>
+                      <div className="text-left">
+                        <h4 className="font-semibold text-emerald-200 text-sm sm:text-base flex items-center gap-1.5">
+                          <span>Class Completed • 100% Chapter Mastery!</span>
+                          <Sparkles className="w-4 h-4 text-amber-400 animate-spin" />
+                        </h4>
+                        <p className="text-xs text-emerald-400/80">
+                          All chalkboard notes have been preserved for your review.
+                        </p>
+                      </div>
+                    </div>
+                    {onOpenSyllabus && (
+                      <button
+                        onClick={onOpenSyllabus}
+                        className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow hover:shadow-emerald-500/30 shrink-0"
+                      >
+                        <BookOpen className="w-4 h-4" />
+                        <span>Return to Syllabus</span>
+                      </button>
+                    )}
+                  </div>
+                )}
                 <div
                   className={`chalk-font px-2 md:px-4 leading-loose tracking-wide ${
                     isNotebook
