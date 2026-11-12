@@ -95,6 +95,11 @@ export function dispatchToolCalls(
     } else if (name === "classIsComplete") {
       try {
         resetDoubtState();
+        callbacks.setTeachingPhase("complete");
+        callbacks.teachingPhaseRef.current = "complete";
+        if (callbacks.onTeachingPhaseChange) {
+          callbacks.onTeachingPhaseChange("complete");
+        }
         if (callbacks.classCompleteRef.current) {
           callbacks.classCompleteRef.current();
           toolResult = { success: true, message: "Class graduation sequence completed successfully." };

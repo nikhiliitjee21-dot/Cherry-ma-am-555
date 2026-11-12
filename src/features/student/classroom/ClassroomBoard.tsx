@@ -103,7 +103,27 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
     onCanvasRef
   });
 
+  const [hasCompletedSession, setHasCompletedSession] = useState<boolean>(false);
+
+  useEffect(() => {
+    const isCompletedNow =
+      (teachingPhase || "").toLowerCase() === "complete" ||
+      (teachingPhase || "").toLowerCase() === "completed" ||
+      (teachingPhase || "").toLowerCase() === "graduation";
+    if (isCompletedNow) {
+      setHasCompletedSession(true);
+    }
+  }, [teachingPhase]);
+
+  // When state transitions back to connecting, reset hasCompletedSession for new session
+  useEffect(() => {
+    if (state === "connecting") {
+      setHasCompletedSession(false);
+    }
+  }, [state]);
+
   const isClassCompleted =
+    hasCompletedSession ||
     (teachingPhase || "").toLowerCase() === "complete" ||
     (teachingPhase || "").toLowerCase() === "completed" ||
     (teachingPhase || "").toLowerCase() === "graduation";

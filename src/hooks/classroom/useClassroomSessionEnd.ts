@@ -27,6 +27,7 @@ interface UseClassroomSessionEndProps {
   setUploadedButWaitingWakeup: (val: boolean) => void;
   uploadedButWaitingWakeup?: boolean;
   addToast: (message: string, type: "info" | "success" | "error") => void;
+  setTeachingPhase?: (phase: string) => void;
 }
 
 export function useClassroomSessionEnd({
@@ -52,6 +53,7 @@ export function useClassroomSessionEnd({
   setUploadedButWaitingWakeup,
   uploadedButWaitingWakeup = false,
   addToast,
+  setTeachingPhase,
 }: UseClassroomSessionEndProps) {
   const hasManuallyEndedRef = useRef(false);
   const stateRef = useRef(state);
@@ -236,6 +238,7 @@ export function useClassroomSessionEnd({
     if (state === "disconnected") {
       hasManuallyEndedRef.current = false;
       setUploadedButWaitingWakeup(false);
+      setTeachingPhase?.("intro");
       if (!sessionId) {
         const fallbackSessionId = "session_" + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
         setSessionId(fallbackSessionId);
@@ -245,12 +248,13 @@ export function useClassroomSessionEnd({
       hasManuallyEndedRef.current = true;
       handleEndAndArchiveSession(sessionId);
     }
-  }, [state, sessionId, connect, handleEndAndArchiveSession, setUploadedButWaitingWakeup, setSessionId]);
+  }, [state, sessionId, connect, handleEndAndArchiveSession, setUploadedButWaitingWakeup, setSessionId, setTeachingPhase]);
 
   const handleClassComplete = useCallback(() => {
     if (isGraduatingRef.current) return;
     isGraduatingRef.current = true;
 
+    setTeachingPhase?.("complete");
     triggerCelebrationConfetti();
     addToast("Congratulations! 100% Chapter Mastery! 🎓🎉 Listen to Cherry Ma'am's graduation message...", "success");
 

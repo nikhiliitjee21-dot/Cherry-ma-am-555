@@ -80,6 +80,7 @@ export function useClassroomController({
     speechSpeed,
     setSpeechSpeed,
     teachingPhase,
+    setTeachingPhase,
     micStream,
     playbackStream,
     getAudioClock,
@@ -224,6 +225,7 @@ export function useClassroomController({
     setUploadedButWaitingWakeup,
     uploadedButWaitingWakeup,
     addToast,
+    setTeachingPhase,
   });
 
   useEffect(() => {
