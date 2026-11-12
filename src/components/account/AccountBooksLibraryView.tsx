@@ -85,6 +85,7 @@ export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (
           snapshotScrollContainerRef={{ current: null }}
           snapshotSearchQuery={searchQuery}
           subject={subject}
+          isEnglish={isEnglish}
           onOpenSnapshotModal={onOpenSnapshotModal}
           onDeleteSnapshot={onDeleteSnapshot}
         />
@@ -93,6 +94,7 @@ export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (
           podcasts={savedPodcasts}
           filteredPodcasts={filteredPodcasts}
           searchQuery={searchQuery}
+          isEnglish={isEnglish}
           onDeletePodcast={handleDeletePodcast}
         />
       )}
