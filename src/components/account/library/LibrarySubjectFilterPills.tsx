@@ -36,8 +36,9 @@ export const LibrarySubjectFilterPills: React.FC<LibrarySubjectFilterPillsProps>
   onResetFilters,
 }) => {
   return (
-    <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none border-t border-[#EFF1F5] pt-2">
-      {bookHubActiveTab === "books" ? (
+    <div className="relative border-t border-[#EFF1F5] pt-2">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none snap-x px-0.5">
+        {bookHubActiveTab === "books" ? (
         <>
           <button
             type="button"
@@ -193,6 +194,9 @@ export const LibrarySubjectFilterPills: React.FC<LibrarySubjectFilterPillsProps>
           ✕ Clear Filters
         </button>
       )}
+      </div>
+      {/* Mobile Scroll Fade Mask */}
+      <div className="pointer-events-none absolute right-0 top-2 bottom-1 w-6 bg-gradient-to-l from-white to-transparent sm:hidden" />
     </div>
   );
 };

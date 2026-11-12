@@ -57,9 +57,9 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
 }) => {
   return (
     <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-      {/* Search Input */}
+      {/* Search Input: Clean mobile-first search without desktop shortcut hints */}
       <div className="relative flex-1">
-        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[2.5]" />
+        <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 stroke-[2.5] pointer-events-none" />
         <input
           ref={bookSearchInputRef}
           type="text"
@@ -67,13 +67,13 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={
             bookHubActiveTab === "books"
-              ? "Search chapter books, topics, or formulas... (Press / to search)"
-              : "Search blackboard slides by topic, formula, or concept... (Press / to search)"
+              ? "Search chapter books, topics, or formulas..."
+              : "Search blackboard slides by topic or formula..."
           }
-          className="w-full pl-10 pr-20 py-2.5 bg-[#F6F7FB] hover:bg-zinc-100/80 focus:bg-white border border-[#EFF1F5] focus:border-[#796AEF] text-slate-800 placeholder:text-slate-400 rounded-xl text-xs font-mono transition-all focus:outline-none focus:ring-1 focus:ring-[#796AEF] min-h-[44px]"
+          className="w-full pl-10 pr-10 py-2.5 bg-[#F6F7FB] hover:bg-zinc-100/80 focus:bg-white border border-[#EFF1F5] focus:border-[#796AEF] text-slate-800 placeholder:text-slate-400 rounded-xl text-xs font-mono transition-all focus:outline-none focus:ring-1 focus:ring-[#796AEF] min-h-[44px]"
         />
-        <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-          {activeSearch ? (
+        {activeSearch && (
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center">
             <button
               type="button"
               onClick={onClearSearch}
@@ -82,21 +82,17 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
             >
               ✕
             </button>
-          ) : (
-            <kbd className="hidden sm:inline-block px-1.5 py-0.5 text-[9px] font-mono text-slate-400 bg-zinc-200/60 border border-zinc-300 rounded-md">
-              /
-            </kbd>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
-      {/* Controls Dock */}
-      <div className="flex items-center gap-2 shrink-0 flex-wrap justify-between md:justify-end">
+      {/* Controls Dock: Full width on mobile to prevent overflow clipping */}
+      <div className="w-full md:w-auto flex items-center justify-between md:justify-end gap-2 shrink-0 flex-wrap sm:flex-nowrap">
         {bookHubActiveTab === "books" ? (
           <>
             {/* Sort Dropdown */}
             <div className="flex items-center gap-1 bg-[#F6F7FB] px-2.5 py-1.5 rounded-xl border border-[#EFF1F5] text-xs font-mono min-h-[44px] sm:min-h-[36px]">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 stroke-[2.5]" />
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 stroke-[2.5] shrink-0" />
               <select
                 value={bookSortOrder}
                 onChange={(e) => setBookSortOrder(e.target.value as BookSortOrder)}
@@ -110,11 +106,11 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
             </div>
 
             {/* View Switcher: Grid vs Carousel */}
-            <div className="inline-flex p-1 bg-zinc-100 rounded-xl border border-[#EFF1F5]/80">
+            <div className="inline-flex p-1 bg-zinc-100 rounded-xl border border-[#EFF1F5]/80 shrink-0">
               <button
                 type="button"
                 onClick={() => setBooksViewMode("grid")}
-                className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer select-none active:scale-95 ${
                   booksViewMode === "grid"
                     ? "bg-white text-slate-900 shadow-xs font-black border border-[#EFF1F5]/60"
                     : "text-zinc-600 hover:text-slate-900"
@@ -122,12 +118,12 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
                 title="Grid View"
               >
                 <Grid className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Grid</span>
+                <span className="hidden xs:inline">Grid</span>
               </button>
               <button
                 type="button"
                 onClick={() => setBooksViewMode("carousel")}
-                className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer select-none active:scale-95 ${
                   booksViewMode === "carousel"
                     ? "bg-white text-slate-900 shadow-xs font-black border border-[#EFF1F5]/60"
                     : "text-zinc-600 hover:text-slate-900"
@@ -135,13 +131,13 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
                 title="Carousel View"
               >
                 <Film className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Carousel</span>
+                <span className="hidden xs:inline">Carousel</span>
               </button>
             </div>
 
             {/* Stepper for Books Carousel */}
             {booksViewMode === "carousel" && filteredBooksLength > 0 && (
-              <div className="flex items-center gap-1.5 bg-[#F6F7FB] px-2.5 py-1 rounded-xl border border-[#EFF1F5] min-h-[44px] sm:min-h-[36px]">
+              <div className="flex items-center gap-1.5 bg-[#F6F7FB] px-2.5 py-1 rounded-xl border border-[#EFF1F5] min-h-[44px] sm:min-h-[36px] shrink-0">
                 <span className="text-[11px] font-mono font-black text-slate-900">
                   {Math.min(currentBookHorizontalIndex + 1, filteredBooksLength)}/
                   {filteredBooksLength}
@@ -179,11 +175,11 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
             </button>
 
             {/* View Switcher: Grid vs Carousel */}
-            <div className="inline-flex p-1 bg-zinc-100 rounded-xl border border-[#EFF1F5]/80">
+            <div className="inline-flex p-1 bg-zinc-100 rounded-xl border border-[#EFF1F5]/80 shrink-0">
               <button
                 type="button"
                 onClick={() => setSnapshotsViewMode("grid")}
-                className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer select-none active:scale-95 ${
                   snapshotsViewMode === "grid"
                     ? "bg-white text-slate-900 shadow-xs font-black border border-[#EFF1F5]/60"
                     : "text-zinc-600 hover:text-slate-900"
@@ -191,12 +187,12 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
                 title="Grid View"
               >
                 <Grid className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Grid</span>
+                <span className="hidden xs:inline">Grid</span>
               </button>
               <button
                 type="button"
                 onClick={() => setSnapshotsViewMode("carousel")}
-                className={`min-h-[44px] sm:min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`min-h-[44px] sm:min-h-[34px] px-2.5 sm:px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer select-none active:scale-95 ${
                   snapshotsViewMode === "carousel"
                     ? "bg-white text-slate-900 shadow-xs font-black border border-[#EFF1F5]/60"
                     : "text-zinc-600 hover:text-slate-900"
@@ -204,7 +200,7 @@ export const LibrarySearchControls: React.FC<LibrarySearchControlsProps> = ({
                 title="Carousel View"
               >
                 <Film className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Carousel</span>
+                <span className="hidden xs:inline">Carousel</span>
               </button>
             </div>
 
