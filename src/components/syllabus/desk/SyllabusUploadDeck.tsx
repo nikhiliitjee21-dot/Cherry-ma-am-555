@@ -37,23 +37,30 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
     ? `https://img.youtube.com/vi/${youtubeVideoId}/hqdefault.jpg`
     : null;
 
-  const processFileSelection = (file: File) => {
+  // Channel 1: Camera Capture Flow (Opens ImageCropRotateModal so student can crop/rotate camera shot)
+  const handleCameraCapture = (file: File) => {
     if (!file) return;
-    // If it's an image (JPG, PNG, WebP), open the question cropper modal!
-    if (file.type.startsWith("image/") || /\.(jpe?g|png|webp|bmp)$/i.test(file.name)) {
-      if (file.size > 25 * 1024 * 1024) {
-        addToast?.("Please choose an image under 25MB.", "error");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setRawImageForCrop(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    } else {
-      // PDF or text file
-      handleFileUpload?.(file);
+    if (file.size > 25 * 1024 * 1024) {
+      addToast?.("Please choose a camera photo under 25MB.", "error");
+      return;
     }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setRawImageForCrop(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  // Channel 2: Direct File Upload Flow (PDF / Full Image / Text File)
+  // Bypasses crop modal completely — uploads 100% of the selected image/PDF as-is
+  const handleDirectFileUpload = (file: File) => {
+    if (!file) return;
+    if (file.size > 25 * 1024 * 1024) {
+      addToast?.("Please choose a file under 25MB.", "error");
+      return;
+    }
+    // Directly upload entire file intact without cropping
+    handleFileUpload?.(file);
   };
 
   const handleDeskCropComplete = (croppedDataUrl: string, croppedFile: File) => {
@@ -61,14 +68,14 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
     if (handleFileUpload) {
       handleFileUpload(croppedFile);
     }
-    addToast?.("Selected question cropped & uploaded! 📸", "success");
+    addToast?.("Camera photo cropped & uploaded! 📸", "success");
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      processFileSelection(e.dataTransfer.files[0]);
+      handleDirectFileUpload(e.dataTransfer.files[0]);
     }
   };
 
@@ -79,7 +86,7 @@ export const SyllabusUploadDeck: React.FC<SyllabusUploadDeckProps> = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      processFileSelection(e.target.files[0]);
+      handleDirectFileUpload(e.target.files[0]);
       e.target.value = "";
     }
   };
