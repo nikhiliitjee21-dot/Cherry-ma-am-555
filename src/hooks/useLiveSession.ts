@@ -8,6 +8,7 @@ import { UseLiveSessionProps } from "./live-session/types";
 import { LiveWebSocketClient } from "./live-session/liveWebSocketClient";
 import { processLiveServerMessage } from "./live-session/liveMessageProcessor";
 import { createPlaybackClockState, getPlaybackClockSnapshot, PlaybackClockState } from "./live-session/playbackClock";
+import { isExplainerDocumentMode } from "../utils/documentModeUtils";
 
 export function useLiveSession({
   onThemeChange,
@@ -130,9 +131,10 @@ export function useLiveSession({
         lastSyncedTopicIndexRef,
         activeTopicIndex,
         wsRef,
+        isExplainer: isExplainerDocumentMode(mode),
       });
     },
-    [onThemeChange, onToast, stopPlayback, onTeachingPhaseChange, activeTopicIndex]
+    [onThemeChange, onToast, stopPlayback, onTeachingPhaseChange, activeTopicIndex, mode]
   );
 
   const connectSession = async () => {

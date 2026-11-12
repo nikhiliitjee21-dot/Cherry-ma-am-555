@@ -29,6 +29,7 @@ export interface LiveMessageProcessorContext {
   lastSyncedTopicIndexRef?: MutableRefObject<number | undefined>;
   activeTopicIndex?: number;
   wsRef: MutableRefObject<WebSocket | null>;
+  isExplainer?: boolean;
 }
 
 export async function processLiveServerMessage(
@@ -77,6 +78,7 @@ export async function processLiveServerMessage(
         lastSyncedTopicIndexRef: ctx.lastSyncedTopicIndexRef,
         activeTopicIndex: ctx.activeTopicIndex,
         wsRef: ctx.wsRef,
+        isExplainer: ctx.isExplainer,
       });
     } else if (msg.type === "inputTranscription") {
       const delta = msg.text || "";
@@ -118,7 +120,7 @@ export async function processLiveServerMessage(
       if (msg.finished) ctx.cherryTurnIdRef.current = null;
       if (!msg.finished && !ctx.playbackRefs.isPausedRef?.current) ctx.setSessionState("speaking");
 
-      if (msg.text) {
+      if (!ctx.isExplainer && msg.text) {
         const detected = detectTeachingPhaseFromSpeech(msg.text, ctx.teachingPhaseRef.current);
         if (detected && detected !== ctx.teachingPhaseRef.current) {
           ctx.setTeachingPhase(detected);

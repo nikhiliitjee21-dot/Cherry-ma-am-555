@@ -31,6 +31,7 @@ export interface ToolCallDispatcherCallbacks {
   lastSyncedTopicIndexRef?: MutableRefObject<number | undefined>;
   activeTopicIndex?: number;
   wsRef: MutableRefObject<WebSocket | null>;
+  isExplainer?: boolean;
 }
 
 export function dispatchToolCalls(
@@ -182,15 +183,17 @@ export function dispatchToolCalls(
           (content.toLowerCase().includes("given data") && !isConceptPhase);
 
         let effectivePhase = curPhase;
-        const detectedPhase = detectTeachingPhaseFromContent(content, curPhase);
-        const phaseOrder = ["intro", "concept", "example", "doubt", "transition", "complete"];
-        if (phaseOrder.indexOf(detectedPhase) > phaseOrder.indexOf(curPhase)) {
-          console.log(`[Client Hook] Auto-synchronizing teaching phase ${curPhase} -> ${detectedPhase}`);
-          effectivePhase = detectedPhase;
-          callbacks.setTeachingPhase(detectedPhase);
-          callbacks.teachingPhaseRef.current = detectedPhase;
-          if (callbacks.onTeachingPhaseChange) {
-            callbacks.onTeachingPhaseChange(detectedPhase);
+        if (!callbacks.isExplainer) {
+          const detectedPhase = detectTeachingPhaseFromContent(content, curPhase);
+          const phaseOrder = ["intro", "concept", "example", "doubt", "transition", "complete"];
+          if (phaseOrder.indexOf(detectedPhase) > phaseOrder.indexOf(curPhase)) {
+            console.log(`[Client Hook] Auto-synchronizing teaching phase ${curPhase} -> ${detectedPhase}`);
+            effectivePhase = detectedPhase;
+            callbacks.setTeachingPhase(detectedPhase);
+            callbacks.teachingPhaseRef.current = detectedPhase;
+            if (callbacks.onTeachingPhaseChange) {
+              callbacks.onTeachingPhaseChange(detectedPhase);
+            }
           }
         }
 
