@@ -45,20 +45,36 @@ export function checkAndRenderBlockquoteCallout(
   return (
     <div
       key={`${keyPrefix}-quote-${lineIndex}`}
-      className="relative text-left py-1 my-1.5 transition-all duration-200 flex items-start gap-2 select-text"
+      className={`relative text-left p-3 sm:p-3.5 my-2.5 rounded-xl border-l-4 transition-all duration-200 flex items-start gap-2.5 select-text shadow-2xs ${
+        isTrap
+          ? isLight
+            ? "border-rose-500 bg-rose-50/80 text-rose-950"
+            : "border-rose-400 bg-rose-950/30 text-rose-200"
+          : isIdea
+          ? isLight
+            ? "border-amber-500 bg-amber-50/80 text-amber-950"
+            : "border-amber-400 bg-amber-950/30 text-amber-200"
+          : isCheckpoint
+          ? isLight
+            ? "border-[#796AEF] bg-indigo-50/80 text-slate-900"
+            : "border-[#796AEF] bg-[#796AEF]/15 text-indigo-200"
+          : isLight
+          ? "border-blue-500 bg-blue-50/80 text-slate-800"
+          : "border-emerald-400 bg-emerald-950/25 text-emerald-200"
+      }`}
     >
-      <span className="text-[14px] select-none shrink-0 mt-0.5" aria-hidden="true">
-        {isTrap ? "⚠️" : isIdea ? "💡" : "📌"}
+      <span className="text-[16px] select-none shrink-0 mt-0.5" aria-hidden="true">
+        {isTrap ? "⚠️" : isIdea ? "💡" : isCheckpoint ? "⚡" : "📌"}
       </span>
       <div
-        className={`flex-1 text-[14px] sm:text-[14.5px] leading-relaxed ${
+        className={`flex-1 text-[13.5px] sm:text-[14.5px] leading-relaxed font-sans ${
           isLight
             ? isTrap
-              ? "text-rose-900 font-medium"
+              ? "text-rose-950 font-medium"
               : "text-slate-800"
             : isTrap
-            ? "text-rose-300 font-medium"
-            : "text-zinc-200"
+            ? "text-rose-100 font-medium"
+            : "text-zinc-100"
         }`}
       >
         {renderSpotlightedContent({

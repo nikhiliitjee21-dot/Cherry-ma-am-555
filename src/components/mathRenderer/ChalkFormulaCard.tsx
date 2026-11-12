@@ -42,7 +42,11 @@ export const ChalkFormulaCard: React.FC<ChalkFormulaCardProps> = ({
   }
 
   return (
-    <div className="my-2.5 sm:my-3 py-0.5 text-center font-mono w-full overflow-x-auto select-text">
+    <div className={`my-3 py-2.5 px-3 sm:px-4 rounded-2xl text-center font-mono w-full overflow-x-auto select-text transition-all ${
+      isLight
+        ? "bg-amber-50/60 border border-amber-300/60 shadow-2xs"
+        : "bg-amber-400/5 border border-amber-400/25 shadow-[0_0_12px_rgba(252,211,77,0.06)]"
+    }`}>
       {hasError ? (
         <div className="text-center w-full space-y-1 text-[14px]">
           {renderInlineLineContent(formula, `${keyPrefix}-fallback`, isLight)}
