@@ -118,6 +118,12 @@ export function useAppController() {
   const [postLessonSession, setPostLessonSession] = useState<any | null>(null);
   const [showPostLessonModal, setShowPostLessonModal] = useState(false);
 
+  useEffect(() => {
+    const handleOpenPostLesson = () => setShowPostLessonModal(true);
+    window.addEventListener("cherry_open_post_lesson_modal", handleOpenPostLesson);
+    return () => window.removeEventListener("cherry_open_post_lesson_modal", handleOpenPostLesson);
+  }, []);
+
   // 10. Topics parsing with exact Socratic Chunking parity
   const topics = useMemo(() => {
     return splitDocumentIntoTopics(docBundle.activeDocument?.markdown || "", docBundle.activeDocument?.mode);

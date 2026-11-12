@@ -150,7 +150,7 @@ export function useClassroomSessionEnd({
           }
         }
 
-        // 4. Show post lesson modal if substantial notes exist
+        // 4. Update post lesson session data if substantial notes exist
         if (customBoardContent && customBoardContent.trim().length > 15) {
           try {
             setPostLessonSession({
@@ -160,7 +160,10 @@ export function useClassroomSessionEnd({
               customBoardContent,
               sessionId: effectiveSessionId,
             });
-            setShowPostLessonModal(true);
+            // Only auto-open if NOT preserving blackboard review screen
+            if (!options?.keepOnClassroomScreen) {
+              setShowPostLessonModal(true);
+            }
           } catch (_) {}
         }
       } catch (archiveErr) {

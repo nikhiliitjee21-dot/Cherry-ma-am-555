@@ -4,7 +4,7 @@
  * Domain: Student Classroom Feature
  */
 import React, { useState, useEffect } from "react";
-import { Sparkles, GraduationCap, BookOpen } from "lucide-react";
+import { Sparkles, GraduationCap, BookOpen, Headphones } from "lucide-react";
 import { ClassroomBoardProps, getDetectedSubject } from "../../../components/board/boardTypes";
 import { ChalkboardTopicBlock } from "../../../components/board/ChalkboardTopicBlock";
 import { TeachingPhaseTracker } from "../../../components/board/TeachingPhaseTracker";
@@ -209,15 +209,25 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
                         </p>
                       </div>
                     </div>
-                    {onOpenSyllabus && (
+                    <div className="flex items-center gap-2 shrink-0 flex-wrap">
                       <button
-                        onClick={onOpenSyllabus}
-                        className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow hover:shadow-emerald-500/30 shrink-0"
+                        onClick={() => window.dispatchEvent(new CustomEvent("cherry_open_post_lesson_modal"))}
+                        className="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 font-bold text-xs flex items-center gap-1.5 transition-all shadow hover:shadow-indigo-500/20 cursor-pointer"
+                        title="Listen to 2-minute conversational audio summary"
                       >
-                        <BookOpen className="w-4 h-4" />
-                        <span>Return to Syllabus</span>
+                        <Headphones className="w-4 h-4 text-indigo-300" />
+                        <span>2-Min Audio Recap</span>
                       </button>
-                    )}
+                      {onOpenSyllabus && (
+                        <button
+                          onClick={onOpenSyllabus}
+                          className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-emerald-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow hover:shadow-emerald-500/30 shrink-0 cursor-pointer"
+                        >
+                          <BookOpen className="w-4 h-4" />
+                          <span>Return to Syllabus</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 )}
                 {state === "connecting" && !effectiveBoardContent && !customBoardContent && (!topics || topics.length === 0) ? (

@@ -92,7 +92,7 @@ export const PostLessonAudioModal: React.FC<PostLessonAudioModalProps> = ({
       <div
         key="post-lesson-audio-backdrop"
         id="post-lesson-audio-modal-backdrop"
-        className="fixed inset-0 z-[120] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+        className="fixed inset-0 z-[120] bg-slate-950/40 backdrop-blur-[2px] flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
         onClick={onClose}
       >
         <motion.div
@@ -234,9 +234,9 @@ export const PostLessonAudioModal: React.FC<PostLessonAudioModalProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                className="flex-1 py-2.5 px-3 rounded-xl border border-[#EFF1F5] hover:bg-slate-100 text-slate-500 text-xs font-bold font-mono transition-all cursor-pointer"
+                className="flex-1 py-2.5 px-3 rounded-xl border border-[#EFF1F5] hover:bg-slate-100 text-slate-700 text-xs font-bold font-mono transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs"
               >
-                Close & Continue
+                <span>👀 Review Board Notes</span>
               </button>
             </div>
           </div>
