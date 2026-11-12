@@ -19,6 +19,7 @@ interface AudioPodcastsVaultListProps {
   podcasts: SavedPodcastItem[];
   filteredPodcasts: SavedPodcastItem[];
   searchQuery: string;
+  isEnglish?: boolean;
   onPlayPodcast?: (podcast: SavedPodcastItem) => void;
   onDownloadMP3?: (podcast: SavedPodcastItem) => void;
   onDeletePodcast?: (id: string) => void;
@@ -30,6 +31,7 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
   podcasts,
   filteredPodcasts,
   searchQuery,
+  isEnglish = false,
   onDownloadMP3,
   onDeletePodcast,
 }) => {
@@ -182,14 +184,18 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
 
   if (!podcasts || podcasts.length === 0) {
     return (
-      <div className="border border-dashed border-slate-200 rounded-3xl p-10 bg-slate-50/60 text-center select-none space-y-3.5">
-        <div className="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mx-auto shadow-2xs">
-          <Headphones className="w-7 h-7" />
+      <div className="border border-dashed border-slate-200/90 rounded-2xl sm:rounded-3xl p-6 sm:p-10 bg-slate-50/70 text-center select-none space-y-3">
+        <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-200/60 flex items-center justify-center mx-auto shadow-2xs">
+          <Headphones className="w-6 h-6 sm:w-7 sm:h-7" />
         </div>
         <div className="space-y-1.5">
-          <h3 className="text-base font-bold text-slate-800">No Audio Overviews Saved Yet</h3>
+          <h3 className="text-sm sm:text-base font-bold text-slate-800">
+            {isEnglish ? "No Audio Overviews Saved Yet" : "अभी तक कोई ऑडियो पॉडकास्ट सेव नहीं है"}
+          </h3>
           <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed">
-            Podcasts generated in Learning Mode: <strong>"Audio Overview"</strong> will automatically save here for offline playback and 1-click MP3 download.
+            {isEnglish
+              ? "Podcasts generated in Learning Mode: 'Audio Overview' will automatically save here for offline playback and 1-click MP3 download."
+              : "'ऑडियो ओवरव्यू' लर्निंग मोड में बनाए गए पॉडकास्ट्स यहाँ ऑफलाइन सुनने व 1-क्लिक MP3 डाउनलोड के लिए सेव होते हैं।"}
           </p>
         </div>
       </div>
@@ -198,17 +204,21 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
 
   if (filteredPodcasts.length === 0) {
     return (
-      <div className="border border-dashed border-slate-200 rounded-3xl p-10 bg-slate-50/60 text-center select-none space-y-2">
-        <p className="text-sm font-bold text-slate-700">No matching audio overviews found</p>
+      <div className="border border-dashed border-slate-200/90 rounded-2xl sm:rounded-3xl p-6 sm:p-10 bg-slate-50/70 text-center select-none space-y-2">
+        <p className="text-sm font-bold text-slate-700">
+          {isEnglish ? "No matching audio overviews found" : "कोई ऑडियो पॉडकास्ट नहीं मिला"}
+        </p>
         <p className="text-xs text-slate-400">
-          No episode matched "{searchQuery}". Try clearing search.
+          {isEnglish
+            ? `No episode matched "${searchQuery}". Try clearing search.`
+            : `"${searchQuery}" से मेल खाता कोई पॉडकास्ट नहीं मिला। खोज रीसेट करें।`}
         </p>
       </div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 pb-12 animate-fade-in">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-4 pb-12 animate-fade-in">
       {filteredPodcasts.map((podcast) => {
         const isCurrentActive = playingId === podcast.id;
         const totalSec = podcast.duration || 180;
@@ -217,19 +227,19 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
         return (
           <div
             key={podcast.id}
-            className={`bg-white border rounded-2xl p-4 flex flex-col justify-between gap-3 transition-all group ${
+            className={`bg-white border rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between gap-3 transition-all group select-none active:scale-[0.99] shadow-2xs ${
               isCurrentActive
-                ? "border-indigo-500 ring-2 ring-indigo-500/10 shadow-md"
+                ? "border-indigo-500 ring-2 ring-indigo-500/20 shadow-md bg-indigo-50/20"
                 : "border-slate-200/90 hover:border-indigo-300 hover:shadow-xs"
             }`}
           >
             {/* Header: Subject & Date */}
-            <div className="space-y-2">
+            <div className="space-y-1.5">
               <div className="flex items-center justify-between text-[11px] font-mono text-slate-400">
-                <span className="flex items-center gap-1 font-semibold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded border border-indigo-100">
-                  {podcast.subject || "Audio Overview"}
+                <span className="flex items-center gap-1 font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-100/90">
+                  {podcast.subject || (isEnglish ? "Audio Overview" : "ऑडियो ओवरव्यू")}
                 </span>
-                <span className="flex items-center gap-1">
+                <span className="flex items-center gap-1 text-[11px]">
                   <Calendar className="w-3 h-3 text-slate-400" />
                   {typeof podcast.createdAt === "number"
                     ? new Date(podcast.createdAt).toLocaleDateString()
@@ -238,13 +248,13 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
               </div>
 
               {/* Title */}
-              <h4 className="text-sm font-bold text-slate-900 line-clamp-2 group-hover:text-indigo-600 transition-colors">
-                {podcast.title || podcast.topicTitle || "Classroom Audio Overview"}
+              <h4 className="text-xs sm:text-sm font-bold text-slate-900 line-clamp-2 group-hover:text-indigo-600 transition-colors leading-snug">
+                {podcast.title || podcast.topicTitle || (isEnglish ? "Classroom Audio Overview" : "कक्षा ऑडियो सारांश")}
               </h4>
 
               {/* Duration info */}
               {!isCurrentActive && podcast.formattedDuration && (
-                <div className="flex items-center gap-1 text-xs text-slate-500">
+                <div className="flex items-center gap-1 text-[11px] text-slate-500 font-mono">
                   <Clock className="w-3.5 h-3.5 text-slate-400" />
                   <span>{podcast.formattedDuration}</span>
                 </div>
@@ -253,8 +263,8 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
 
             {/* Active Inline Audio Player Bar */}
             {isCurrentActive && (
-              <div className="p-3 rounded-xl bg-slate-900 text-white space-y-2 shadow-inner">
-                {/* Scrubbing Bar */}
+              <div className="p-3 rounded-xl bg-slate-900 text-white space-y-2.5 shadow-inner">
+                {/* Scrubbing Bar with Thumb Touch Target */}
                 <div className="space-y-1">
                   <input
                     type="range"
@@ -262,17 +272,18 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
                     max={displayDuration || 100}
                     value={currentTime}
                     onChange={handleSeek}
-                    className="w-full h-1.5 bg-slate-700 rounded-lg appearance-none cursor-pointer accent-indigo-400"
-                    aria-label="Seek audio position"
+                    className="w-full h-2 bg-slate-700/90 rounded-lg appearance-none cursor-pointer accent-indigo-400"
+                    aria-label={isEnglish ? "Seek audio position" : "ऑडियो आगे-पीछे करें"}
                   />
-                  <div className="flex items-center justify-between text-[10.5px] font-mono text-slate-400">
+                  <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 font-bold">
                     <span>{formatSeconds(currentTime)}</span>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-1.5">
                       {isPlaying && (
                         <span className="flex items-center gap-0.5">
                           <span className="w-1 h-2.5 bg-indigo-400 animate-pulse rounded-full" />
                           <span className="w-1 h-3.5 bg-indigo-300 animate-pulse delay-75 rounded-full" />
                           <span className="w-1 h-2 bg-indigo-400 animate-pulse delay-150 rounded-full" />
+                          <span className="w-1 h-3 bg-indigo-200 animate-pulse delay-100 rounded-full" />
                         </span>
                       )}
                       <span>{formatSeconds(displayDuration)}</span>
@@ -286,8 +297,8 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
                   <button
                     type="button"
                     onClick={handleCycleSpeed}
-                    className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-[11px] font-mono font-bold text-indigo-300 transition cursor-pointer"
-                    title="Toggle playback speed"
+                    className="min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-mono font-bold text-indigo-300 border border-slate-700/70 transition cursor-pointer active:scale-95"
+                    title={isEnglish ? "Toggle playback speed" : "प्लेबैक स्पीड बदलें"}
                   >
                     {SPEED_OPTIONS[playbackRateIndex]}x
                   </button>
@@ -296,8 +307,9 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
                   <button
                     type="button"
                     onClick={handleToggleMute}
-                    className="p-1 rounded text-slate-400 hover:text-white transition cursor-pointer"
-                    title={isMuted ? "Unmute" : "Mute"}
+                    className="min-h-[32px] min-w-[32px] p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/70 transition cursor-pointer active:scale-95 flex items-center justify-center"
+                    title={isMuted ? (isEnglish ? "Unmute" : "अनम्यूट") : (isEnglish ? "Mute" : "म्यूट")}
+                    aria-label={isMuted ? "Unmute" : "Mute"}
                   >
                     {isMuted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
                   </button>
@@ -311,22 +323,30 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
               <button
                 type="button"
                 onClick={() => handleTogglePlay(podcast)}
-                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all min-h-[44px] cursor-pointer shadow-xs ${
+                className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all min-h-[44px] cursor-pointer shadow-xs active:scale-95 ${
                   isCurrentActive && isPlaying
-                    ? "bg-amber-600 hover:bg-amber-700 text-white"
-                    : "bg-indigo-600 hover:bg-indigo-700 text-white"
+                    ? "bg-amber-600 hover:bg-amber-700 text-white font-extrabold"
+                    : "bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold"
                 }`}
                 aria-label={isCurrentActive && isPlaying ? "Pause audio overview" : "Play audio overview"}
               >
                 {isCurrentActive && isPlaying ? (
                   <>
                     <Pause className="w-4 h-4 fill-current" />
-                    <span>Pause</span>
+                    <span>{isEnglish ? "Pause" : "रोकें"}</span>
                   </>
                 ) : (
                   <>
                     <Play className="w-4 h-4 fill-current" />
-                    <span>{isCurrentActive ? "Resume" : "Listen"}</span>
+                    <span>
+                      {isCurrentActive
+                        ? isEnglish
+                          ? "Resume"
+                          : "जारी रखें"
+                        : isEnglish
+                        ? "Listen"
+                        : "सुनें"}
+                    </span>
                   </>
                 )}
               </button>
@@ -336,8 +356,9 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
                 type="button"
                 onClick={(e) => handleDownload(podcast, e)}
                 disabled={downloadingId === podcast.id}
-                title="Download MP3 Audio File"
-                className="p-2.5 rounded-xl border border-slate-200 hover:border-indigo-300 text-slate-600 hover:text-indigo-600 hover:bg-indigo-50/50 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer disabled:opacity-50"
+                title={isEnglish ? "Download MP3 Audio File" : "MP3 ऑडियो डाउनलोड करें"}
+                aria-label={isEnglish ? "Download MP3 Audio File" : "MP3 ऑडियो डाउनलोड करें"}
+                className="p-2.5 rounded-xl border border-slate-200/90 hover:border-indigo-300 text-slate-700 hover:text-indigo-700 bg-slate-50 hover:bg-indigo-50/50 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer active:scale-95 disabled:opacity-50"
               >
                 {downloadingId === podcast.id ? (
                   <Loader2 className="w-4 h-4 animate-spin text-indigo-600" />
@@ -351,8 +372,9 @@ export const AudioPodcastsVaultList: React.FC<AudioPodcastsVaultListProps> = ({
                 <button
                   type="button"
                   onClick={() => onDeletePodcast(podcast.id)}
-                  title="Delete Audio Overview"
-                  className="p-2.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 hover:border-rose-200 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
+                  title={isEnglish ? "Delete Audio Overview" : "ऑडियो सारांश हटाएं"}
+                  aria-label={isEnglish ? "Delete Audio Overview" : "ऑडियो सारांश हटाएं"}
+                  className="p-2.5 rounded-xl text-slate-400 hover:text-rose-600 bg-slate-50 hover:bg-rose-50 border border-slate-200/80 hover:border-rose-200 transition-all min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer active:scale-95"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
