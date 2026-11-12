@@ -76,4 +76,5 @@ export interface AccountBooksLibraryViewProps {
   onExportSessionToPDF: (book: any) => void;
   getActiveLearningContext: () => any;
   activeDesktopTab?: string;
+  onBackToHub?: () => void;
 }

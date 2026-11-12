@@ -244,6 +244,10 @@ export const AccountWorkspaceMainContent: React.FC<AccountWorkspaceMainContentPr
       onExportSessionToPDF={onExportSessionToPDF}
       getActiveLearningContext={getActiveLearningContext}
       activeDesktopTab={activeDesktopTab}
+      onBackToHub={() => {
+        setActiveDesktopTab("profile");
+        setActiveMobileSubTab("profile");
+      }}
     />
   );
 };

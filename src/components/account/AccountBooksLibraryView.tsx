@@ -23,6 +23,8 @@ export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (
   snapshots = [],
   onOpenSnapshotModal,
   onDeleteSnapshot,
+  onBackToHub,
+  isEnglish = false,
 }) => {
   const [activeTab, setActiveTab] = useState<MediaVaultTab>("screenshots");
   const [searchQuery, setSearchQuery] = useState("");
@@ -57,7 +59,7 @@ export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (
   }, [savedPodcasts, q]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* 1. Clean Media Vault Header with 2-Way Tab Switcher & Search */}
       <MediaVaultHeader
         activeTab={activeTab}
@@ -69,6 +71,9 @@ export const AccountBooksLibraryView: React.FC<AccountBooksLibraryViewProps> = (
         studentName={studentName}
         grade={grade}
         board={board}
+        subject={subject}
+        isEnglish={isEnglish}
+        onBackToHub={onBackToHub}
       />
 
       {/* 2. Media View: Screenshots or Audio Podcasts */}
