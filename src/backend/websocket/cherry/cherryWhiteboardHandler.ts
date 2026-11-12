@@ -75,20 +75,23 @@ export function handleWhiteboardUpdateCall({
       contentVal.toLowerCase().includes("given data") ||
       /\\implies|\\therefore/i.test(contentVal));
 
-  // Auto-advance teaching phase dynamically based on written whiteboard content
-  const detectedPhase = detectTeachingPhaseFromContent(String(contentVal || ""), curPhase);
-  const phaseOrder = ["intro", "concept", "example", "doubt", "transition", "complete"];
-  if (phaseOrder.indexOf(detectedPhase) > phaseOrder.indexOf(curPhase)) {
-    console.log(`[WS Server] Auto-advancing teachingPhase: ${curPhase} -> ${detectedPhase}`);
-    activeSessionBackup.teachingPhase = detectedPhase;
-    clientWs.send(
-      JSON.stringify({
-        type: "toolCall",
-        toolCall: {
-          functionCalls: [{ id: `auto_phase_${Date.now()}`, name: "setTeachingState", args: { phase: detectedPhase } }],
-        },
-      })
-    );
+  // Auto-advance teaching phase dynamically based on written whiteboard content ONLY in non-explainer open modes.
+  // In Explainer Mode, the phase is governed strictly by deliberate teacher transitions and student dialogue.
+  if (!isExplainer) {
+    const detectedPhase = detectTeachingPhaseFromContent(String(contentVal || ""), curPhase);
+    const phaseOrder = ["intro", "concept", "example", "doubt", "transition", "complete"];
+    if (phaseOrder.indexOf(detectedPhase) > phaseOrder.indexOf(curPhase)) {
+      console.log(`[WS Server] Auto-advancing teachingPhase: ${curPhase} -> ${detectedPhase}`);
+      activeSessionBackup.teachingPhase = detectedPhase;
+      clientWs.send(
+        JSON.stringify({
+          type: "toolCall",
+          toolCall: {
+            functionCalls: [{ id: `auto_phase_${Date.now()}`, name: "setTeachingState", args: { phase: detectedPhase } }],
+          },
+        })
+      );
+    }
   }
 
 
