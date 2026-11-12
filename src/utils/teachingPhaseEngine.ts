@@ -139,6 +139,15 @@ export function resolveTeachingPhaseTransition(
   const curRank = PHASE_RANKS[currentPhase];
   const reqRank = PHASE_RANKS[requestedPhase];
 
+  // Prevent jumping directly to "complete" from intro or concept
+  if (requestedPhase === "complete" && (currentPhase === "intro" || currentPhase === "concept")) {
+    return {
+      success: false,
+      phase: currentPhase,
+      warning: `Cannot jump to 'complete' directly from '${currentPhase}'. Lesson must progress through 'doubt' and 'transition' first.`,
+    };
+  }
+
   // Monotonic forward progress or Socratic doubt detour/return
   if (reqRank >= curRank || requestedPhase === "doubt" || currentPhase === "doubt") {
     return { success: true, phase: requestedPhase };

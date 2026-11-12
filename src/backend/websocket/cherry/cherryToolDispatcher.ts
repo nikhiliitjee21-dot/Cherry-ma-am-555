@@ -154,7 +154,7 @@ export function handleCherryToolCalls(message: any, ctx: ToolDispatcherContext):
         response: { success: true, whiteboardContent: `[BOARD]:\n${notes}\n\n[TRANSCRIPT]:\n${transcript}` },
       });
     } else if (name === "classIsComplete") {
-      const currentPhase = (activeSessionBackup.teachingState || "intro").toLowerCase();
+      const currentPhase = (activeSessionBackup.teachingPhase || "intro").toLowerCase();
       const currentIdx = activeSessionBackup.activeTopicIndex ?? 0;
       const totalTopics = activeDocument?.topics?.length ?? 1;
 
