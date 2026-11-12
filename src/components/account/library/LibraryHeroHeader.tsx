@@ -36,40 +36,41 @@ export const LibraryHeroHeader: React.FC<LibraryHeroHeaderProps> = ({
     ).length || 1;
 
   return (
-    <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-5 sm:p-6 rounded-2xl text-white shadow-xl border border-indigo-500/20 relative overflow-hidden flex flex-col gap-5">
+    <div className="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 p-3.5 sm:p-6 rounded-2xl sm:rounded-3xl text-white shadow-xl border border-indigo-500/20 relative overflow-hidden flex flex-col gap-4 sm:gap-5">
       <div className="absolute top-0 right-0 w-80 h-80 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/4 w-72 h-72 bg-indigo-900/10 rounded-full blur-3xl pointer-events-none" />
 
-      {/* Top Bar inside Hero */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-400/25 to-teal-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center text-2xl font-bold shrink-0 shadow-inner">
+      {/* Top Bar inside Hero: Mobile-First Single-Column Stack */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10 w-full">
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-400/25 to-teal-500/15 border border-emerald-400/30 text-emerald-300 flex items-center justify-center text-xl sm:text-2xl font-bold shrink-0 shadow-inner">
             📖
           </div>
-          <div className="text-left min-w-0">
-            <div className="flex items-center gap-2">
-              <h3 className="text-base sm:text-lg md:text-xl font-black tracking-tight text-white truncate">
-                {studentName ? `${studentName}'s Books & Smart Handbooks` : "Classroom Books & Smart Handbooks"}
+          <div className="text-left min-w-0 flex-1">
+            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+              <h3 className="text-sm sm:text-lg md:text-xl font-black tracking-tight text-white truncate">
+                {studentName ? `${studentName}'s Books` : "Books & Notes"}
               </h3>
-              <span className="text-[10.5px] font-mono font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2.5 py-0.5 rounded-full shadow-xs">
+              <span className="text-[9.5px] sm:text-[10.5px] font-mono font-black uppercase tracking-wider bg-emerald-400/20 text-emerald-300 border border-emerald-400/30 px-2 py-0.5 rounded-full shadow-xs shrink-0">
                 Live Sync
               </span>
             </div>
-            <p className="text-[11.5px] sm:text-xs text-slate-300 font-medium truncate mt-0.5">
-              Multi-page chalkboard lecture books, step-by-step derivations & AI flashcard decks.
+            <p className="text-[11px] sm:text-xs text-slate-300 font-medium truncate mt-0.5">
+              Multi-page lecture books & chalkboard revision slides.
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 relative z-10 shrink-0 self-start sm:self-auto">
-          <span className="inline-flex items-center gap-2 text-[11px] font-mono font-bold uppercase tracking-wider bg-black/40 text-indigo-200 px-3.5 py-1.5 rounded-xl border border-indigo-400/25 backdrop-blur-md shadow-inner">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-            <span>
+        {/* Academic Profile Badges: Fluid wrapping without horizontal clipping */}
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 relative z-10 w-full sm:w-auto">
+          <span className="inline-flex items-center gap-1.5 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider bg-black/40 text-indigo-200 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border border-indigo-400/25 backdrop-blur-md shadow-inner">
+            <span className="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+            <span className="truncate">
               {grade || "Class 10"} • {board || "CBSE"} • {mediumOfLearning || "Hinglish"}
             </span>
           </span>
-          <span className="inline-flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider bg-black/40 text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-400/25 backdrop-blur-md shadow-inner">
-            <Layers className="w-3 h-3 text-emerald-400" />
+          <span className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider bg-black/40 text-emerald-300 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg sm:rounded-xl border border-emerald-400/25 backdrop-blur-md shadow-inner shrink-0">
+            <Layers className="w-3 h-3 text-emerald-400 shrink-0" />
             <span>
               {activeSubjectCount} {activeSubjectCount === 1 ? "Subject" : "Subjects"}
             </span>
@@ -78,8 +79,8 @@ export const LibraryHeroHeader: React.FC<LibraryHeroHeaderProps> = ({
       </div>
 
       {/* UNIFIED 2-WAY VIEW SWITCHER */}
-      <div className="bg-black/40 p-2.5 rounded-2xl border border-indigo-500/25 relative z-10 space-y-2.5">
-        <div className="grid grid-cols-2 gap-2.5 w-full">
+      <div className="bg-black/40 p-2 sm:p-2.5 rounded-xl sm:rounded-2xl border border-indigo-500/25 relative z-10 space-y-2 sm:space-y-2.5">
+        <div className="grid grid-cols-2 gap-2 sm:gap-2.5 w-full">
           {/* Button 1: Chapter Books */}
           <button
             type="button"
