@@ -6,6 +6,29 @@
 import { Dispatch, SetStateAction } from "react";
 import { BattleRoomData } from "../../services/battleRoomService";
 
+export interface QuestionHierarchy {
+  subject?: string;
+  unit?: string;
+  chapter?: string;
+  subtopic?: string;
+}
+
+export interface OptionDistractorLogic {
+  optionIndex: number;
+  isCorrect: boolean;
+  logic: string;
+}
+
+export interface SevenLayerMetadata {
+  hierarchy?: QuestionHierarchy;
+  cognitiveSkill?: "Formula_Application" | "Conceptual_Understanding" | "Calculations_Solving" | "Visualization_FBD" | "Graph_Reading" | string;
+  difficultyLevel?: "Level_1 (Board)" | "Level_2 (Standard)" | "Level_3 (Challenging)" | string;
+  idealTimeSeconds?: number;
+  interChapterLinkage?: string[];
+  trapTag?: string;
+  optionDistractors?: OptionDistractorLogic[];
+}
+
 export interface QuizQuestion {
   id: string;
   question: string;
@@ -17,6 +40,14 @@ export interface QuizQuestion {
   calculationFormula?: string;
   cognitiveCategory?: string;
   difficulty?: string;
+  // 7-Layer Diagnostic Metadata & Telemetry
+  metadata?: SevenLayerMetadata;
+  idealTimeSeconds?: number;
+  trapTag?: string;
+  cognitiveSkill?: string;
+  interChapterLinkage?: string[];
+  distractorLogics?: OptionDistractorLogic[];
+  questionType?: "mcq" | "numerical" | "assertion_reason" | "step_order";
 }
 
 export interface QuizAnswerHistoryItem {
@@ -28,6 +59,14 @@ export interface QuizAnswerHistoryItem {
   calculationFormula: string;
   cognitiveCategory: string;
   difficulty: string;
+  // 7-Layer Telemetry extensions
+  timeSpentSeconds?: number;
+  idealTimeSeconds?: number;
+  trapTag?: string;
+  cognitiveSkill?: string;
+  chosenDistractorReason?: string;
+  confidence?: "sure" | "guess";
+  quadrant?: "mastery" | "speed_gap" | "silly_mistake" | "concept_gap";
 }
 
 export interface QuizBlindspot {

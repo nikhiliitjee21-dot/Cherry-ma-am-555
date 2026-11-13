@@ -21,6 +21,27 @@ export interface GenerateQuizParams {
   uploadedChapterName?: string;
 }
 
+export interface OptionDistractorLogic {
+  optionIndex: number;
+  isCorrect: boolean;
+  logic: string;
+}
+
+export interface SevenLayerMetadata {
+  hierarchy?: {
+    subject?: string;
+    unit?: string;
+    chapter?: string;
+    subtopic?: string;
+  };
+  cognitiveSkill?: string;
+  difficultyLevel?: string;
+  idealTimeSeconds?: number;
+  interChapterLinkage?: string[];
+  trapTag?: string;
+  optionDistractors?: OptionDistractorLogic[];
+}
+
 export interface QuizQuestion {
   id: string;
   question: string;
@@ -32,6 +53,12 @@ export interface QuizQuestion {
   calculationFormula: string;
   cognitiveCategory: string;
   difficulty: string;
+  metadata?: SevenLayerMetadata;
+  idealTimeSeconds?: number;
+  trapTag?: string;
+  cognitiveSkill?: string;
+  interChapterLinkage?: string[];
+  distractorLogics?: OptionDistractorLogic[];
 }
 
 export interface QuizResult {
@@ -189,6 +216,21 @@ export async function generateDynamicQuiz(params: GenerateQuizParams): Promise<Q
              `   - "difficulty": Set EXACTLY to "${chosenDifficulty}".`;
   }
 
+  const sevenLayerPromptSpec = `\n\n` +
+    `MANDATORY 7-LAYER DIAGNOSTIC METADATA FOR EVERY QUESTION:\n` +
+    `For each generated question, you MUST generate these diagnostic attributes:\n` +
+    `1. "cognitiveSkill": Exactly one of "Formula_Application", "Conceptual_Understanding", "Calculations_Solving", "Visualization_FBD", "Graph_Reading".\n` +
+    `2. "difficultyLevel": "${chosenDifficulty === "Hard" ? "Level_3 (Challenging)" : chosenDifficulty === "Easy" ? "Level_1 (Board)" : "Level_2 (Standard)"}".\n` +
+    `3. "idealTimeSeconds": Realistic integer seconds a student should take to solve this (e.g. 45, 60, 90, 120).\n` +
+    `4. "interChapterLinkage": Array of 1 to 2 related chapters or prerequisite concepts (e.g. ["Algebraic Equations", "Sign Conventions"]).\n` +
+    `5. "trapTag": The specific misconception or trap in this question (e.g. "Sign_Convention_Error", "Reciprocal_Addition_Miss", "Unit_Conversion_Miss", "Formula_Inversion", "Limiting_Condition_Skip").\n` +
+    `6. "optionDistractors": An array of exactly 4 objects for options 0, 1, 2, and 3:\n` +
+    `   - "optionIndex": integer (0, 1, 2, or 3)\n` +
+    `   - "isCorrect": boolean (true for correctAnswer, false for wrong options)\n` +
+    `   - "logic": If correct, explain why. If WRONG, explicitly explain the exact student misconception or mistake that leads a student to choose this option (e.g. "Student forgot negative sign in transposition", "Student used sin instead of cos", "Student forgot to invert reciprocal").\n`;
+
+  prompt += sevenLayerPromptSpec;
+
   let questions: QuizQuestion[] = [];
   try {
     const quizResponse = await generateContentWithRetry({
@@ -213,9 +255,44 @@ export async function generateDynamicQuiz(params: GenerateQuizParams): Promise<Q
               theoryTested: { type: Type.STRING, description: "Underlying theory, definition, rule, or core axiom tested" },
               calculationFormula: { type: Type.STRING, description: "Mathematical formula or step-by-step calculation step tested, or write 'Theoretical check' if none" },
               cognitiveCategory: { type: Type.STRING, description: "Conceptual Application, Formula Retention, Calculations & Solving, or Theoretical Core" },
-              difficulty: { type: Type.STRING, description: "Easy, Medium, or Hard" }
+              difficulty: { type: Type.STRING, description: "Easy, Medium, or Hard" },
+              cognitiveSkill: { type: Type.STRING, description: "Formula_Application, Conceptual_Understanding, Calculations_Solving, Visualization_FBD, or Graph_Reading" },
+              difficultyLevel: { type: Type.STRING, description: "Level_1 (Board), Level_2 (Standard), or Level_3 (Challenging)" },
+              idealTimeSeconds: { type: Type.INTEGER, description: "Ideal time in seconds (e.g., 45, 60, 90, 120)" },
+              interChapterLinkage: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING }
+              },
+              trapTag: { type: Type.STRING, description: "Specific student trap or pitfall (e.g. Sign_Convention_Error, Unit_Conversion_Miss)" },
+              optionDistractors: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    optionIndex: { type: Type.INTEGER },
+                    isCorrect: { type: Type.BOOLEAN },
+                    logic: { type: Type.STRING, description: "Why this option is correct OR the exact misconception/trap if wrong" }
+                  },
+                  required: ["optionIndex", "isCorrect", "logic"]
+                }
+              }
             },
-            required: ["id", "question", "options", "correctAnswer", "explanation", "conceptTested", "theoryTested", "calculationFormula", "cognitiveCategory", "difficulty"]
+            required: [
+              "id",
+              "question",
+              "options",
+              "correctAnswer",
+              "explanation",
+              "conceptTested",
+              "theoryTested",
+              "calculationFormula",
+              "cognitiveCategory",
+              "difficulty",
+              "cognitiveSkill",
+              "idealTimeSeconds",
+              "trapTag",
+              "optionDistractors"
+            ]
           }
         }
       }
@@ -223,7 +300,28 @@ export async function generateDynamicQuiz(params: GenerateQuizParams): Promise<Q
 
     const rawQuizText = quizResponse && quizResponse.text ? quizResponse.text.trim() : "[]";
     const cleanedText = rawQuizText.replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/i, "").trim();
-    questions = JSON.parse(cleanedText);
+    const parsed = JSON.parse(cleanedText);
+    questions = (Array.isArray(parsed) ? parsed : []).map((q: any) => ({
+      ...q,
+      idealTimeSeconds: typeof q.idealTimeSeconds === "number" ? q.idealTimeSeconds : (chosenDifficulty === "Hard" ? 90 : 60),
+      trapTag: q.trapTag || "Conceptual_Recall",
+      cognitiveSkill: q.cognitiveSkill || "Conceptual_Understanding",
+      interChapterLinkage: Array.isArray(q.interChapterLinkage) ? q.interChapterLinkage : [],
+      distractorLogics: Array.isArray(q.optionDistractors) ? q.optionDistractors : [],
+      metadata: {
+        hierarchy: {
+          subject: subject || "Science",
+          chapter: documentName || chosenTopicsList[0] || "General Chapter",
+          subtopic: q.conceptTested || "Core Concept",
+        },
+        cognitiveSkill: q.cognitiveSkill || "Conceptual_Understanding",
+        difficultyLevel: q.difficultyLevel || (chosenDifficulty === "Hard" ? "Level_3 (Challenging)" : chosenDifficulty === "Easy" ? "Level_1 (Board)" : "Level_2 (Standard)"),
+        idealTimeSeconds: typeof q.idealTimeSeconds === "number" ? q.idealTimeSeconds : 60,
+        interChapterLinkage: Array.isArray(q.interChapterLinkage) ? q.interChapterLinkage : [],
+        trapTag: q.trapTag || "Conceptual_Recall",
+        optionDistractors: Array.isArray(q.optionDistractors) ? q.optionDistractors : [],
+      }
+    }));
   } catch (aiErr: any) {
     console.warn("[Quiz Service] Quiz AI notice, using pedagogical fallback:", aiErr?.message || aiErr);
     const targetSubj = subject || "Science";
@@ -243,7 +341,31 @@ export async function generateDynamicQuiz(params: GenerateQuizParams): Promise<Q
         theoryTested: "Governing Conservation & Thermodynamic Axioms",
         calculationFormula: "Theoretical check",
         cognitiveCategory: "Theoretical Core",
-        difficulty: chosenDifficulty
+        difficulty: chosenDifficulty,
+        idealTimeSeconds: 45,
+        trapTag: "Equilibrium_Boundary_Check",
+        cognitiveSkill: "Conceptual_Understanding",
+        interChapterLinkage: ["Fundamental Principles"],
+        distractorLogics: [
+          { optionIndex: 0, isCorrect: true, logic: "Correct: Conservation of matter/energy governs physical reactions." },
+          { optionIndex: 1, isCorrect: false, logic: "Trap: Confusing linear proportionality with absolute laws." },
+          { optionIndex: 2, isCorrect: false, logic: "Trap: Assuming static state instead of dynamic equilibrium." },
+          { optionIndex: 3, isCorrect: false, logic: "Trap: Violates the 1st law of thermodynamics." }
+        ],
+        metadata: {
+          hierarchy: { subject: targetSubj, chapter: chosenTopicsList[0] || targetSubj, subtopic: "Core Principles" },
+          cognitiveSkill: "Conceptual_Understanding",
+          difficultyLevel: "Level_1 (Board)",
+          idealTimeSeconds: 45,
+          interChapterLinkage: ["Fundamental Principles"],
+          trapTag: "Equilibrium_Boundary_Check",
+          optionDistractors: [
+            { optionIndex: 0, isCorrect: true, logic: "Correct: Conservation of matter/energy governs physical reactions." },
+            { optionIndex: 1, isCorrect: false, logic: "Trap: Confusing linear proportionality with absolute laws." },
+            { optionIndex: 2, isCorrect: false, logic: "Trap: Assuming static state instead of dynamic equilibrium." },
+            { optionIndex: 3, isCorrect: false, logic: "Trap: Violates the 1st law of thermodynamics." }
+          ]
+        }
       },
       {
         id: "q_fallback_2",
@@ -260,7 +382,31 @@ export async function generateDynamicQuiz(params: GenerateQuizParams): Promise<Q
         theoryTested: "Standardized Units & Calculations",
         calculationFormula: "SI Unit Homogeneity check",
         cognitiveCategory: "Calculations & Solving",
-        difficulty: chosenDifficulty
+        difficulty: chosenDifficulty,
+        idealTimeSeconds: 45,
+        trapTag: "Unit_Conversion_Miss",
+        cognitiveSkill: "Formula_Application",
+        interChapterLinkage: ["Units and Measurements"],
+        distractorLogics: [
+          { optionIndex: 0, isCorrect: true, logic: "Correct: SI unit consistency is mandatory in all scientific equations." },
+          { optionIndex: 1, isCorrect: false, logic: "Trap: Units must never be omitted regardless of number scale." },
+          { optionIndex: 2, isCorrect: false, logic: "Trap: Omitting units in intermediate steps leads to calculation slips." },
+          { optionIndex: 3, isCorrect: false, logic: "Trap: Arguments of transcendental functions must be dimensionless." }
+        ],
+        metadata: {
+          hierarchy: { subject: targetSubj, chapter: chosenTopicsList[0] || targetSubj, subtopic: "Dimensional Analysis" },
+          cognitiveSkill: "Formula_Application",
+          difficultyLevel: "Level_1 (Board)",
+          idealTimeSeconds: 45,
+          interChapterLinkage: ["Units and Measurements"],
+          trapTag: "Unit_Conversion_Miss",
+          optionDistractors: [
+            { optionIndex: 0, isCorrect: true, logic: "Correct: SI unit consistency is mandatory in all scientific equations." },
+            { optionIndex: 1, isCorrect: false, logic: "Trap: Units must never be omitted regardless of number scale." },
+            { optionIndex: 2, isCorrect: false, logic: "Trap: Omitting units in intermediate steps leads to calculation slips." },
+            { optionIndex: 3, isCorrect: false, logic: "Trap: Arguments of transcendental functions must be dimensionless." }
+          ]
+        }
       }
     ];
   }
