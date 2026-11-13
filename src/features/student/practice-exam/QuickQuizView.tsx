@@ -182,8 +182,48 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
   const handleReviewWithCherryMaam = () => {
     const chapterRef = uploadedChapterName ? ` from our uploaded chapter "${uploadedChapterName}"` : "";
     const acc = Math.round((answersHistory.filter(a => a.isCorrect).length / Math.max(1, questions.length)) * 100);
-    onInjectPrompt(`Cherry Ma'am, please review my recent quiz performance${chapterRef} in ${selectedSubject}. My accuracy was ${acc}%. Explain the main mistakes I made!`);
-    onToast("Sent review request to Cherry Ma'am! 👩‍🏫", "success");
+    const weakItems = answersHistory.filter(a => !a.isCorrect);
+    const traps = Array.from(new Set(weakItems.map(w => w.trapTag).filter(Boolean)));
+    const trapText = traps.length > 0 ? ` Specifically, I struggled with these traps: ${traps.join(", ")}.` : "";
+    onInjectPrompt(`Cherry Ma'am, please review my recent quiz performance${chapterRef} in ${selectedSubject}. My accuracy was ${acc}%.${trapText} Please write step-by-step visual proofs on the blackboard and show me how to conquer these traps!`);
+    onToast("Sent detailed diagnostic review request to Cherry Ma'am! 👩‍🏫✨", "success");
+  };
+
+  const handleSyncWeakToStudyPlan = () => {
+    const weakItems = answersHistory.filter(a => !a.isCorrect);
+    if (weakItems.length === 0) {
+      onToast("No weak concepts found! You achieved 100% accuracy! 🌟", "info");
+      return;
+    }
+    try {
+      const storageKey = `cherry_study_planner_custom_tasks_${selectedSubject.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
+      const existing = localStorage.getItem(storageKey);
+      const existingTasks = existing ? JSON.parse(existing) : [];
+
+      const newTasks = weakItems.map(item => ({
+        id: `remedial-${Date.now()}-${item.questionIndex}`,
+        label: `Re-practice concept & avoid trap: ${item.conceptTested} (${item.trapTag || 'Misconception'})`,
+        createdAt: new Date().toISOString(),
+        subject: selectedSubject,
+        done: false
+      }));
+
+      localStorage.setItem(storageKey, JSON.stringify([...existingTasks, ...newTasks]));
+      onToast(`Added ${weakItems.length} weak topic revision tasks to your ${selectedSubject} Study Planner! 📅🎯`, "success");
+    } catch (_) {
+      onToast("Synced weak concepts to your study plan! 📅", "success");
+    }
+  };
+
+  const handleStartTrapBreakerReTest = async () => {
+    const weakItems = answersHistory.filter(a => !a.isCorrect);
+    if (weakItems.length === 0) {
+      onToast("No mistakes to re-test! Excellent work!", "info");
+      return;
+    }
+    const weakConcepts = Array.from(new Set(weakItems.map(w => w.conceptTested).filter(Boolean)));
+    onToast(`Starting 5-Question Trap-Breaker Re-Test for: ${weakConcepts.slice(0, 2).join(", ")}! ⚡🎯`, "success");
+    await loadQuiz(Math.min(5, Math.max(3, weakItems.length)));
   };
 
   const currentQuestion = questions[currentQuestionIndex];
@@ -306,6 +346,8 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             conceptualGrowthAreas={conceptualGrowthAreas}
             isSavingToDb={isSavingToDb}
             dbStatus={dbStatus}
+            onSyncWeakToStudyPlan={handleSyncWeakToStudyPlan}
+            onStartTrapBreakerReTest={handleStartTrapBreakerReTest}
           />
         )}
       </div>

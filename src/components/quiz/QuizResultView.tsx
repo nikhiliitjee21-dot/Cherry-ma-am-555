@@ -4,7 +4,7 @@
  */
 import React from "react";
 import { motion } from "motion/react";
-import { Award, Zap, Flame, Brain } from "lucide-react";
+import { Award, Zap, Flame, Brain, CalendarPlus, RotateCcw, ArrowRight } from "lucide-react";
 import { BattleRoomData } from "../../services/battleRoomService";
 import {
   QuizQuestion,
@@ -35,6 +35,8 @@ interface QuizResultViewProps {
   conceptualGrowthAreas: Array<{ concept: string; category: string; explanation?: string }>;
   isSavingToDb: boolean;
   dbStatus: "idle" | "saved" | "failed";
+  onSyncWeakToStudyPlan?: () => void;
+  onStartTrapBreakerReTest?: () => void;
 }
 
 export const QuizResultView: React.FC<QuizResultViewProps> = ({
@@ -53,7 +55,9 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
   conceptualStrengths,
   conceptualGrowthAreas,
   isSavingToDb,
-  dbStatus
+  dbStatus,
+  onSyncWeakToStudyPlan,
+  onStartTrapBreakerReTest
 }) => {
   const correctCount = answersHistory.filter(h => h.isCorrect).length;
   const accuracy = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
@@ -123,6 +127,66 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
         totalQuestions={questions.length}
         subject={selectedSubject}
       />
+
+      {/* 2.7 CLOSED-LOOP MASTERY & REMEDIAL ACTIONS */}
+      {answersHistory.some((h) => !h.isCorrect) && (
+        <div className="bg-gradient-to-r from-indigo-50/90 via-purple-50/70 to-indigo-50/90 border border-indigo-200/80 p-3.5 sm:p-4 rounded-2xl space-y-2.5 text-left">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-xl bg-[#796AEF] text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
+              🎯
+            </div>
+            <div>
+              <h6 className="text-xs sm:text-[13px] font-bold text-slate-900 tracking-tight">
+                Mastery Closed-Loop: Turn Weak Spots into Strengths
+              </h6>
+              <p className="text-[11px] text-slate-600 font-medium">
+                {answersHistory.filter((h) => !h.isCorrect).length} question
+                {answersHistory.filter((h) => !h.isCorrect).length > 1 ? "s" : ""} had concept gaps or traps.
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            {onStartTrapBreakerReTest && (
+              <button
+                type="button"
+                onClick={onStartTrapBreakerReTest}
+                className="p-3 rounded-xl bg-[#796AEF] hover:bg-[#6858E0] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+              >
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="w-4 h-4 text-amber-300" />
+                  <div className="text-left">
+                    <span className="block leading-tight">Start Trap-Breaker Re-Test ⚡</span>
+                    <span className="text-[10px] text-indigo-100 font-normal">
+                      Re-drill missed concepts & traps
+                    </span>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </button>
+            )}
+
+            {onSyncWeakToStudyPlan && (
+              <button
+                type="button"
+                onClick={onSyncWeakToStudyPlan}
+                className="p-3 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-slate-800 text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+              >
+                <div className="flex items-center gap-2">
+                  <CalendarPlus className="w-4 h-4 text-emerald-600" />
+                  <div className="text-left">
+                    <span className="block leading-tight">Add to Study Planner 📅</span>
+                    <span className="text-[10px] text-slate-500 font-normal">
+                      Auto-schedule revision routine
+                    </span>
+                  </div>
+                </div>
+                <ArrowRight className="w-4 h-4 shrink-0 text-slate-400" />
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* 3. ONE-CLICK BLINDSPOT REVIEW WITH CHERRY MA'AM */}
       {groupBlindspots.length > 0 && (
