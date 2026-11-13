@@ -23,6 +23,7 @@ export interface PreClassTopicBannerProps {
   syllabusChapterReadyText: string;
   directStudyTitleText: string;
   liveVoice1on1ClassText: string;
+  detectedSubject?: string;
   onOpenPYQReports?: () => void;
   onSelectPrompt?: (promptText: string) => void;
 }
@@ -39,6 +40,7 @@ export const PreClassTopicBanner: React.FC<PreClassTopicBannerProps> = ({
   syllabusChapterReadyText,
   directStudyTitleText,
   liveVoice1on1ClassText,
+  detectedSubject,
   onOpenPYQReports,
   onSelectPrompt,
 }) => {
@@ -266,7 +268,8 @@ export const PreClassTopicBanner: React.FC<PreClassTopicBannerProps> = ({
     );
   }
 
-  if (isOpenBoard) {
+  if (isOpenBoard || !hasActiveDocument) {
+    const displayTitle = detectedSubject ? `${detectedSubject} • ${directStudyTitleText}` : directStudyTitleText;
     return (
       <div
         className={`p-4 rounded-2xl border flex flex-col gap-3 animate-fade-in ${
@@ -282,7 +285,7 @@ export const PreClassTopicBanner: React.FC<PreClassTopicBannerProps> = ({
             </div>
             <div className="text-left truncate">
               <p className="text-[10px] font-sans uppercase font-bold tracking-wider text-[#796AEF]">
-                {directStudyTitleText}
+                {displayTitle}
               </p>
               <p className="text-sm font-sans font-black truncate">
                 {liveVoice1on1ClassText}
@@ -290,7 +293,7 @@ export const PreClassTopicBanner: React.FC<PreClassTopicBannerProps> = ({
             </div>
           </div>
           <span className="shrink-0 text-[10.5px] font-sans px-2.5 py-1 rounded-lg bg-[#796AEF]/20 text-[#796AEF] font-bold">
-            ⚡ Open Board
+            ⚡ 1-on-1 Tuition
           </span>
         </div>
 

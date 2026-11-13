@@ -93,6 +93,7 @@ export const PreClassClassroomHub: React.FC<PreClassClassroomHubProps> = ({
         syllabusChapterReadyText={translate("syllabusChapterReady") || "Syllabus Chapter Ready • Class Not Started"}
         directStudyTitleText={translate("directStudyTitle") || "Direct Study: Live Blackboard"}
         liveVoice1on1ClassText={translate("liveVoice1on1Class") || "Live Voice 1-on-1 Class with Cherry Ma'am"}
+        detectedSubject={detectedSubject}
         onOpenPYQReports={onOpenPYQReports}
         onSelectPrompt={onSelectPrompt}
       />
@@ -129,6 +130,8 @@ export const PreClassClassroomHub: React.FC<PreClassClassroomHubProps> = ({
                 ? "SOLVE 10-YEAR PYQ WITH CHERRY"
                 : activeDocumentMode === "doubt"
                 ? "SOLVE DOUBTS WITH CHERRY"
+                : !hasActiveDocument
+                ? "START 1-ON-1 CLASS"
                 : (translate("startClass") || "START CLASS")}{" "}
               <span className="animate-[bounce_1s_infinite]">
                 {activeDocumentMode === "mistake"

@@ -235,14 +235,14 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({
               activeTopicIndex={activeTopicIndex}
               topicBoardsContent={topicBoardsContent}
               onSyncBoardContent={handleSyncBoardContent}
-              detectedSubject={activeDocument?.detectedSubject}
+              detectedSubject={activeDocument?.detectedSubject || studentSubject || "Science"}
               isPaused={isPaused}
               onTogglePause={togglePauseTeaching}
               pauseTeaching={pauseTeaching}
               resumeTeaching={resumeTeaching}
               speechSpeed={speechSpeed}
               mediumOfLearning={studentMedium}
-              isOpenBoard={activeDocument?.mode === "open_board"}
+              isOpenBoard={activeDocument?.mode === "open_board" || !activeDocument}
               activeDocumentMode={activeDocument?.mode}
               onOpenPYQReports={pyq.openHub}
               onPrevTopic={handlePrevTopic}

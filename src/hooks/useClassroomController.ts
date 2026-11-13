@@ -140,12 +140,12 @@ export function useClassroomController({
     subject: studentDetails.subject,
     activeTopicIndex,
     sessionId,
-    mode: activeDocument?.mode,
+    mode: activeDocument ? activeDocument.mode : "open_board",
     topicTitle: (activeDocument?.filename || "")
       .replace(/^YouTube:\s*/i, "")
       .replace(/\s*\(ID:\s*[a-zA-Z0-9_-]{11}\)/gi, "")
       .replace(/\.md$/, "")
-      .trim() || (activeDocument as any)?.detectedChapter || (activeDocument as any)?.detectedTitle,
+      .trim() || (activeDocument as any)?.detectedChapter || (activeDocument as any)?.detectedTitle || "Live Discussion",
   });
 
   // 2. Classroom Topic Navigation Sub-Hook
