@@ -37,6 +37,12 @@ interface QuizConfigViewProps {
   sessionId?: string | null;
   onToast?: (text: string, type: "success" | "info" | "error") => void;
   onBackToHub?: () => void;
+  customTopicChips?: string[];
+  onAddCustomTopic?: (topic: string) => void;
+  onRemoveCustomTopic?: (topic: string) => void;
+  subjectSuggestions?: string[];
+  plannerTasksCount?: number;
+  activeDayPlan?: any;
 }
 
 export const QuizConfigView: React.FC<QuizConfigViewProps> = ({
@@ -67,7 +73,13 @@ export const QuizConfigView: React.FC<QuizConfigViewProps> = ({
   onClearUploadedChapter,
   sessionId,
   onToast,
-  onBackToHub
+  onBackToHub,
+  customTopicChips = [],
+  onAddCustomTopic,
+  onRemoveCustomTopic,
+  subjectSuggestions = [],
+  plannerTasksCount = 0,
+  activeDayPlan
 }) => {
   const [currentStep, setCurrentStep] = useState<QuizWizardStep>(1);
 
@@ -127,6 +139,12 @@ export const QuizConfigView: React.FC<QuizConfigViewProps> = ({
             onClearUploadedChapter={onClearUploadedChapter}
             sessionId={sessionId}
             onToast={onToast}
+            customTopicChips={customTopicChips}
+            onAddCustomTopic={onAddCustomTopic}
+            onRemoveCustomTopic={onRemoveCustomTopic}
+            subjectSuggestions={subjectSuggestions}
+            plannerTasksCount={plannerTasksCount}
+            activeDayPlan={activeDayPlan}
           />
 
           <div className="grid grid-cols-2 gap-2 pt-1">

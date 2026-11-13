@@ -84,7 +84,13 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
     uploadedChapterName,
     uploadedMarkdown,
     handleChapterUploaded,
-    handleClearUploadedChapter
+    handleClearUploadedChapter,
+    customTopicChips,
+    handleAddCustomTopic,
+    handleRemoveCustomTopic,
+    subjectSuggestions,
+    plannerTasksCount,
+    activeDayPlan
   } = useQuizSetupTopics({
     subject,
     topics,
@@ -249,6 +255,12 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             uploadedChapterName={uploadedChapterName}
             handleClearUploadedChapter={handleClearUploadedChapter}
             sessionId={sessionId}
+            customTopicChips={customTopicChips}
+            onAddCustomTopic={handleAddCustomTopic}
+            onRemoveCustomTopic={handleRemoveCustomTopic}
+            subjectSuggestions={subjectSuggestions}
+            plannerTasksCount={plannerTasksCount}
+            activeDayPlan={activeDayPlan}
           />
         ) : !isQuizCompleted && currentQuestion ? (
           <QuizActiveQuestionView

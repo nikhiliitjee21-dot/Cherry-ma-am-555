@@ -133,6 +133,9 @@ export interface ExtractedTopicItem {
   boardSnippet: string;
   formulas: string[];
   isCurrent: boolean;
+  sourceCategory?: "syllabus" | "custom_chip" | "study_plan" | "uploaded";
+  badge?: string;
+  isCompletedInPlan?: boolean;
 }
 
 export interface QuickQuizViewProps {

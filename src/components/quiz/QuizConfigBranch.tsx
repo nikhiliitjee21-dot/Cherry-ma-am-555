@@ -46,6 +46,12 @@ export interface QuizConfigBranchProps {
   uploadedChapterName?: string | null;
   handleClearUploadedChapter?: () => void;
   sessionId?: string | null;
+  customTopicChips?: string[];
+  onAddCustomTopic?: (topic: string) => void;
+  onRemoveCustomTopic?: (topic: string) => void;
+  subjectSuggestions?: string[];
+  plannerTasksCount?: number;
+  activeDayPlan?: any;
 }
 
 export const QuizConfigBranch: React.FC<QuizConfigBranchProps> = ({
@@ -82,6 +88,12 @@ export const QuizConfigBranch: React.FC<QuizConfigBranchProps> = ({
   uploadedChapterName,
   handleClearUploadedChapter,
   sessionId,
+  customTopicChips = [],
+  onAddCustomTopic,
+  onRemoveCustomTopic,
+  subjectSuggestions = [],
+  plannerTasksCount = 0,
+  activeDayPlan
 }) => {
   if (quizHubMode === "battle") {
     return (
@@ -151,6 +163,12 @@ export const QuizConfigBranch: React.FC<QuizConfigBranchProps> = ({
       sessionId={sessionId}
       onToast={onToast}
       onBackToHub={() => setIsSoloSetupActive(false)}
+      customTopicChips={customTopicChips}
+      onAddCustomTopic={onAddCustomTopic}
+      onRemoveCustomTopic={onRemoveCustomTopic}
+      subjectSuggestions={subjectSuggestions}
+      plannerTasksCount={plannerTasksCount}
+      activeDayPlan={activeDayPlan}
     />
   );
 };
