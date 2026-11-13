@@ -9,7 +9,7 @@ interface UseClassroomSessionEndProps {
   setSessionId: (id: string | null) => void;
   user: any;
   state: string;
-  connect: () => void;
+  connect: (overrideSessionId?: string) => void;
   disconnect: () => void;
   customBoardContent: string;
   setCustomBoardContent: Dispatch<SetStateAction<string>>;
@@ -242,11 +242,12 @@ export function useClassroomSessionEnd({
       hasManuallyEndedRef.current = false;
       setUploadedButWaitingWakeup(false);
       setTeachingPhase?.("intro");
-      if (!sessionId) {
-        const fallbackSessionId = "session_" + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
-        setSessionId(fallbackSessionId);
+      let activeSid = sessionId;
+      if (!activeSid || activeSid === "default") {
+        activeSid = "session_" + Math.random().toString(36).substring(2, 11) + Date.now().toString(36);
+        setSessionId(activeSid);
       }
-      connect();
+      connect(activeSid);
     } else {
       hasManuallyEndedRef.current = true;
       handleEndAndArchiveSession(sessionId);

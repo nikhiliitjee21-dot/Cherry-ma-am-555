@@ -1,6 +1,6 @@
 import { WebSocketServer, WebSocket } from "ws";
 import { resolveApiKey, getAiClient } from "../config/gemini";
-import { getOrCreateSession } from "../state/sessionStore";
+import { getOrCreateSession, activeDocument as globalActiveDoc } from "../state/sessionStore";
 import { sliceMarkdownToTopics } from "../state/explainerTopicPartitioner";
 import { buildCherrySystemInstruction } from "./cherry/cherryPrompts";
 import { cherryToolDeclarations } from "./cherry/cherryTools";
@@ -52,6 +52,9 @@ export function attachCherrySocket(wss: WebSocketServer): void {
         whiteboardNotes: "",
         activeTopicIndex: 0,
       };
+    } else if (!sessionState.activeDocument && globalActiveDoc) {
+      sessionState.activeDocument = globalActiveDoc;
+      console.log(`[WS Server] Hydrated activeDocument from global memory store ("${globalActiveDoc.filename}")!`);
     } else if (!sessionState.activeDocument && topicParam && !/^(Live_Discussion|Direct Study)$/i.test(topicParam)) {
       // Direct Study Instant Hydration:
       // When a student selects "Light" or types a custom topic, guarantees the server has the exact

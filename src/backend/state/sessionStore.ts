@@ -127,7 +127,7 @@ export function getOrCreateSession(sessionId?: string | null): SessionState {
     }
     state = {
       sessionId: sid,
-      activeDocument: null,
+      activeDocument: activeDocument ? { ...activeDocument } : null,
       activeSessionBackup: {
         history: [],
         teachingPhase: "intro",

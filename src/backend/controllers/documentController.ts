@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { resolveApiKey, generateContentWithRetry, sendApiError } from "../config/gemini";
-import { getOrCreateSession, getSession } from "../state/sessionStore";
+import { getOrCreateSession, getSession, setGlobalActiveDocument } from "../state/sessionStore";
 import {
   buildDocumentAnalysisPrompt,
   buildDocumentFallbackMarkdown,
@@ -144,6 +144,7 @@ export async function uploadDocumentHandler(req: Request, res: Response) {
       mode: isPodcastMode ? "podcast" : isSocraticMode ? "socratic" : isMistakeMode ? "mistake" : isDoubtMode ? "doubt" : isCheatSheetMode ? "cheatsheet" : isPYQMode ? "pyq" : "explain",
       detectedSubject: normalizedSubject,
     };
+    setGlobalActiveDocument(sessionState.activeDocument);
 
     sessionState.activeSessionBackup = {
       history: [],
@@ -198,6 +199,7 @@ export function setActiveDocumentHandler(req: Request, res: Response) {
   const { sessionId, activeDocument: clientDoc, resetSession } = req.body;
   const sessionState = getOrCreateSession(sessionId);
   sessionState.activeDocument = clientDoc;
+  setGlobalActiveDocument(clientDoc || null);
   if (resetSession || (clientDoc && clientDoc.mode === "open_board")) {
     sessionState.activeSessionBackup = {
       history: [],
@@ -227,5 +229,6 @@ export function clearDocumentHandler(req: Request, res: Response) {
       };
     }
   }
+  setGlobalActiveDocument(null);
   return res.json({ success: true });
 }

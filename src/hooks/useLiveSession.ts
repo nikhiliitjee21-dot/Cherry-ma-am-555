@@ -40,6 +40,8 @@ export function useLiveSession({
   const updateWhiteboardRef = useRef(onUpdateWhiteboard);
   const lastActiveTopicIndexRef = useRef<number | undefined>(activeTopicIndex);
   const lastSyncedTopicIndexRef = useRef<number | undefined>(activeTopicIndex);
+  const sessionIdRef = useRef(sessionId);
+  useEffect(() => { sessionIdRef.current = sessionId; }, [sessionId]);
 
   useEffect(() => {
     nextTopicRef.current = onNextTopic;
@@ -137,10 +139,14 @@ export function useLiveSession({
     [onThemeChange, onToast, stopPlayback, onTeachingPhaseChange, activeTopicIndex, mode]
   );
 
-  const connectSession = async () => {
+  const connectSession = async (overrideSessionId?: string) => {
     if (isConnectingRef.current) return;
     if (sessionStateRef.current !== "disconnected" && sessionStateRef.current !== "error") return;
     if (wsClientRef.current?.isOpen) return;
+
+    if (overrideSessionId) {
+      sessionIdRef.current = overrideSessionId;
+    }
 
     isConnectingRef.current = true;
     setSessionState("connecting");
@@ -171,7 +177,7 @@ export function useLiveSession({
           studentName,
           subject,
           activeTopicIndex,
-          sessionId,
+          sessionId: overrideSessionId || sessionIdRef.current || sessionId,
           mode,
           topicTitle,
         }),
