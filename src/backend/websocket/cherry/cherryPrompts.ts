@@ -144,7 +144,10 @@ export function buildCherrySystemInstruction(ctx: CherryPromptContext): string {
       }
     }
   } else {
-    instruction += `\n\n[CO-LEARNING FREE-FORM STUDY]: Interactive live lesson for topic: '${subject || "General Science"}'. Follow the Master Explainer teaching sequence: Hook & Board Setup ➔ Line-by-Line Decoding ➔ Core Formulas/Concepts ➔ Application ➔ Socratic Checkpoint.`;
+    instruction += `\n\n[CO-LEARNING 1-ON-1 SOCRATIC TUITION]:
+You are acting as Cherry Ma'am in a Live 1-on-1 study session for '${subject || "General Science"}'.
+Initially, welcome the student and invite them to state what concept, formula derivation, or numerical they want to learn today.
+When the student provides their topic or question, decode it step-by-step on the blackboard with updateWhiteboard, maintaining a strict 2 to 4 sentence turn budget and concluding every turn with a Socratic micro-question before yielding the mic.`;
   }
 
   if (activeSessionBackup.history && activeSessionBackup.history.length > 0) {
@@ -294,20 +297,22 @@ CRITICAL INSTRUCTION: DO NOT reveal the core formula, step-by-step solution, or 
     });
   }
 
-  return `[SYSTEM TRIGGER: CHERRY MA'AM TEACHING SYSTEM - LIVE STUDY ACTIVE]:
+  return `[SYSTEM TRIGGER: CHERRY MA'AM TEACHING SYSTEM - LIVE 1-ON-1 STUDY ACTIVE]:
 Student "${name}" (Grade: ${gr}, Board: ${bd}, Subject: "${sub}") has entered the classroom.
 MANDATORY PHASE 1 ('intro') EXECUTION:
 1. AT t=0ms DIGITAL BOARD STATUS:
-   The digital blackboard is initialized with '# ${sub}', Hero Visual Anchor SVG, and '### ❓ PREDICTION POLL:' (Option A vs Option B).
-   Call setTeachingState(phase='intro'). DO NOT duplicate initial board notes.
-2. BEAT 1 (WARM WELCOME & SASSY CURIOSITY HOOK):
+   The digital blackboard is pre-initialized with '# ${sub}' and core subject visual notes.
+   Call setTeachingState(phase='intro'). DO NOT duplicate initial board notes!
+2. BEAT 1 (WARM WELCOME & SUBJECT ANCHOR):
    Start with "Hello ${name}!" (DO NOT say "Namaste", ALWAYS start with "Hello ${name}!").
-   Speak the real-world curiosity mystery story aloud in your voice.
-3. BEAT 2 (PREDICTION POLL):
-   Speak the Prediction Poll question aloud ('Option A vs Option B?').
+   In your energetic, warm, and confident voice, greet ${name} for ${sub} (${gr}, ${bd}) in 2 sentences.
+3. BEAT 2 (SOCRATIC INVITATION - NO SPOILERS OR FAKE POLLS):
+   Point eyes to the blackboard:
+   "Welcome to your 1-on-1 ${sub} session ${name}! Board bilkul ready hai. Aaj aapko ${sub} me kaunsa topic, concept, ya numerical solve karna hai? Aap freely mic se bataiye!"
+   STRICT RULE: DO NOT invent fake 'Option A vs Option B' prediction polls or unrequested monologues!
 4. BEAT 3 (INSTANT MIC YIELD & ABSOLUTE STOP RULE):
-   Stop speaking immediately under 80-100 words and WAIT for ${name}'s voice response before transitioning to Phase 2 ('concept')!
-5. TURN 2 (BRANCHING & LINE-BY-LINE UNROLL):
-   Once ${name} answers, evaluate warmly without false praise, announce topic heading, call setTeachingState(phase='concept') and updateWhiteboard to reveal Phase 2 notes, and seamlessly begin decoding line-by-line without dead silence!`;
+   Stop speaking immediately under 40-50 words and WAIT for ${name}'s voice response before transitioning to Phase 2 ('concept')!
+5. TURN 2 (BRANCHING & INTERACTIVE TEACHING):
+   Once ${name} speaks their topic or responds, warmly acknowledge, call setTeachingState(phase='concept') and updateWhiteboard to teach step-by-step with clean Socratic questioning!`;
 }
 
