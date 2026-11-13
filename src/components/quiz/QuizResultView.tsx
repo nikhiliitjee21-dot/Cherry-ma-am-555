@@ -16,6 +16,7 @@ import {
 import { QuizPodiumBanner } from "./QuizPodiumBanner";
 import { QuizCognitiveBreakdown } from "./QuizCognitiveBreakdown";
 import { QuizSolutionsReview } from "./QuizSolutionsReview";
+import { QuizTimeAccuracyQuadrant } from "./QuizTimeAccuracyQuadrant";
 
 interface QuizResultViewProps {
   activeBattleRoom: BattleRoomData | null;
@@ -115,6 +116,13 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* 2.5 TIME-ACCURACY 4-QUADRANT DIAGNOSTIC & EXAM READINESS */}
+      <QuizTimeAccuracyQuadrant
+        answersHistory={answersHistory}
+        totalQuestions={questions.length}
+        subject={selectedSubject}
+      />
 
       {/* 3. ONE-CLICK BLINDSPOT REVIEW WITH CHERRY MA'AM */}
       {groupBlindspots.length > 0 && (
