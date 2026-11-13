@@ -28,6 +28,9 @@ export function useQuizEngine(props: UseQuizEngineProps) {
   const [docName, setDocName] = useState("");
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [confidence, setConfidence] = useState<"sure" | "guess">("sure");
+  const [numericalAnswer, setNumericalAnswer] = useState<string>("");
+  const questionStartTimeRef = useRef<number>(Date.now());
   const [isQuizCompleted, setIsQuizCompleted] = useState(false);
   const [streak, setStreak] = useState(0);
   const [timeLeft, setTimeLeft] = useState<number>(30);
@@ -35,6 +38,12 @@ export function useQuizEngine(props: UseQuizEngineProps) {
   const [answersHistory, setAnswersHistory] = useState<QuizAnswerHistoryItem[]>([]);
   const [isSavingToDb, setIsSavingToDb] = useState(false);
   const [dbStatus, setDbStatus] = useState<"idle" | "saved" | "failed">("idle");
+
+  useEffect(() => {
+    questionStartTimeRef.current = Date.now();
+    setConfidence("sure");
+    setNumericalAnswer("");
+  }, [currentQuestionIndex]);
 
   // Auto-sync synchronized questions from activeBattleRoom to eliminate peer desync
   useEffect(() => {
@@ -170,7 +179,26 @@ export function useQuizEngine(props: UseQuizEngineProps) {
 
   const processAnswerAndAdvance = (chosenIdx: number) => {
     const currentQ = questions[currentQuestionIndex];
-    const isCorrect = chosenIdx === currentQ.correctAnswer;
+    if (!currentQ) return;
+
+    let actualChosenIdx = chosenIdx;
+
+    // Check if numerical answer was provided
+    if (currentQ.questionType === "numerical" && numericalAnswer.trim()) {
+      const parsedNum = parseFloat(numericalAnswer.trim());
+      const correctStr = currentQ.options[currentQ.correctAnswer] || String(currentQ.correctAnswer);
+      const expectedNum = parseFloat(correctStr);
+      if (!isNaN(parsedNum) && !isNaN(expectedNum)) {
+        const isNear = Math.abs(parsedNum - expectedNum) <= Math.max(0.1, Math.abs(expectedNum) * 0.02);
+        actualChosenIdx = isNear ? currentQ.correctAnswer : -1;
+      }
+    }
+
+    const isCorrect = actualChosenIdx === currentQ.correctAnswer;
+    const timeSpentSeconds = Math.max(1, Math.round((Date.now() - questionStartTimeRef.current) / 1000));
+    const idealTimeSeconds = currentQ.idealTimeSeconds || currentQ.metadata?.idealTimeSeconds || 60;
+    const isFast = timeSpentSeconds <= idealTimeSeconds;
+
     let pointsEarned = 0;
     let speedBonus = 0;
     let streakBonus = 0;
@@ -192,17 +220,41 @@ export function useQuizEngine(props: UseQuizEngineProps) {
       setScorePopup(null);
     }
 
+    // Option distractor reasoning
+    let chosenDistractorReason: string | undefined;
+    if (!isCorrect && actualChosenIdx >= 0) {
+      const distractor = (currentQ.distractorLogics || currentQ.metadata?.optionDistractors)?.find(
+        (d: any) => d.optionIndex === actualChosenIdx
+      );
+      chosenDistractorReason = distractor?.logic || "Misconception in formula application or calculation check";
+    }
+
+    // 4-Quadrant telemetry classification
+    let quadrant: "mastery" | "speed_gap" | "silly_mistake" | "concept_gap";
+    if (isCorrect) {
+      quadrant = isFast ? "mastery" : "speed_gap";
+    } else {
+      quadrant = (confidence === "guess" || isFast) ? "silly_mistake" : "concept_gap";
+    }
+
     const updatedHistory: QuizAnswerHistoryItem[] = [
       ...answersHistory,
       {
         questionIndex: currentQuestionIndex,
-        selectedOption: chosenIdx,
+        selectedOption: actualChosenIdx,
         isCorrect,
         conceptTested: currentQ.conceptTested || "Topic Mastery",
         theoryTested: currentQ.theoryTested || "Theoretical Core",
         calculationFormula: currentQ.calculationFormula || "None",
         cognitiveCategory: currentQ.cognitiveCategory || "Theoretical Core",
-        difficulty: currentQ.difficulty || "Medium"
+        difficulty: currentQ.difficulty || "Medium",
+        timeSpentSeconds,
+        idealTimeSeconds,
+        trapTag: currentQ.trapTag || currentQ.metadata?.trapTag || "Conceptual_Recall",
+        cognitiveSkill: currentQ.cognitiveSkill || currentQ.metadata?.cognitiveSkill || "Conceptual_Understanding",
+        chosenDistractorReason,
+        confidence,
+        quadrant
       }
     ];
     setAnswersHistory(updatedHistory);
@@ -271,6 +323,10 @@ export function useQuizEngine(props: UseQuizEngineProps) {
     currentQuestionIndex,
     selectedOption,
     setSelectedOption,
+    confidence,
+    setConfidence,
+    numericalAnswer,
+    setNumericalAnswer,
     isQuizCompleted,
     streak,
     timeLeft,

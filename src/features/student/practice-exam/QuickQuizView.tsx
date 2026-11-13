@@ -106,6 +106,10 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
     currentQuestionIndex,
     selectedOption,
     setSelectedOption,
+    confidence,
+    setConfidence,
+    numericalAnswer,
+    setNumericalAnswer,
     isQuizCompleted,
     streak,
     timeLeft,
@@ -276,6 +280,10 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             handleSelectOption={(idx) => setSelectedOption(idx)}
             handleManualNext={handleManualNext}
             handleVoiceQuizRequest={handleVoiceQuizRequest}
+            confidence={confidence}
+            setConfidence={setConfidence}
+            numericalAnswer={numericalAnswer}
+            setNumericalAnswer={setNumericalAnswer}
           />
         ) : (
           <QuizResultView
