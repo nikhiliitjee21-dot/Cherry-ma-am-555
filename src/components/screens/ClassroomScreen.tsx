@@ -196,52 +196,7 @@ export const ClassroomScreen: React.FC<ClassroomScreenProps> = ({
             isFullScreenBoard ? "p-0" : "p-3 md:p-6"
           }`}
         >
-          {uploadedButWaitingWakeup ? (
-            <ClassroomBoard
-              latestSpeech=""
-              state={state}
-              primaryColor={activeColors.primary}
-              accentColor={activeColors.accent}
-              onClearBoard={() => {
-                setDialogueHistory([]);
-                setCustomBoardContent("");
-                setTopicBoardsContent({});
-              }}
-              onSelectPrompt={handleSelectPrompt}
-              overrideBlank={true}
-              activeDocumentText={activeDocument?.markdown || ""}
-              hasActiveDocument={!!activeDocument}
-              studentAskedForWritingOrDrawing={studentAskedForWritingOrDrawing}
-              isFullScreen={isFullScreenBoard}
-              onToggleFullScreen={() => setIsFullScreenBoard(!isFullScreenBoard)}
-              cherryVolume={cherryVolume} userVolume={userVolume}
-              onOpenSyllabus={handleReturnToDesk}
-              onWakeUp={handlePowerToggle}
-              teachingPhase={teachingPhase}
-              customBoardContent={customBoardContent}
-              onSaveSnapshot={handleManualSaveSnapshot}
-              topics={topics}
-              activeTopicIndex={activeTopicIndex}
-              topicBoardsContent={topicBoardsContent}
-              onSyncBoardContent={handleSyncBoardContent}
-              detectedSubject={activeDocument?.detectedSubject}
-              isPaused={isPaused}
-              onTogglePause={togglePauseTeaching}
-              pauseTeaching={pauseTeaching}
-              resumeTeaching={resumeTeaching}
-              speechSpeed={speechSpeed}
-              mediumOfLearning={studentMedium}
-              isOpenBoard={activeDocument?.mode === "open_board"}
-              activeDocumentMode={activeDocument?.mode}
-              onOpenPYQReports={pyq.openHub}
-              onPrevTopic={handlePrevTopic}
-              onNextTopic={handleNextTopic}
-              isNotebook={activeColors.isNotebook}
-              choreographyStyle={choreographyStyle}
-              onToggleChoreographyStyle={onToggleChoreographyStyle}
-              getAudioClock={getAudioClock}
-            />
-          ) : state === "connecting" && dialogueHistory.length === 0 && !customBoardContent && (!topics || topics.length === 0) && !activeDocument ? (
+          {state === "connecting" && dialogueHistory.length === 0 && !customBoardContent && (!topics || topics.length === 0) && !activeDocument ? (
             <div className={`flex-1 flex flex-col items-center justify-center text-center p-6 space-y-2 m-1.5 rounded-lg min-h-[220px] ${
               activeColors.isNotebook
                 ? "bg-[#FDFBF7] notebook-paper-board border border-amber-900/10 text-blue-950"

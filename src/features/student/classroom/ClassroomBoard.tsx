@@ -163,7 +163,7 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
           className={`flex-1 overflow-y-auto ${getBoardInnerPaddingClasses(isNotebook)} flex flex-col items-center ${
             state === "disconnected" && !isClassCompleted
               ? "justify-start"
-              : effectiveBoardContent || hasActiveDocument || (activeDocumentText && !overrideBlank) || (topics && topics.length > 0)
+              : effectiveBoardContent || hasActiveDocument || activeDocumentText || (topics && topics.length > 0)
                 ? "justify-start"
                 : "justify-center"
           } select-text scrollbar-thin scrollbar-thumb-slate-300 scrollbar-track-transparent w-full touch-pan-y`}
@@ -379,13 +379,6 @@ export const ClassroomBoard: React.FC<ClassroomBoardProps> = ({
               </div>
             ) : state === "connecting" && !effectiveBoardContent ? (
               <BoardConnectingState isLightBg={isLightBg} />
-            ) : overrideBlank ? (
-              <div className="text-[#4A4E5A]/50 py-10 space-y-3 text-center animate-pulse">
-                <span className="text-2xl">⚡</span>
-                <p className="font-sans text-[11px] uppercase tracking-widest font-bold">
-                  {translate("wakeCherryMaam") || "Cherry is ready. Waiting for 'Wake Up' click..."}
-                </p>
-              </div>
             ) : (
               <PreClassClassroomHub
                 state={state}

@@ -9,7 +9,7 @@
  */
 
 import React from "react";
-import { Sparkles, AlertCircle, Trophy, Lightbulb } from "lucide-react";
+import { Sparkles, AlertCircle, Trophy, Lightbulb, BookOpen } from "lucide-react";
 
 export interface PreClassTopicBannerProps {
   hasActiveDocument: boolean;
@@ -213,8 +213,57 @@ export const PreClassTopicBanner: React.FC<PreClassTopicBannerProps> = ({
       );
     }
 
-    // Standard Syllabus Chapter Ready banner removed per user request
-    return null;
+    return (
+      <div
+        className={`p-4 rounded-2xl border flex flex-col gap-3 animate-fade-in ${
+          isLightBg
+            ? "bg-indigo-50/70 border-indigo-200/90 text-[#1E293B]"
+            : "bg-[#796AEF]/15 border-[#796AEF]/30 text-white"
+        }`}
+      >
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#796AEF]/20 flex items-center justify-center shrink-0 text-[#796AEF]">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div className="text-left truncate">
+              <p className="text-[10px] font-sans uppercase font-bold tracking-wider text-[#796AEF] flex items-center gap-1.5">
+                <span>📚</span>
+                <span>{syllabusChapterReadyText || "Syllabus Chapter Ready • Class Not Started"}</span>
+              </p>
+              <p className="text-sm font-sans font-black truncate">{cleanedTopic || "Uploaded Course Document"}</p>
+            </div>
+          </div>
+          <span className="shrink-0 text-[10.5px] font-sans px-2.5 py-1 rounded-lg bg-[#796AEF]/20 text-[#796AEF] font-bold border border-[#796AEF]/30">
+            {totalTopicsCount > 1 ? `${totalTopicsCount} Parts` : "📖 Complete Chapter"}
+          </span>
+        </div>
+
+        {onSelectPrompt && (
+          <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#796AEF]/15">
+            {[
+              "Line-by-line concept decode karein ✍️",
+              "Is topic ke core formulas samjhaiye 📐",
+              "Real-life daily examples se samjhao 🌍",
+              "Common board exam traps kya hain? ⚠️",
+            ].map((pPrompt, pIdx) => (
+              <button
+                key={`syllabus-prompt-${pIdx}`}
+                type="button"
+                onClick={() => onSelectPrompt(pPrompt)}
+                className={`px-2.5 py-1 text-[10.5px] font-sans font-bold rounded-lg border transition-all duration-200 cursor-pointer active:scale-95 ${
+                  isLightBg
+                    ? "bg-white hover:bg-indigo-100/50 text-indigo-900 border-indigo-200 shadow-2xs"
+                    : "bg-[#796AEF]/10 hover:bg-[#796AEF]/20 text-indigo-200 border-[#796AEF]/20"
+                }`}
+              >
+                {pPrompt}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    );
   }
 
   if (isOpenBoard) {
