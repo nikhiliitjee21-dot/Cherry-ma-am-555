@@ -6,6 +6,8 @@ import { dispatchStudyPlanLaunchQuiz } from "../../../services/events/studyPlanQ
 interface PlannerTaskItemProps {
   task: PlannerTask;
   isDone: boolean;
+  isPassedInQuiz?: boolean;
+  trapTag?: string;
   onToggle: (taskId: string) => void;
   onEnterClassroom?: () => void;
   onDiscussWithCherry?: (topic: any) => void;
@@ -19,6 +21,8 @@ interface PlannerTaskItemProps {
 export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
   task,
   isDone,
+  isPassedInQuiz = false,
+  trapTag,
   onToggle,
   onEnterClassroom,
   onDiscussWithCherry,

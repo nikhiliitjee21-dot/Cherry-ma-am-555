@@ -224,6 +224,8 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
               key={task.id}
               task={task}
               isDone={!!completedTasks[task.id]}
+              isPassedInQuiz={!!quizPassedTasks[task.id] || !!task.completedViaQuiz}
+              trapTag={task.trapTag}
               onToggle={handleToggleTask}
               onEnterClassroom={onEnterClassroom}
               onDiscussWithCherry={onDiscussWithCherry}
@@ -283,16 +285,28 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        {ct.source === "quiz_remedial" ? (
+                        {ct.trapTag ? (
+                          <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/90 flex items-center gap-1">
+                            <span>⚠️ Trap:</span>
+                            <span className="font-extrabold text-amber-950">{ct.trapTag.replace(/_/g, " ")}</span>
+                          </span>
+                        ) : ct.source === "quiz_remedial" ? (
                           <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-0.5">
-                            <span>⚡</span>
-                            <span>Quiz Trap Remedial</span>
+                            <span>⚠️ Trap Remedial</span>
                           </span>
                         ) : (
                           <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-indigo-50 text-[#796AEF] border border-indigo-100">
                             {ct.goalType}
                           </span>
                         )}
+
+                        {ct.isDone && (ct.completedViaQuiz || ct.source === "quiz_remedial" || quizPassedTasks[ct.id]) && (
+                          <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/90 flex items-center gap-1 shadow-2xs">
+                            <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
+                            <span>{isEnglish ? "Passed in Quiz (+35 XP)" : "क्विज़ में पास (+35 XP)"}</span>
+                          </span>
+                        )}
+
                         <span className="text-[10px] font-mono text-slate-500 font-semibold truncate">
                           • {ct.chapter}
                         </span>
