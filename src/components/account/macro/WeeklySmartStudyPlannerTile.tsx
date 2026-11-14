@@ -113,7 +113,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
       {!hideHeader && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="flex items-center gap-2.5">
-            <span className="p-2 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100/90 text-base">
+            <span className="p-2 rounded-xl bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 text-base">
               📅
             </span>
             <div>
@@ -124,12 +124,12 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                 {isEnglish ? (
                   <>
                     Structured 7-day revision regimen aligned with your{" "}
-                    <strong className="text-[#067A5B] font-bold">Cognitive Radar</strong> deficits
+                    <strong className="text-[#796AEF] font-bold">Cognitive Radar</strong> deficits
                   </>
                 ) : (
                   <>
                     आपके{" "}
-                    <strong className="text-[#067A5B] font-bold">कॉग्निटिव रडार</strong> की कमजोरियों के अनुसार 7-दिवसीय रिवीज़न योजना
+                    <strong className="text-[#796AEF] font-bold">कॉग्निटिव रडार</strong> की कमजोरियों के अनुसार 7-दिवसीय रिवीज़न योजना
                   </>
                 )}
               </p>
@@ -146,7 +146,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                 {currentDayPlan.theme}
               </span>
             </div>
-            <div className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-800 flex items-center justify-center text-sm font-bold border border-emerald-100">
+            <div className="w-7 h-7 rounded-lg bg-[#796AEF]/10 text-[#796AEF] flex items-center justify-center text-sm font-bold border border-[#796AEF]/20">
               {currentDayPlan.icon}
             </div>
           </div>
@@ -168,11 +168,11 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2.5">
           <div>
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10.5px] font-black uppercase text-[#067A5B] tracking-wider font-sans">
+              <span className="text-[10.5px] font-black uppercase text-[#796AEF] tracking-wider font-sans">
                 {currentDayPlan.day} • {currentDayPlan.theme}
               </span>
               {activeDayIndex === todayIdx && (
-                <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.2 rounded-full shadow-2xs">
+                <span className="text-[9px] font-black bg-[#796AEF]/15 text-[#796AEF] px-2 py-0.2 rounded-full shadow-2xs">
                   {isEnglish ? "TODAY" : "आज"}
                 </span>
               )}
@@ -189,30 +189,30 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
 
         {/* Daily Goal Celebration Banner (Subtle & Non-intrusive) */}
         {isCurrentDayFullyCompleted && (
-          <div className="flex items-center justify-between gap-3 p-2.5 sm:p-3.5 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-300/90 rounded-2xl text-emerald-950 shadow-2xs transition-all animate-in fade-in duration-300">
+          <div className="flex items-center justify-between gap-3 p-2.5 sm:p-3.5 bg-gradient-to-r from-[#796AEF]/15 via-indigo-500/10 to-[#796AEF]/15 border border-[#796AEF]/30 rounded-2xl text-slate-900 shadow-2xs transition-all animate-in fade-in duration-300">
             <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                <Sparkles className="w-4 h-4 text-emerald-100 animate-pulse" />
+              <div className="w-8 h-8 rounded-xl bg-[#796AEF] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Sparkles className="w-4 h-4 text-white animate-pulse" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs sm:text-sm font-black text-emerald-950 font-sans tracking-tight">
+                  <span className="text-xs sm:text-sm font-black text-slate-900 font-sans tracking-tight">
                     {isEnglish ? "Daily Goal Achieved!" : "दैनिक लक्ष्य पूर्ण!"}
                   </span>
-                  <span className="text-[10px] font-extrabold bg-[#067A5B] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
+                  <span className="text-[10px] font-extrabold bg-[#796AEF] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
                     +105 XP
                   </span>
                 </div>
-                <p className="text-[11px] text-emerald-800/90 font-medium font-sans truncate">
+                <p className="text-[11px] text-slate-600 font-medium font-sans truncate">
                   {isEnglish
                     ? "All 3 study tasks completed for this day. Outstanding dedication!"
                     : "इस दिन के सभी 3 अध्ययन कार्य पूर्ण हुए। शानदार निरंतरता!"}
                 </p>
               </div>
             </div>
-            <div className="hidden xs:flex items-center gap-1 text-xs font-black text-[#067A5B] bg-white/95 border border-emerald-200/90 px-2.5 py-1 rounded-xl shrink-0 shadow-2xs">
+            <div className="hidden xs:flex items-center gap-1 text-xs font-black text-[#796AEF] bg-white/95 border border-[#796AEF]/30 px-2.5 py-1 rounded-xl shrink-0 shadow-2xs">
               <span>{completedInCurrentDay} / {currentDayPlan.tasks.length}</span>
-              <span className="text-[#067A5B]">✓</span>
+              <span className="text-[#796AEF]">✓</span>
             </div>
           </div>
         )}
@@ -243,10 +243,10 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
           <div className="space-y-2 pt-2 border-t border-slate-200/60">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                <Target className="w-3.5 h-3.5 text-emerald-600" />
+                <Target className="w-3.5 h-3.5 text-[#796AEF]" />
                 <span>{isEnglish ? "My Custom Goals for Today" : "आज के मेरे व्यक्तिगत लक्ष्य"}</span>
               </span>
-              <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80">
+              <span className="text-[10px] font-mono font-bold text-[#796AEF] bg-[#796AEF]/10 px-2 py-0.5 rounded-md border border-[#796AEF]/20">
                 {customTasksForDay.filter((t) => t.isDone).length} / {customTasksForDay.length} {isEnglish ? "done" : "पूर्ण"}
               </span>
             </div>
@@ -258,8 +258,8 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                   onClick={() => onToggleCustomTask && onToggleCustomTask(ct.id)}
                   className={`p-3 sm:p-4 rounded-2xl sm:rounded-3xl border transition-all flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 sm:gap-3 cursor-pointer shadow-2xs select-none active:scale-[0.99] ${
                     ct.isDone
-                      ? "bg-emerald-50/60 border-emerald-200/90 text-emerald-950"
-                      : "bg-white border-slate-200/90 hover:border-emerald-300 text-slate-900"
+                      ? "bg-[#796AEF]/10 border-[#796AEF]/30 text-slate-900"
+                      : "bg-white border-slate-200/90 hover:border-[#796AEF]/40 text-slate-900"
                   }`}
                 >
                   <div className="flex items-start xs:items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
@@ -275,8 +275,8 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                       <div
                         className={`w-6.5 h-6.5 rounded-xl flex items-center justify-center transition-all ${
                           ct.isDone
-                            ? "bg-[#067A5B] text-white shadow-2xs"
-                            : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
+                            ? "bg-[#796AEF] text-white shadow-2xs"
+                            : "border-2 border-slate-300 bg-white hover:border-[#796AEF]"
                         }`}
                       >
                         {ct.isDone && <Check className="w-3.5 h-3.5 stroke-[3.5]" />}
@@ -308,8 +308,8 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                         )}
 
                         {ct.isDone && (ct.completedViaQuiz || ct.source === "quiz_remedial" || quizPassedTasks[ct.id]) && (
-                          <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/90 flex items-center gap-1 shadow-2xs">
-                            <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
+                          <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded-full bg-[#796AEF]/15 text-[#796AEF] border border-[#796AEF]/30 flex items-center gap-1 shadow-2xs">
+                            <Sparkles className="w-2.5 h-2.5 text-[#796AEF]" />
                             <span>{isEnglish ? "Passed in Quiz (+35 XP)" : "क्विज़ में पास (+35 XP)"}</span>
                           </span>
                         )}
@@ -320,7 +320,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                       </div>
                       <h6
                         className={`text-xs sm:text-[13px] font-bold leading-snug truncate ${
-                          ct.isDone ? "line-through text-emerald-800/70" : "text-slate-800"
+                          ct.isDone ? "line-through text-slate-500" : "text-slate-800"
                         }`}
                       >
                         {ct.topic}
@@ -404,7 +404,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
             <button
               type="button"
               onClick={onOpenAddGoalModal}
-              className="w-full min-h-[44px] py-2.5 px-3 rounded-2xl border border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-[#067A5B] text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] shadow-2xs"
+              className="w-full min-h-[44px] py-2.5 px-3 rounded-2xl border border-dashed border-[#796AEF]/40 hover:border-[#796AEF] bg-[#796AEF]/5 hover:bg-[#796AEF]/10 text-[#796AEF] text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] shadow-2xs"
             >
               <Plus className="w-4 h-4" />
               <span>{isEnglish ? "+ Add Custom Goal for this Day" : "+ इस दिन के लिए नया लक्ष्य जोड़ें"}</span>

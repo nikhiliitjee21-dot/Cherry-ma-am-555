@@ -210,8 +210,8 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
                     disabled={isAlreadyAdopted}
                     className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer shrink-0 ${
                       isAlreadyAdopted
-                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-default"
-                        : "bg-[#067A5B] hover:bg-[#056E52] text-white"
+                        ? "bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/25 cursor-default"
+                        : "bg-[#796AEF] hover:bg-[#6857DE] text-white"
                     }`}
                   >
                     {isAlreadyAdopted ? (

@@ -100,8 +100,8 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
         <div className="space-y-0.5 min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap text-xs text-slate-500 font-medium">
-            <span className="flex items-center gap-1.5 font-bold text-emerald-800">
-              <Layers className="w-3.5 h-3.5 text-emerald-600" />
+            <span className="flex items-center gap-1.5 font-bold text-[#796AEF]">
+              <Layers className="w-3.5 h-3.5 text-[#796AEF]" />
               <span>{isEnglish ? "Syllabus Mastery Radar" : "पाठ्यक्रम कवरेज व दक्षता रडार"}</span>
             </span>
             <span aria-hidden="true">·</span>
@@ -360,7 +360,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isEnglish ? "Search topic, chapter, or trap..." : "विषय, अध्याय या ट्रैप खोजें..."}
-                className="w-full min-h-[40px] pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:border-emerald-500"
+                className="w-full min-h-[40px] pl-8 pr-3 py-1.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:border-[#796AEF]"
               />
             </div>
 

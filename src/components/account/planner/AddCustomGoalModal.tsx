@@ -176,7 +176,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
         <div className="px-4 sm:px-5 py-3 sm:py-4 bg-white border-b border-slate-200/80 flex items-center justify-between shrink-0">
           <div className="space-y-0.5 min-w-0 pr-2">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-[10px] font-mono font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">
+              <span className="text-[10px] font-mono font-black uppercase tracking-wider bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 px-2 py-0.5 rounded-md">
                 {effectiveSubject} • {isEnglish ? "Custom Plan" : "कस्टम योजना"}
               </span>
               <span className="text-[11px] font-mono text-slate-500 font-bold">
@@ -184,7 +184,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
               </span>
             </div>
             <h3 className="text-sm sm:text-base font-extrabold text-slate-900 truncate flex items-center gap-1.5 mt-0.5">
-              <Target className="w-4 h-4 text-emerald-600 shrink-0" />
+              <Target className="w-4 h-4 text-[#796AEF] shrink-0" />
               <span>{isEnglish ? "Add Custom Study Goal" : "नया अध्ययन लक्ष्य जोड़ें"}</span>
             </h3>
           </div>
@@ -205,7 +205,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
               <label className="flex items-center gap-1">
-                <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
+                <GraduationCap className="w-3.5 h-3.5 text-[#796AEF]" />
                 <span>{isEnglish ? "1. Select Subject" : "1. विषय चुनें"}</span>
               </label>
               <button
@@ -233,7 +233,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
                 onChange={(e) => setCustomSubjectInput(e.target.value)}
                 placeholder={isEnglish ? "Enter subject name (e.g. English, Social Science)..." : "विषय का नाम लिखें (उदा. English, सामाजिक विज्ञान)..."}
                 required
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 shadow-2xs font-medium"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-[#796AEF] shadow-2xs font-medium"
               />
             ) : (
               <select
@@ -243,7 +243,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
                   setIsCustomChapterMode(false);
                   setIsCustomTopicMode(false);
                 }}
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 font-sans shadow-2xs font-semibold"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-[#796AEF] font-sans shadow-2xs font-semibold"
               >
                 {PRESET_SUBJECTS.map((s) => (
                   <option key={s.id} value={s.name}>
@@ -258,7 +258,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
               <label className="flex items-center gap-1">
-                <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+                <BookOpen className="w-3.5 h-3.5 text-[#796AEF]" />
                 <span>{isEnglish ? "2. Select Chapter" : "2. अध्याय चुनें"}</span>
               </label>
               <button
@@ -279,7 +279,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
                 onChange={(e) => setCustomChapterInput(e.target.value)}
                 placeholder={isEnglish ? "Enter chapter name (e.g. Surface Areas)..." : "अध्याय का नाम लिखें..."}
                 required
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 shadow-2xs font-medium"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-[#796AEF] shadow-2xs font-medium"
               />
             ) : (
               <select
@@ -291,7 +291,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
                     setSelectedTopicTitle(ch.subtopics[0].title);
                   }
                 }}
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 font-sans shadow-2xs"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-[#796AEF] font-sans shadow-2xs"
               >
                 {availableChapters.map((ch) => (
                   <option key={ch.id} value={ch.title}>
@@ -327,13 +327,13 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
                 onChange={(e) => setCustomTopicInput(e.target.value)}
                 placeholder={isEnglish ? "Enter specific topic or problem..." : "विशिष्ट टॉपिक या प्रश्न लिखें..."}
                 required
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 shadow-2xs font-medium"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-[#796AEF] shadow-2xs font-medium"
               />
             ) : (
               <select
                 value={selectedTopicTitle}
                 onChange={(e) => setSelectedTopicTitle(e.target.value)}
-                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 font-sans shadow-2xs"
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-[#796AEF] font-sans shadow-2xs"
               >
                 {currentChapterSubtopics.map((sub) => (
                   <option key={sub.id} value={sub.title}>
@@ -347,7 +347,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
           {/* Step 4: Target Day Selection */}
           <div className="space-y-1.5">
             <label className="flex items-center gap-1 text-xs font-bold text-slate-700">
-              <Calendar className="w-3.5 h-3.5 text-emerald-600" />
+              <Calendar className="w-3.5 h-3.5 text-[#796AEF]" />
               <span>{isEnglish ? "4. Target Day of the Week" : "4. अध्ययन का दिन"}</span>
             </label>
             <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
@@ -358,7 +358,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
                   onClick={() => setTargetDay(idx)}
                   className={`min-h-[38px] py-1.5 px-0.5 rounded-xl text-[10.5px] sm:text-xs font-mono font-bold transition-all cursor-pointer text-center select-none active:scale-95 ${
                     targetDay === idx
-                      ? "bg-[#067A5B] text-white shadow-xs font-extrabold ring-2 ring-emerald-200"
+                      ? "bg-[#796AEF] text-white shadow-xs font-extrabold ring-2 ring-[#796AEF]/25"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
@@ -394,7 +394,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
                 onClick={() => setGoalType("practice")}
                 className={`min-h-[58px] p-2.5 rounded-xl border text-left transition-all cursor-pointer active:scale-95 ${
                   goalType === "practice"
-                    ? "bg-emerald-50 border-emerald-400 text-emerald-950 font-bold shadow-2xs"
+                    ? "bg-[#796AEF]/10 border-[#796AEF]/40 text-[#796AEF] font-bold shadow-2xs"
                     : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                 }`}
               >
@@ -446,7 +446,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder={isEnglish ? "e.g. Complete Exercise 4.2 questions 1 to 5" : "उदा. प्रश्नावली 4.2 के प्रश्न 1 से 5 तक हल करें"}
-              className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 shadow-2xs font-medium"
+              className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-[#796AEF] shadow-2xs font-medium"
             />
           </div>
 
@@ -461,7 +461,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
             </button>
             <button
               type="submit"
-              className="px-5 py-2.5 min-h-[48px] bg-[#067A5B] hover:bg-[#056E52] active:scale-95 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+              className="px-5 py-2.5 min-h-[48px] bg-[#796AEF] hover:bg-[#6857DE] active:scale-95 text-white text-xs sm:text-sm font-extrabold rounded-xl shadow-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{isEnglish ? "Add to Study Plan 🚀" : "टाइमटेबल में जोड़ें 🚀"}</span>

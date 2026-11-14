@@ -77,8 +77,8 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
       tabIndex={0}
       className={`min-h-[56px] p-3 sm:p-4 rounded-2xl sm:rounded-3xl border transition-all flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 sm:gap-3.5 cursor-pointer select-none active:scale-[0.99] ${
         isDone
-          ? "bg-emerald-50/45 border-emerald-200/90 text-emerald-950 shadow-2xs"
-          : "bg-white border-slate-200/90 hover:border-emerald-300 hover:shadow-xs text-slate-900 shadow-2xs"
+          ? "bg-[#796AEF]/10 border-[#796AEF]/30 text-slate-900 shadow-2xs"
+          : "bg-white border-slate-200/90 hover:border-[#796AEF]/40 hover:shadow-xs text-slate-900 shadow-2xs"
       }`}
     >
       {/* Left: Ergonomic Squircle Checkbox + Task Label & Badges */}
@@ -103,8 +103,8 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
           <div
             className={`w-6.5 h-6.5 rounded-xl flex items-center justify-center transition-all ${
               isDone
-                ? "bg-[#067A5B] text-white shadow-2xs"
-                : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
+                ? "bg-[#796AEF] text-white shadow-2xs"
+                : "border-2 border-slate-300 bg-white hover:border-[#796AEF]"
             }`}
           >
             {isDone && <Check className="w-3.5 h-3.5 stroke-[3.5] animate-in zoom-in-75 duration-150" />}
@@ -114,7 +114,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
         <div className="min-w-0 space-y-1 flex-1 pt-0.5 xs:pt-0">
           <span
             className={`text-xs sm:text-[13.5px] font-bold leading-relaxed block break-words tracking-tight ${
-              isDone ? "line-through text-emerald-900/60" : "text-slate-900"
+              isDone ? "line-through text-slate-500" : "text-slate-900"
             }`}
           >
             {task.label}
@@ -125,8 +125,8 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
               {/* Auto-completed in Quiz Badge */}
               {isDone && hasPassedInQuiz && (
-                <span className="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/90 flex items-center gap-1 shadow-2xs shrink-0">
-                  <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
+                <span className="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-[#796AEF]/15 text-[#796AEF] border border-[#796AEF]/30 flex items-center gap-1 shadow-2xs shrink-0">
+                  <Sparkles className="w-2.5 h-2.5 text-[#796AEF]" />
                   <span>{isEnglish ? "Passed in Quiz (+35 XP)" : "क्विज़ में पास (+35 XP)"}</span>
                 </span>
               )}
@@ -214,8 +214,8 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             }}
             className={`min-h-[38px] px-3.5 py-1.5 rounded-full text-[11px] sm:text-xs font-black shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
               isDone
-                ? "bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90"
-                : "bg-[#067A5B] hover:bg-[#05654b] text-white shadow-xs"
+                ? "bg-[#796AEF]/10 hover:bg-[#796AEF]/20 text-[#796AEF] border border-[#796AEF]/30"
+                : "bg-[#796AEF] hover:bg-[#6857DE] text-white shadow-xs"
             }`}
             title={isEnglish ? "Consult Kiara AI" : "कियारा AI काउंसलर"}
           >
