@@ -84,7 +84,7 @@ export const BentoHubDeck: React.FC<BentoHubDeckProps> = ({
             <button
               type="button"
               onClick={handlePrev}
-              className="w-8 h-8 rounded-lg hover:bg-slate-100 active:bg-slate-200/80 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg hover:bg-slate-100 active:bg-slate-200/80 text-slate-600 hover:text-[#796AEF] flex items-center justify-center transition-colors cursor-pointer"
               title="Previous Module"
               aria-label="Previous analytical module"
             >
@@ -96,7 +96,7 @@ export const BentoHubDeck: React.FC<BentoHubDeckProps> = ({
             <button
               type="button"
               onClick={handleNext}
-              className="w-8 h-8 rounded-lg hover:bg-slate-100 active:bg-slate-200/80 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-lg hover:bg-slate-100 active:bg-slate-200/80 text-slate-600 hover:text-[#796AEF] flex items-center justify-center transition-colors cursor-pointer"
               title="Next Module"
               aria-label="Next analytical module"
             >
@@ -108,7 +108,7 @@ export const BentoHubDeck: React.FC<BentoHubDeckProps> = ({
           <button
             type="button"
             onClick={() => setIsExpanded((prev) => !prev)}
-            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100/90 active:bg-slate-200/80 border border-slate-200/90 text-slate-700 hover:text-slate-900 font-sans text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+            className="min-h-[40px] px-3 py-1.5 rounded-xl bg-white hover:bg-[#796AEF]/10 hover:border-[#796AEF]/30 active:bg-[#796AEF]/20 border border-slate-200/90 text-slate-700 hover:text-[#796AEF] font-sans text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             aria-expanded={isExpanded}
             aria-label={isExpanded ? "Collapse 7-Module Deck" : "Expand 7-Module Deck"}
           >
@@ -129,7 +129,7 @@ export const BentoHubDeck: React.FC<BentoHubDeckProps> = ({
       {!isExpanded && (
         <div
           onClick={() => setIsExpanded(true)}
-          className="p-3 flex items-center justify-between gap-3 cursor-pointer bg-white hover:bg-indigo-50/20 transition-colors"
+          className="p-3 flex items-center justify-between gap-3 cursor-pointer bg-white hover:bg-[#796AEF]/5 transition-colors"
           title="Click to expand full 7-module deck"
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -168,7 +168,7 @@ export const BentoHubDeck: React.FC<BentoHubDeckProps> = ({
                   className={`min-h-[58px] p-2.5 rounded-xl border text-left transition-all flex flex-col justify-between cursor-pointer select-none ${
                     isActive
                       ? "bg-[#796AEF] text-white border-[#796AEF] shadow-xs ring-1 ring-[#796AEF]/30"
-                      : "bg-[#F8FAFC] hover:bg-slate-100/90 text-slate-700 hover:text-slate-900 border-slate-200/70"
+                      : "bg-white hover:bg-[#796AEF]/[0.02] hover:border-[#796AEF]/40 text-slate-700 hover:text-slate-900 border-slate-200/80"
                   } ${idx === 6 ? "col-span-2 sm:col-span-2 md:col-span-1" : ""}`}
                 >
                   <div className="flex items-center justify-between w-full">
@@ -176,7 +176,7 @@ export const BentoHubDeck: React.FC<BentoHubDeckProps> = ({
                       className={`w-5 h-5 rounded-md flex items-center justify-center text-[10px] font-mono font-bold shrink-0 ${
                         isActive
                           ? "bg-white/20 text-white"
-                          : "bg-slate-200/80 text-slate-700"
+                          : "bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF]"
                       }`}
                     >
                       {tab.num}

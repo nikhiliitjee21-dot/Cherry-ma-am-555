@@ -46,7 +46,7 @@ export const AnalyticsDetailHeader: React.FC<AnalyticsDetailHeaderProps> = ({
       <button
         type="button"
         onClick={onBackToHubMenu}
-        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 active:bg-slate-200 text-slate-700 hover:text-slate-900 font-sans text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border border-slate-200/80 shrink-0 shadow-2xs"
+        className="min-h-[44px] px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-[#796AEF]/10 hover:border-[#796AEF]/30 active:bg-[#796AEF]/20 text-slate-700 hover:text-[#796AEF] font-sans text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer border border-slate-200/80 shrink-0 shadow-2xs"
         title="Return to 7-Cards Analytics Hub"
         aria-label="Back to 7-Cards Analytics Hub"
       >
@@ -80,7 +80,7 @@ export const AnalyticsDetailHeader: React.FC<AnalyticsDetailHeaderProps> = ({
         <button
           type="button"
           onClick={handlePrev}
-          className="min-h-[40px] min-w-[36px] rounded-lg hover:bg-white active:bg-slate-200/80 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
+          className="min-h-[40px] min-w-[36px] rounded-lg hover:bg-white active:bg-slate-200/80 text-slate-600 hover:text-[#796AEF] flex items-center justify-center transition-colors cursor-pointer"
           title="Previous Tool"
           aria-label="Previous analytical tool"
         >
@@ -92,7 +92,7 @@ export const AnalyticsDetailHeader: React.FC<AnalyticsDetailHeaderProps> = ({
         <button
           type="button"
           onClick={handleNext}
-          className="min-h-[40px] min-w-[36px] rounded-lg hover:bg-white active:bg-slate-200/80 text-slate-600 hover:text-slate-900 flex items-center justify-center transition-colors cursor-pointer"
+          className="min-h-[40px] min-w-[36px] rounded-lg hover:bg-white active:bg-slate-200/80 text-slate-600 hover:text-[#796AEF] flex items-center justify-center transition-colors cursor-pointer"
           title="Next Tool"
           aria-label="Next analytical tool"
         >
