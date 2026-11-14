@@ -20,23 +20,30 @@ export const BoardReadinessEstimatorTile: React.FC<BoardReadinessEstimatorTilePr
   onOpenReportCard,
   onOpenKiaraVoice,
 }) => {
+  // Confidence meter adjustment factor (if guess rate is high, calibrate readiness margin)
+  const confidenceMultiplier = typeof dashboardStats.confidenceScore === "number"
+    ? 0.85 + (dashboardStats.confidenceScore / 100) * 0.15
+    : 1.0;
+
+  const rawWeightedScore = (
+    dashboardStats.conceptClarity * 0.25 +
+    dashboardStats.theoreticalCore * 0.2 +
+    dashboardStats.calculationPrecision * 0.25 +
+    dashboardStats.formulaRecall * 0.15 +
+    dashboardStats.socraticStamina * 0.15
+  );
+
   const examReadinessScore = Math.min(
     100,
     Math.max(
       10,
-      Math.round(
-        dashboardStats.conceptClarity * 0.25 +
-          dashboardStats.theoreticalCore * 0.2 +
-          dashboardStats.calculationPrecision * 0.25 +
-          dashboardStats.formulaRecall * 0.15 +
-          dashboardStats.socraticStamina * 0.15,
-      ),
+      Math.round(rawWeightedScore * confidenceMultiplier),
     ),
   );
 
   const projectedPercentile = Math.min(
     99.4,
-    75 + (examReadinessScore - 50) * 0.45,
+    Math.max(50.0, 75 + (examReadinessScore - 50) * 0.45),
   ).toFixed(1);
 
   const gradeBand =
@@ -63,6 +70,16 @@ export const BoardReadinessEstimatorTile: React.FC<BoardReadinessEstimatorTilePr
           <span>Curriculum: {grade || "Class 10"}</span>
           <span aria-hidden="true">·</span>
           <span>{board || "CBSE"}</span>
+          {dashboardStats.isRealTelemetry ? (
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 shadow-2xs ml-auto sm:ml-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Live Telemetry • {dashboardStats.totalQuestionsAnalyzed || 0} Questions
+            </span>
+          ) : (
+            <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md border border-slate-200 shadow-2xs ml-auto sm:ml-0">
+              📊 Benchmark Estimate
+            </span>
+          )}
         </div>
 
         <div className="flex items-baseline gap-2">
@@ -72,6 +89,11 @@ export const BoardReadinessEstimatorTile: React.FC<BoardReadinessEstimatorTilePr
           <span className="text-base font-bold text-[#796AEF] font-sans">
             {examReadinessScore}%
           </span>
+          {typeof dashboardStats.confidenceScore === "number" && (
+            <span className="text-[11px] font-mono font-semibold text-slate-500">
+              ({dashboardStats.confidenceScore}% Confidence Index)
+            </span>
+          )}
         </div>
 
         <p className="text-xs text-slate-600 font-medium leading-relaxed">
