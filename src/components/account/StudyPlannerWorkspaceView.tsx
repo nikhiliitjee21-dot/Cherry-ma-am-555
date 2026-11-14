@@ -23,6 +23,8 @@ import { getStudyDaysPlan } from "./macro/plannerData";
 import { useStudyPlanCoverage } from "./planner/useStudyPlanCoverage";
 import { SyllabusCoverageDashboard } from "./planner/SyllabusCoverageDashboard";
 import { AddCustomGoalModal } from "./planner/AddCustomGoalModal";
+import { AiRecommendationsFeed } from "./planner/AiRecommendationsFeed";
+
 
 
 export interface StudyPlannerWorkspaceViewProps {
@@ -228,6 +230,18 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         onDiscussWithCherry={onDiscussWithCherry}
         onEnterClassroom={onEnterClassroom}
         onOpenSpeedSprint={onOpenSpeedSprint}
+      />
+
+      {/* 2.7 AI Smart Recommendations Feed (Synthesized from Solo Quiz Telemetry & Spaced Retention) */}
+      <AiRecommendationsFeed
+        aiRecommendations={aiRecommendations}
+        customTasks={customTasks}
+        onAdopt={adoptAiRecommendation}
+        onDiscussWithCherry={onDiscussWithCherry}
+        onOpenSpeedSprint={onOpenSpeedSprint}
+        onEnterClassroom={onEnterClassroom}
+        activeDayIndex={activeDayIndex}
+        isEnglish={isEnglish}
       />
 
       {/* 3. Interactive Weekly 7-Day Study Planner Tile (Clean & Mobile-First) */}
