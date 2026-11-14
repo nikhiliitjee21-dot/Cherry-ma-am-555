@@ -490,7 +490,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                             });
                           }
                         }}
-                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 bg-[#796AEF] hover:bg-[#6857ea] text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer shrink-0"
+                        className="w-full sm:w-auto min-h-[40px] px-3 py-1.5 bg-[#796AEF] hover:bg-[#6857ea] text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer shrink-0"
                         title={isEnglish ? "Launch 1-Tap Trap Breaker Quiz" : "सोलो क्विज़ में ट्रैप टेस्ट करें"}
                       >
                         <Zap className="w-3.5 h-3.5" />
@@ -509,7 +509,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                             hint: topic.keyTakeaway,
                           });
                         }}
-                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+                        className="w-full sm:w-auto min-h-[40px] px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>{isEnglish ? "Chalkboard Help 🚀" : "मैम से समझें 🚀"}</span>
@@ -533,7 +533,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                             });
                           }
                         }}
-                        className="w-full sm:w-auto min-h-[38px] px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1 shadow-2xs active:scale-95 cursor-pointer shrink-0"
+                        className="w-full sm:w-auto min-h-[40px] px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1 shadow-2xs active:scale-95 cursor-pointer shrink-0"
                         title={isEnglish ? "Verify with Quiz" : "क्विज़ से जांचें"}
                       >
                         <Zap className="w-3.5 h-3.5 text-amber-700" />
@@ -552,7 +552,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                             hint: topic.keyTakeaway,
                           });
                         }}
-                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+                        className="w-full sm:w-auto min-h-[40px] px-3 py-1.5 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>{isEnglish ? "Revise Recall 🧠" : "दोहराव करें 🧠"}</span>
@@ -563,7 +563,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                       <button
                         type="button"
                         onClick={onOpenSpeedSprint}
-                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+                        className="w-full sm:w-auto min-h-[40px] px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>{isEnglish ? "Speed Sprint ⚡" : "स्पीड स्प्रिंट ⚡"}</span>

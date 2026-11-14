@@ -87,7 +87,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
               ? "Mark complete"
               : "पूर्ण चिह्नित करें"
           }
-          className="min-w-[38px] min-h-[38px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90"
+          className="min-w-[40px] min-h-[40px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90"
           onClick={(e) => {
             e.stopPropagation();
             onToggle(task.id);
@@ -240,7 +240,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
                 });
               }
             }}
-            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+            className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
               isDone
                 ? "bg-purple-50/80 hover:bg-purple-100 text-purple-700 border border-purple-200/90"
                 : "bg-[#796AEF] hover:bg-[#6857ea] text-white shadow-xs"
@@ -264,7 +264,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
               e.stopPropagation();
               onEnterClassroom();
             }}
-            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+            className={`min-h-[40px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
               isDone
                 ? "bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90"
                 : "bg-[#796AEF] hover:bg-[#6857ea] text-white shadow-xs"
