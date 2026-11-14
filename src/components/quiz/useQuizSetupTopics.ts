@@ -9,7 +9,11 @@ import { ExtractedTopicItem, SUBJECT_DEFAULT_TOPICS } from "./quizTypes";
 import { QuizTopicSource } from "./QuizTopicSourceToggle";
 import { UploadQuizChapterResult } from "../../services/quizDocumentService";
 import { getStudyDaysPlan } from "../account/macro/plannerData";
-import { getTodayDayIndex, loadPlannerTasks } from "../account/planner/plannerUtils";
+import {
+  getTodayDayIndex,
+  loadPlannerTasks,
+  loadStudentCustomTasks,
+} from "../account/planner/plannerUtils";
 
 export const SUBJECT_POPULAR_CHAPTER_SUGGESTIONS: Record<string, string[]> = {
   Physics: [
@@ -67,6 +71,7 @@ export const SUBJECT_POPULAR_CHAPTER_SUGGESTIONS: Record<string, string[]> = {
 
 interface UseQuizSetupTopicsProps {
   subject?: string;
+  grade?: string | number;
   topics?: string[];
   activeTopicIndex?: number;
   customBoardContent?: string;
@@ -76,6 +81,7 @@ interface UseQuizSetupTopicsProps {
 
 export function useQuizSetupTopics({
   subject = "Mathematics",
+  grade = "Class 10",
   topics = [],
   activeTopicIndex = 0,
   customBoardContent = "",
@@ -93,13 +99,17 @@ export function useQuizSetupTopics({
     }
   }, [subject]);
 
-  // 1. Study Planner integration
+  // 1. Study Planner integration & Active Remedial Tasks
   const todayDayIndex = getTodayDayIndex();
+  const numericGrade = typeof grade === "number" ? grade : parseInt(String(grade).replace(/\D/g, ""), 10) || 10;
   const studyDays = useMemo(() => getStudyDaysPlan(selectedSubject, false), [selectedSubject]);
   const activeDayPlan = studyDays[todayDayIndex] || studyDays[0];
   const storedPlannerTasks = useMemo(() => loadPlannerTasks(selectedSubject), [selectedSubject]);
+  const customTasks = useMemo(() => loadStudentCustomTasks(selectedSubject, numericGrade), [selectedSubject, numericGrade]);
+  const customTasksToday = useMemo(() => customTasks.filter(t => t.targetDay === todayDayIndex), [customTasks, todayDayIndex]);
+  const remedialTasks = useMemo(() => customTasks.filter(t => t.source === "quiz_remedial" && !t.isDone), [customTasks]);
 
-  const plannerTasksCount = activeDayPlan?.tasks?.length || 0;
+  const plannerTasksCount = (activeDayPlan?.tasks?.length || 0) + customTasksToday.length + remedialTasks.length;
 
   // 2. Extracted Topics computation based on TopicSource
   const extractedTopics: ExtractedTopicItem[] = useMemo(() => {
@@ -114,26 +124,64 @@ export function useQuizSetupTopics({
       return [];
     }
 
-    // Mode B: Study Planner Sync
+    // Mode B: Study Planner Sync (Remedial Traps + Today's Goals + Timetable Tasks)
     if (topicSource === "planner") {
-      if (!activeDayPlan || !activeDayPlan.tasks || activeDayPlan.tasks.length === 0) {
-        return [];
-      }
-      return activeDayPlan.tasks.map((task, idx) => {
-        const isDone = Boolean(storedPlannerTasks[task.id]);
-        return {
-          index: idx,
-          rawTitle: task.label,
-          title: task.label,
+      const items: ExtractedTopicItem[] = [];
+
+      // 1. Highest Priority: Active Quiz Trap Remedial tasks
+      remedialTasks.forEach((rt) => {
+        items.push({
+          index: items.length,
+          rawTitle: rt.topic,
+          title: rt.topic,
           hasBoardNotes: false,
-          boardSnippet: "",
+          boardSnippet: rt.notes || "",
           formulas: [],
-          isCurrent: idx === 0,
+          isCurrent: items.length === 0,
           sourceCategory: "study_plan",
-          badge: isDone ? "Completed in Plan" : "Today's Target",
-          isCompletedInPlan: isDone
-        };
+          badge: rt.trapTag ? `⚡ Trap: ${rt.trapTag}` : "⚡ Quiz Trap Drill",
+          isCompletedInPlan: rt.isDone,
+        });
       });
+
+      // 2. Today's custom goals
+      customTasksToday
+        .filter((t) => t.source !== "quiz_remedial")
+        .forEach((ct) => {
+          items.push({
+            index: items.length,
+            rawTitle: ct.topic,
+            title: ct.topic,
+            hasBoardNotes: false,
+            boardSnippet: ct.notes || "",
+            formulas: [],
+            isCurrent: items.length === 0,
+            sourceCategory: "study_plan",
+            badge: ct.isDone ? "Completed Goal" : "Today's Target",
+            isCompletedInPlan: ct.isDone,
+          });
+        });
+
+      // 3. Regular activeDayPlan tasks
+      if (activeDayPlan && activeDayPlan.tasks) {
+        activeDayPlan.tasks.forEach((task) => {
+          const isDone = Boolean(storedPlannerTasks[task.id]);
+          items.push({
+            index: items.length,
+            rawTitle: task.label,
+            title: task.label,
+            hasBoardNotes: false,
+            boardSnippet: "",
+            formulas: [],
+            isCurrent: items.length === 0,
+            sourceCategory: "study_plan",
+            badge: isDone ? "Completed in Plan" : "Today's Target",
+            isCompletedInPlan: isDone,
+          });
+        });
+      }
+
+      return items;
     }
 
     // Mode C: Syllabus & Custom Chapter Chips
@@ -214,6 +262,8 @@ export function useQuizSetupTopics({
     subject,
     activeDayPlan,
     storedPlannerTasks,
+    remedialTasks,
+    customTasksToday,
     customTopicChips
   ]);
 

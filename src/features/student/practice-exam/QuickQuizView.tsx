@@ -106,6 +106,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
     activeDayPlan
   } = useQuizSetupTopics({
     subject,
+    grade,
     topics,
     activeTopicIndex,
     topicBoardsContent,
