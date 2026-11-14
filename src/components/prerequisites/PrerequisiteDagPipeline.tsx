@@ -142,33 +142,49 @@ export const PrerequisiteDagPipeline: React.FC<PrerequisiteDagPipelineProps> = (
                     </span>
                   </span>
 
-                  {/* Status Tag */}
-                  <span
-                    className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
-                      isBroken
-                        ? "bg-rose-100 text-rose-800 border border-rose-200"
-                        : isSolid
-                        ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
-                        : "bg-amber-100 text-amber-800 border border-amber-200"
-                    }`}
-                  >
-                    {isBroken ? (
-                      <>
-                        <AlertTriangle className="w-3 h-3 text-rose-600" />
-                        <span>{isEng ? "Broken Link" : "टूटी कड़ी (Broken)"}</span>
-                      </>
-                    ) : isSolid ? (
-                      <>
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        <span>{isEng ? "Solid Root" : "मजबूत (Solid)"}</span>
-                      </>
-                    ) : (
-                      <>
-                        <CircleDashed className="w-3 h-3 text-amber-600" />
-                        <span>{isEng ? "Shaky Bridge" : "कमजोर (Shaky)"}</span>
-                      </>
+                  {/* Status Tag & Telemetry */}
+                  <div className="flex items-center gap-1.5 flex-wrap justify-end">
+                    {typeof node.accuracyPercent === "number" && (
+                      <span
+                        className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md border ${
+                          node.accuracyPercent >= 80
+                            ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                            : node.accuracyPercent < 60
+                            ? "bg-rose-50 text-rose-800 border-rose-200"
+                            : "bg-amber-50 text-amber-800 border-amber-200"
+                        }`}
+                      >
+                        {node.accuracyPercent}% Acc
+                        {node.questionsTestedCount ? ` (${node.questionsTestedCount} Qs)` : ""}
+                      </span>
                     )}
-                  </span>
+                    <span
+                      className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
+                        isBroken
+                          ? "bg-rose-100 text-rose-800 border border-rose-200"
+                          : isSolid
+                          ? "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                          : "bg-amber-100 text-amber-800 border border-amber-200"
+                      }`}
+                    >
+                      {isBroken ? (
+                        <>
+                          <AlertTriangle className="w-3 h-3 text-rose-600" />
+                          <span>{isEng ? "Broken Link" : "टूटी कड़ी (Broken)"}</span>
+                        </>
+                      ) : isSolid ? (
+                        <>
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                          <span>{isEng ? "Solid Root" : "मजबूत (Solid)"}</span>
+                        </>
+                      ) : (
+                        <>
+                          <CircleDashed className="w-3 h-3 text-amber-600" />
+                          <span>{isEng ? "Shaky Bridge" : "कमजोर (Shaky)"}</span>
+                        </>
+                      )}
+                    </span>
+                  </div>
                 </div>
 
                 {/* Node Title & Description */}

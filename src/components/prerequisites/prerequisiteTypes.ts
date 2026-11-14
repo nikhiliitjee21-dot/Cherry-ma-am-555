@@ -34,6 +34,10 @@ export interface PrerequisiteNode {
   commonTrap: string;
   hindiCommonTrap?: string;
   diagnosedStatus?: "solid" | "shaky" | "broken";
+  accuracyPercent?: number;
+  questionsTestedCount?: number;
+  detectedTraps?: string[];
+  isRealTelemetry?: boolean;
 }
 
 export interface ConceptDependencyChain {
@@ -57,4 +61,6 @@ export interface DiagnosedChain extends ConceptDependencyChain {
   brokenFoundationsCount: number;
   shakyBridgesCount: number;
   solidAnchorsCount: number;
+  isRealTelemetry?: boolean;
+  totalQuestionsTested?: number;
 }
