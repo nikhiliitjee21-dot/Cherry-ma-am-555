@@ -483,6 +483,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                             dispatchStudyPlanLaunchQuiz({
                               subject: topic.subject || subject,
                               topic: topic.name,
+                              taskTitle: `Retest Trap: ${topic.name}`,
                               chapter: topic.chapter,
                               trapTag: topic.trapTags?.[0],
                               sourceCategory: "remedial_gap",
@@ -527,6 +528,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                             dispatchStudyPlanLaunchQuiz({
                               subject: topic.subject || subject,
                               topic: topic.name,
+                              taskTitle: `Revision: ${topic.name}`,
                               chapter: topic.chapter,
                               sourceCategory: "study_plan",
                               autoStart: true,

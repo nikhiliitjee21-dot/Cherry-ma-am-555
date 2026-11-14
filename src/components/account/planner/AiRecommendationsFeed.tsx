@@ -246,6 +246,7 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
                             dispatchStudyPlanLaunchQuiz({
                               subject: rec.subject || subject || "Mathematics",
                               topic: rec.topicName,
+                              taskTitle: rec.title || rec.topicName,
                               chapter: rec.chapter,
                               trapTag: rec.trapTag,
                               sourceCategory: "remedial_gap",

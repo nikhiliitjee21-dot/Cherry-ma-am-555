@@ -322,6 +322,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                           dispatchStudyPlanLaunchQuiz({
                             subject: ct.subject || subject,
                             topic: ct.topic,
+                            taskTitle: ct.topic,
                             chapter: ct.chapter,
                             trapTag: ct.trapTag,
                             sourceCategory: ct.source === "quiz_remedial" ? "remedial_gap" : "study_plan",

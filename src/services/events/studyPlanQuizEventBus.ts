@@ -7,6 +7,7 @@
 export interface StudyPlanLaunchQuizPayload {
   subject: string;
   topic: string;
+  taskTitle?: string;
   chapter?: string;
   difficulty?: "Easy" | "Medium" | "Hard";
   autoStart?: boolean;

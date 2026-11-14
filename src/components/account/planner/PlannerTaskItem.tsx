@@ -130,6 +130,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
                 dispatchStudyPlanLaunchQuiz({
                   subject,
                   topic: cleanTopic,
+                  taskTitle: task.label,
                   sourceCategory: "study_plan",
                   autoStart: true,
                 });
@@ -235,6 +236,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
                 dispatchStudyPlanLaunchQuiz({
                   subject,
                   topic: cleanTopic,
+                  taskTitle: task.label,
                   sourceCategory: "study_plan",
                   autoStart: true,
                 });

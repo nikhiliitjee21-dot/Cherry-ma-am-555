@@ -61,6 +61,12 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
   const [activeBattleRoom, setActiveBattleRoom] = useState<BattleRoomData | null>(null);
   const [leaderboardRefreshTrigger, setLeaderboardRefreshTrigger] = useState(0);
   const [isWeakSyncedToPlan, setIsWeakSyncedToPlan] = useState(false);
+  const [activeTaskContext, setActiveTaskContext] = useState<{
+    topic?: string;
+    taskTitle?: string;
+    trapTag?: string;
+    subject?: string;
+  } | null>(null);
 
   useEffect(() => {
     if (!backToHubTrigger) return;
@@ -186,6 +192,13 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
       setQuizHubMode("solo");
       setIsSoloSetupActive(true);
 
+      setActiveTaskContext({
+        topic: payload.topic,
+        taskTitle: payload.taskTitle || payload.topic,
+        trapTag: payload.trapTag,
+        subject: payload.subject,
+      });
+
       if (payload.subject && payload.subject !== selectedSubject) {
         setSelectedSubject(payload.subject);
       }
@@ -221,6 +234,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
   }, [selectedSubject, setSelectedSubject, handleAddCustomTopic, loadQuiz, numQuestions]);
 
   const handleStartQuiz = async () => {
+    setActiveTaskContext(null);
     setIsWeakSyncedToPlan(false);
     setIsConfiguring(false);
     await loadQuiz(numQuestions);
@@ -313,6 +327,12 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
     const weakConcepts = Array.from(new Set(weakItems.map(w => w.conceptTested).filter(Boolean))) as string[];
     const traps = Array.from(new Set(weakItems.map(w => w.trapTag).filter(Boolean))) as string[];
     const count = Math.min(5, Math.max(3, weakItems.length));
+    setActiveTaskContext({
+      topic: weakConcepts[0] || "Remedial Concepts",
+      taskTitle: `Retest Trap: ${traps[0] ? `[${traps[0]}]` : weakConcepts[0]}`,
+      trapTag: traps[0],
+      subject: selectedSubject,
+    });
     onToast(`Starting ${count}-Question Trap-Breaker Re-Test for: ${weakConcepts.slice(0, 2).join(", ")}! ⚡🎯`, "success");
     await loadQuiz(count, weakConcepts, traps);
   };
@@ -435,6 +455,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             groupBlindspots={groupBlindspots}
             handleReviewWithCherryMaam={handleReviewWithCherryMaam}
             handleReturnToSetup={() => {
+              setActiveTaskContext(null);
               setIsWeakSyncedToPlan(false);
               setIsConfiguring(true);
               setIsSoloSetupActive(false);
@@ -451,6 +472,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             onReturnToStudyPlan={() => {
               dispatchNavigateToStudyPlan(selectedSubject);
             }}
+            activeTaskContext={activeTaskContext}
           />
         )}
       </div>
