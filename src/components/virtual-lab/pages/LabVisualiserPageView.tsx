@@ -85,8 +85,8 @@ export const LabVisualiserPageView: React.FC<LabVisualiserPageViewProps> = ({
       <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
-              <Calculator className="w-4 h-4 text-amber-600" />
+            <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 flex items-center justify-center shrink-0">
+              <Calculator className="w-4 h-4 text-[#796AEF]" />
             </div>
             <div>
               <h2 className="text-sm font-extrabold text-slate-900 tracking-tight">
@@ -97,7 +97,7 @@ export const LabVisualiserPageView: React.FC<LabVisualiserPageViewProps> = ({
               </p>
             </div>
           </div>
-          <span className="text-[10px] font-mono font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200/80 shrink-0">
+          <span className="text-[10px] font-mono font-bold bg-[#796AEF]/10 text-[#796AEF] px-2 py-0.5 rounded-full border border-[#796AEF]/20 shrink-0">
             {displayGrade}
           </span>
         </div>
@@ -136,7 +136,7 @@ export const LabVisualiserPageView: React.FC<LabVisualiserPageViewProps> = ({
               type="button"
               onClick={() => onSubmit(problemInput)}
               disabled={isSolving || !problemInput.trim()}
-              className="py-2 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6858e0] text-white text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
+              className="py-2 px-4 rounded-xl bg-[#796AEF] hover:bg-[#6857DE] text-white text-xs font-bold transition-all disabled:opacity-50 flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
             >
               {isSolving ? (
                 <>

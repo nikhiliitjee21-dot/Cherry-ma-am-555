@@ -56,7 +56,7 @@ export const LabAISimGeneratorBar: React.FC<LabAISimGeneratorBarProps> = ({
             value={topicInput}
             onChange={(e) => setTopicInput(e.target.value)}
             placeholder='Type any topic (e.g. "Bernoulli Principle", "DNA Replication")...'
-            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#796AEF] transition-all shadow-3xs"
+            className="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#796AEF]/30 focus:border-[#796AEF] transition-all shadow-3xs"
           />
         </div>
 
@@ -64,7 +64,7 @@ export const LabAISimGeneratorBar: React.FC<LabAISimGeneratorBarProps> = ({
         <button
           type="submit"
           disabled={isGenerating || !topicInput.trim()}
-          className="w-full py-2.5 px-4 bg-[#796AEF] hover:bg-[#6858e0] disabled:opacity-50 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
+          className="w-full py-2.5 px-4 bg-[#796AEF] hover:bg-[#6857DE] disabled:opacity-50 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer active:scale-95"
         >
           {isGenerating ? (
             <>

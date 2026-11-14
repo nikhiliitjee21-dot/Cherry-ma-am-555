@@ -104,7 +104,7 @@ export const CherrySimObservationCard: React.FC<CherrySimObservationCardProps> =
             onClick={handleToggleVoice}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer ${
               isSpeaking
-                ? "bg-[#796AEF] hover:bg-[#6858e0] text-white shadow-[#796AEF]/30 animate-pulse"
+                ? "bg-[#796AEF] hover:bg-[#6857DE] text-white shadow-[#796AEF]/30 animate-pulse"
                 : "bg-[#EEF2FF] hover:bg-[#e0e7ff] text-[#796AEF] border border-[#796AEF]/30"
             }`}
             title={isSpeaking ? "Pause Voice Guide" : "Listen to Cherry Ma'am speak"}

@@ -38,7 +38,7 @@ export const LabNumericalSolutionDrawer: React.FC<LabNumericalSolutionDrawerProp
           className="flex-1 flex items-center justify-between gap-2 min-w-0 cursor-pointer text-left"
         >
           <div className="flex items-center gap-2 min-w-0">
-            <div className="w-6 h-6 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-600 shrink-0">
+            <div className="w-6 h-6 rounded-lg bg-[#796AEF]/10 border border-[#796AEF]/30 flex items-center justify-center text-[#796AEF] shrink-0">
               <CheckCircle2 className="w-3.5 h-3.5" />
             </div>
             <div className="min-w-0 text-left">
