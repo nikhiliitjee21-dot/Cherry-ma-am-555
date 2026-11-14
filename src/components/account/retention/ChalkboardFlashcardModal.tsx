@@ -89,6 +89,18 @@ export const ChalkboardFlashcardModal: React.FC<ChalkboardFlashcardModalProps> =
                 <p className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
                   {selectedRetentionFlashcard.flashcardAnswer}
                 </p>
+                {selectedRetentionFlashcard.trapTag && (
+                  <div className="p-2.5 bg-amber-50/90 rounded-xl border border-amber-200/80 text-left text-xs font-mono text-amber-800 space-y-1">
+                    <span className="font-bold flex items-center gap-1 text-amber-900">
+                      ⚠️ Detected Trap: {selectedRetentionFlashcard.trapTag}
+                    </span>
+                    {selectedRetentionFlashcard.distractorExplanation && (
+                      <p className="text-[11px] text-amber-700 font-sans">
+                        {selectedRetentionFlashcard.distractorExplanation}
+                      </p>
+                    )}
+                  </div>
+                )}
                 {selectedRetentionFlashcard.formulaKatex && (
                   <div className="p-3 bg-white rounded-xl border border-indigo-100 text-center font-mono text-slate-900 shadow-2xs overflow-x-auto">
                     <span
@@ -125,12 +137,16 @@ export const ChalkboardFlashcardModal: React.FC<ChalkboardFlashcardModalProps> =
               const card = selectedRetentionFlashcard;
               onClose();
               if (onDiscussWithCherry) {
+                const questionPrompt = card.flashcardPrompt;
+                const trapNote = card.trapTag
+                  ? ` (Watch out for the detected trap: "${card.trapTag}")`
+                  : "";
                 onDiscussWithCherry({
                   topic: card.topicName,
                   subject: card.subject,
                   conceptTested: card.topicName,
                   hint: card.flashcardAnswer,
-                  question: `Cherry Ma'am, please explain ${card.topicName} on the chalkboard with an intuitive example so I retain it long-term.`,
+                  question: `Cherry Ma'am, please explain "${card.topicName}" on the chalkboard with an intuitive step-by-step example.${trapNote} Context: "${questionPrompt}".`,
                 });
               } else if (onEnterClassroom) {
                 onEnterClassroom();

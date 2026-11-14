@@ -173,12 +173,15 @@ export const RetentionCardItem: React.FC<RetentionCardItemProps> = ({
           type="button"
           onClick={() => {
             if (onDiscussWithCherry) {
+              const trapNote = item.trapTag
+                ? ` (Focus on overcoming trap: "${item.trapTag}")`
+                : "";
               onDiscussWithCherry({
                 topic: item.topicName,
                 subject: item.subject,
                 conceptTested: item.topicName,
                 hint: item.flashcardAnswer,
-                question: `Cherry Ma'am, please give me a quick 3-minute spaced-repetition memory booster on ${item.topicName} on the blackboard!`,
+                question: `Cherry Ma'am, please give me a quick 3-minute spaced-repetition memory booster on ${item.topicName} on the blackboard!${trapNote} Concept: "${item.flashcardPrompt}"`,
               });
             } else if (onEnterClassroom) {
               onEnterClassroom();
