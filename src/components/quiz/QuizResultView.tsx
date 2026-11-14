@@ -4,7 +4,7 @@
  */
 import React from "react";
 import { motion } from "motion/react";
-import { Award, Zap, Flame, Brain, CalendarPlus, RotateCcw, ArrowRight } from "lucide-react";
+import { Award, Zap, Flame, Brain, CalendarPlus, RotateCcw, ArrowRight, CheckCircle2 } from "lucide-react";
 import { BattleRoomData } from "../../services/battleRoomService";
 import {
   QuizQuestion,
@@ -38,6 +38,7 @@ interface QuizResultViewProps {
   onSyncWeakToStudyPlan?: () => void;
   onStartTrapBreakerReTest?: () => void;
   onAskCherryQuestion?: (q: QuizQuestion, idx: number) => void;
+  isWeakSyncedToPlan?: boolean;
 }
 
 export const QuizResultView: React.FC<QuizResultViewProps> = ({
@@ -59,7 +60,8 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
   dbStatus,
   onSyncWeakToStudyPlan,
   onStartTrapBreakerReTest,
-  onAskCherryQuestion
+  onAskCherryQuestion,
+  isWeakSyncedToPlan = false
 }) => {
   const correctCount = answersHistory.filter(h => h.isCorrect).length;
   const accuracy = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
@@ -169,22 +171,36 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
             )}
 
             {onSyncWeakToStudyPlan && (
-              <button
-                type="button"
-                onClick={onSyncWeakToStudyPlan}
-                className="min-h-[48px] p-3 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-slate-800 text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95 touch-manipulation"
-              >
-                <div className="flex items-center gap-2">
-                  <CalendarPlus className="w-4 h-4 text-emerald-600 shrink-0" />
-                  <div className="text-left">
-                    <span className="block leading-tight font-extrabold">Add to Study Planner 📅</span>
-                    <span className="text-[10px] text-slate-500 font-normal">
-                      Auto-schedule revision routine
-                    </span>
+              isWeakSyncedToPlan ? (
+                <div className="min-h-[48px] p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 text-xs font-bold flex items-center justify-between gap-2 shadow-2xs">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="text-left">
+                      <span className="block leading-tight font-extrabold text-emerald-800">Added to Study Plan ✓</span>
+                      <span className="text-[10px] text-emerald-600 font-normal">
+                        Ready in your 7-Day Study Timetable
+                      </span>
+                    </div>
                   </div>
                 </div>
-                <ArrowRight className="w-4 h-4 shrink-0 text-slate-400" />
-              </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onSyncWeakToStudyPlan}
+                  className="min-h-[48px] p-3 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-slate-800 text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95 touch-manipulation"
+                >
+                  <div className="flex items-center gap-2">
+                    <CalendarPlus className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <div className="text-left">
+                      <span className="block leading-tight font-extrabold">Add to Study Planner 📅</span>
+                      <span className="text-[10px] text-slate-500 font-normal">
+                        Auto-schedule revision routine
+                      </span>
+                    </div>
+                  </div>
+                  <ArrowRight className="w-4 h-4 shrink-0 text-slate-400" />
+                </button>
+              )
             )}
           </div>
         </div>

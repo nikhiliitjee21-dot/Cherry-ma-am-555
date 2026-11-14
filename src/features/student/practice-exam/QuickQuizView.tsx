@@ -22,6 +22,7 @@ import {
   loadStudentCustomTasks,
   getTodayDayIndex,
 } from "../../../components/account/planner/plannerUtils";
+import { dispatchQuizRemedialAdded } from "../../../services/events/studyPlanQuizEventBus";
 
 export { QuizLeaderboard } from "../../../components/quiz/QuizLeaderboard";
 
@@ -53,6 +54,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
   const [isBattleLobbyOpen, setIsBattleLobbyOpen] = useState(false);
   const [activeBattleRoom, setActiveBattleRoom] = useState<BattleRoomData | null>(null);
   const [leaderboardRefreshTrigger, setLeaderboardRefreshTrigger] = useState(0);
+  const [isWeakSyncedToPlan, setIsWeakSyncedToPlan] = useState(false);
 
   useEffect(() => {
     if (!backToHubTrigger) return;
@@ -171,6 +173,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
   });
 
   const handleStartQuiz = async () => {
+    setIsWeakSyncedToPlan(false);
     setIsConfiguring(false);
     await loadQuiz(numQuestions);
   };
@@ -234,6 +237,12 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
       });
 
       saveStudentCustomTasks(selectedSubject, grade, [...newRemedialTasks, ...existing]);
+      setIsWeakSyncedToPlan(true);
+      dispatchQuizRemedialAdded({
+        subject: selectedSubject,
+        tasksCount: weakItems.length,
+        concepts: weakItems.map(w => w.conceptTested).filter(Boolean) as string[],
+      });
       onToast(
         `Added ${weakItems.length} remedial task${
           weakItems.length > 1 ? "s" : ""
@@ -241,6 +250,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
         "success"
       );
     } catch (_) {
+      setIsWeakSyncedToPlan(true);
       onToast("Synced weak concepts to your study plan! 📅", "success");
     }
   };
@@ -251,6 +261,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
       onToast("No mistakes to re-test! Excellent work!", "info");
       return;
     }
+    setIsWeakSyncedToPlan(false);
     const weakConcepts = Array.from(new Set(weakItems.map(w => w.conceptTested).filter(Boolean)));
     onToast(`Starting 5-Question Trap-Breaker Re-Test for: ${weakConcepts.slice(0, 2).join(", ")}! ⚡🎯`, "success");
     await loadQuiz(Math.min(5, Math.max(3, weakItems.length)));
@@ -374,6 +385,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             groupBlindspots={groupBlindspots}
             handleReviewWithCherryMaam={handleReviewWithCherryMaam}
             handleReturnToSetup={() => {
+              setIsWeakSyncedToPlan(false);
               setIsConfiguring(true);
               setIsSoloSetupActive(false);
             }}
@@ -385,6 +397,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             onSyncWeakToStudyPlan={handleSyncWeakToStudyPlan}
             onStartTrapBreakerReTest={handleStartTrapBreakerReTest}
             onAskCherryQuestion={handleAskCherryQuestion}
+            isWeakSyncedToPlan={isWeakSyncedToPlan}
           />
         )}
       </div>
