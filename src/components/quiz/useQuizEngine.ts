@@ -3,6 +3,7 @@ import { useState, useEffect, useMemo, useRef } from "react";
 import { updateParticipantBattleProgress } from "../../services/battleRoomService";
 import { auth } from "../../lib/firebase";
 import { apiFetch } from "../../utils/apiConfig";
+import { dispatchQuizCompletedTaskSync } from "../../services/events/studyPlanQuizEventBus";
 import { QuizQuestion, QuizAnswerHistoryItem, QUIZ_POOL, UseQuizEngineProps } from "./quizTypes";
 import {
   computeMicroCategoryData,
@@ -293,6 +294,27 @@ export function useQuizEngine(props: UseQuizEngineProps) {
       setIsQuizCompleted(true);
       const finalScore = updatedHistory.filter(h => h.isCorrect).length;
       saveQuizAttempt(finalScore, updatedHistory);
+
+      const totalQs = Math.max(1, questions.length);
+      const accuracy = Math.round((finalScore / totalQs) * 100);
+      const passed = accuracy >= 60;
+      const testedConcepts = Array.from(
+        new Set(updatedHistory.map(h => h.conceptTested).filter(Boolean))
+      ) as string[];
+      const primaryTopic =
+        (selectedTopicTitles && selectedTopicTitles.length > 0)
+          ? selectedTopicTitles[0]
+          : (testedConcepts[0] || docName || selectedSubject);
+
+      dispatchQuizCompletedTaskSync({
+        subject: selectedSubject,
+        topic: primaryTopic,
+        accuracy,
+        passed,
+        score: finalScore,
+        totalQuestions: questions.length,
+        concepts: testedConcepts
+      });
     }
   };
 

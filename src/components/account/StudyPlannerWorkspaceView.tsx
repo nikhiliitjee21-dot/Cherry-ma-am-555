@@ -24,6 +24,7 @@ import { useStudyPlanCoverage } from "./planner/useStudyPlanCoverage";
 import { SyllabusCoverageDashboard } from "./planner/SyllabusCoverageDashboard";
 import { AddCustomGoalModal } from "./planner/AddCustomGoalModal";
 import { AiRecommendationsFeed } from "./planner/AiRecommendationsFeed";
+import { subscribeToQuizCompletedTaskSync } from "../../services/events/studyPlanQuizEventBus";
 
 
 
@@ -94,6 +95,71 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
     setCompletedTasks(loadPlannerTasks(subject));
   }, [subject]);
 
+  const days = useMemo(
+    () => getStudyDaysPlan(subject, isEnglish, lowestMetric),
+    [subject, isEnglish, lowestMetric]
+  );
+
+  // Auto-mark timetable schedule tasks completed when student passes a solo quiz on the matching topic
+  useEffect(() => {
+    const unsubscribe = subscribeToQuizCompletedTaskSync((payload) => {
+      if (!payload.passed) return;
+      const subjNorm = subject.toLowerCase();
+      const payloadSubjNorm = (payload.subject || "").toLowerCase();
+      if (payloadSubjNorm && !subjNorm.includes(payloadSubjNorm) && !payloadSubjNorm.includes(subjNorm)) {
+        return;
+      }
+
+      const targetTopics = [payload.topic, ...(payload.concepts || [])]
+        .filter(Boolean)
+        .map((t) => t.toLowerCase());
+
+      // Search matching task in days
+      let matchedTaskId: string | null = null;
+
+      for (const day of days) {
+        for (const task of day.tasks) {
+          if (!completedTasks[task.id]) {
+            const title = task.title.toLowerCase();
+            const desc = (task.desc || "").toLowerCase();
+            const matches = targetTopics.some(
+              (target) => title.includes(target) || target.includes(title) || desc.includes(target)
+            );
+            if (matches) {
+              matchedTaskId = task.id;
+              break;
+            }
+          }
+        }
+        if (matchedTaskId) break;
+      }
+
+      if (matchedTaskId) {
+        setCompletedTasks((prev) => {
+          if (prev[matchedTaskId]) return prev;
+          const updated = { ...prev, [matchedTaskId]: true };
+          savePlannerTasks(subject, updated);
+          savePlannerWeek(subject, getCurrentIsoWeek());
+          recordPlannerActivityDate();
+          try {
+            const earned = Object.values(updated).filter(Boolean).length * 35;
+            localStorage.setItem("cherry_study_planner_total_xp", String(earned));
+            if (typeof window !== "undefined") {
+              window.dispatchEvent(
+                new CustomEvent("STUDY_PLANNER_XP_SYNC", { detail: { earnedXp: earned } })
+              );
+            }
+          } catch (_) {}
+          return updated;
+        });
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [days, completedTasks, subject]);
+
   const weekDateRange = useMemo(
     () => getCurrentWeekDateRange(isEnglish),
     [isEnglish]
@@ -108,11 +174,6 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         Object.keys(completedTasks).length > 0
     );
   }, [subject, completedTasks]);
-
-  const days = useMemo(
-    () => getStudyDaysPlan(subject, isEnglish, lowestMetric),
-    [subject, isEnglish, lowestMetric]
-  );
 
   const stats = useMemo(
     () => calculateWeeklyStats(days, completedTasks, pastSessions),

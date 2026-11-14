@@ -27,6 +27,7 @@ export interface QuizCompletedTaskSyncPayload {
   passed: boolean;
   score?: number;
   totalQuestions?: number;
+  concepts?: string[];
 }
 
 export const STUDY_PLAN_EVENT_NAMES = {

@@ -20,7 +20,10 @@ import {
   saveStudentCustomTasks,
   STUDY_PLAN_CUSTOM_TASKS_EVENT,
 } from "./plannerUtils";
-import { subscribeToQuizRemedialAdded } from "../../../services/events/studyPlanQuizEventBus";
+import {
+  subscribeToQuizRemedialAdded,
+  subscribeToQuizCompletedTaskSync,
+} from "../../../services/events/studyPlanQuizEventBus";
 
 interface UseStudyPlanCoverageParams {
   subject: string;
@@ -67,10 +70,53 @@ export function useStudyPlanCoverage({
       handleSync();
     });
 
+    const unsubscribeQuizCompleted = subscribeToQuizCompletedTaskSync((payload) => {
+      if (!payload.passed) return;
+      const subjNorm = subject.toLowerCase();
+      const payloadSubjNorm = (payload.subject || "").toLowerCase();
+      if (payloadSubjNorm && !subjNorm.includes(payloadSubjNorm) && !payloadSubjNorm.includes(subjNorm)) {
+        return;
+      }
+
+      const targetTopics = [payload.topic, ...(payload.concepts || [])]
+        .filter(Boolean)
+        .map((t) => t.toLowerCase());
+
+      setCustomTasks((prev) => {
+        let changed = false;
+        const updated = prev.map((t) => {
+          if (t.isDone) return t;
+          const taskTitle = (t.title || "").toLowerCase();
+          const taskTopic = ((t as any).topic || "").toLowerCase();
+          const taskConcept = ((t as any).concept || "").toLowerCase();
+
+          const matches = targetTopics.some(
+            (target) =>
+              taskTitle.includes(target) ||
+              target.includes(taskTitle) ||
+              (taskTopic && (taskTopic.includes(target) || target.includes(taskTopic))) ||
+              (taskConcept && (taskConcept.includes(target) || target.includes(taskConcept)))
+          );
+
+          if (matches) {
+            changed = true;
+            return { ...t, isDone: true };
+          }
+          return t;
+        });
+
+        if (changed) {
+          saveStudentCustomTasks(subject, numericGrade, updated);
+        }
+        return changed ? updated : prev;
+      });
+    });
+
     return () => {
       window.removeEventListener(STUDY_PLAN_CUSTOM_TASKS_EVENT, handleSync);
       window.removeEventListener("storage", handleSync);
       unsubscribeRemedial();
+      unsubscribeQuizCompleted();
     };
   }, [subject, numericGrade]);
 
