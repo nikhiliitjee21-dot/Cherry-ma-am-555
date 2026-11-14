@@ -31,9 +31,9 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
   };
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4.5 shadow-2xs space-y-3 sm:space-y-3.5 text-left">
+    <div className="bg-white border border-slate-200/90 rounded-3xl p-4 sm:p-5 shadow-2xs space-y-3.5 text-left">
       {/* 0. Weekly Cycle Meta Header Strip */}
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
         <div className="flex items-center gap-1.5 text-slate-600 font-sans text-xs min-w-0">
           <CalendarDays className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
           <span className="font-bold text-slate-800 text-[11px] sm:text-xs truncate">
@@ -56,7 +56,7 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
 
       {/* 0.1 New Week Rollover Prompt Banner (if previous week was completed) */}
       {isNewWeekDetected && onResetWeek && (
-        <div className="bg-amber-50/90 border border-amber-200/80 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left">
+        <div className="bg-amber-50/90 border border-amber-200/80 rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-left">
           <div className="flex items-start sm:items-center gap-2 min-w-0">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5 sm:mt-0" />
             <p className="text-xs text-amber-900 font-medium leading-snug">
@@ -77,7 +77,7 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
 
       {/* 0.2 Safe Confirmation Modal Popover */}
       {showConfirmReset && (
-        <div className="bg-white border-2 border-indigo-200 rounded-xl p-3.5 shadow-md text-left space-y-2.5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="bg-white border-2 border-indigo-200 rounded-2xl p-3.5 shadow-md text-left space-y-2.5 animate-in fade-in zoom-in-95 duration-150">
           <div className="flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
             <div>
@@ -111,57 +111,68 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
         </div>
       )}
 
-      {/* Top Quick Stats Strip: High-contrast mobile squircle cards with compact padding */}
-      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
-        {/* Metric 1: Weekly Progress */}
-        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
-          <div className="flex items-center gap-1 text-slate-500 mb-1 min-w-0">
-            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
-            <span className="text-[9px] xs:text-[9.5px] sm:text-xs font-bold uppercase tracking-wide truncate">
-              {isEnglish ? "Pace" : "गति"}
+      {/* Top Quick Stats Strip: Exact My Hub Bento Style */}
+      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
+        {/* Metric 1: Weekly Pace */}
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between min-h-[92px] group hover:bg-white hover:border-emerald-300 transition-all">
+          <div className="flex items-center justify-between gap-1">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 border border-emerald-100/90 text-emerald-700 flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#067A5B]" />
+            </div>
+            <span className="text-[9px] font-mono font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-100">
+              {stats.completedCount}/{stats.totalTasks}
             </span>
           </div>
-          <div className="flex items-baseline gap-1 flex-wrap">
-            <span className="text-sm xs:text-base sm:text-lg font-extrabold text-slate-900 font-mono tracking-tight">
+
+          <div className="mt-2 space-y-0.5">
+            <div className="text-sm xs:text-base sm:text-lg font-black text-slate-900 font-mono tracking-tight leading-none">
               {stats.percent}%
-            </span>
-            <span className="text-[8.5px] xs:text-[9px] text-slate-500 font-semibold font-mono truncate">
-              ({stats.completedCount}/{stats.totalTasks})
-            </span>
+            </div>
+            <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 truncate">
+              {isEnglish ? "Weekly Pace" : "सप्ताहिक गति"}
+            </div>
           </div>
         </div>
 
         {/* Metric 2: Active Streak */}
-        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
-          <div className="flex items-center gap-1 text-slate-500 mb-1 min-w-0">
-            <Flame className="w-3 h-3 text-amber-500 fill-amber-500/20 shrink-0" />
-            <span className="text-[9px] xs:text-[9.5px] sm:text-xs font-bold uppercase tracking-wide truncate">
-              {isEnglish ? "Streak" : "कंसिस्टेंसी"}
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between min-h-[92px] group hover:bg-white hover:border-amber-300 transition-all">
+          <div className="flex items-center justify-between gap-1">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-amber-50 border border-amber-100/90 text-amber-700 flex items-center justify-center shrink-0">
+              <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-amber-500 fill-amber-500/20" />
+            </div>
+            <span className="text-[9px] font-black text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-md border border-amber-100">
+              🔥
             </span>
           </div>
-          <div className="flex items-baseline gap-1 flex-wrap">
-            <span className="text-sm xs:text-base sm:text-lg font-extrabold text-slate-900 font-mono tracking-tight">
-              {stats.streakDays}
-            </span>
-            <span className="text-[8.5px] xs:text-[9px] text-amber-600 font-bold truncate">
-              {isEnglish ? "Days 🔥" : "दिन 🔥"}
-            </span>
+
+          <div className="mt-2 space-y-0.5">
+            <div className="text-sm xs:text-base sm:text-lg font-black text-slate-900 font-mono tracking-tight leading-none">
+              {stats.streakDays} <span className="text-[10px] font-bold text-amber-600">{isEnglish ? "Days" : "दिन"}</span>
+            </div>
+            <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 truncate">
+              {isEnglish ? "Streak" : "कंसिस्टेंसी"}
+            </div>
           </div>
         </div>
 
         {/* Metric 3: XP Rewards */}
-        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
-          <div className="flex items-center gap-1 text-slate-500 mb-1 min-w-0">
-            <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
-            <span className="text-[9px] xs:text-[9.5px] sm:text-xs font-bold uppercase tracking-wide truncate">
-              {isEnglish ? "XP Meter" : "स्टडी XP"}
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between min-h-[92px] group hover:bg-white hover:border-purple-300 transition-all">
+          <div className="flex items-center justify-between gap-1">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-purple-50 border border-purple-100/90 text-[#796AEF] flex items-center justify-center shrink-0">
+              <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#796AEF]" />
+            </div>
+            <span className="text-[9px] font-black text-[#796AEF] bg-purple-50 px-1.5 py-0.5 rounded-md border border-purple-100">
+              XP
             </span>
           </div>
-          <div className="flex items-baseline gap-1 flex-wrap">
-            <span className="text-sm xs:text-base sm:text-lg font-extrabold text-[#067A5B] font-mono tracking-tight">
+
+          <div className="mt-2 space-y-0.5">
+            <div className="text-sm xs:text-base sm:text-lg font-black text-[#067A5B] font-mono tracking-tight leading-none">
               +{stats.earnedXp}
-            </span>
-            <span className="text-[8.5px] xs:text-[9px] text-emerald-600 font-bold">XP</span>
+            </div>
+            <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 truncate">
+              {isEnglish ? "Study XP" : "स्टडी XP"}
+            </div>
           </div>
         </div>
       </div>
