@@ -19,12 +19,14 @@ import {
   ChevronUp,
   Search,
   ExternalLink,
+  Zap,
 } from "lucide-react";
 import {
   PlannerCoverageSummary,
   PlannerCoverageStatus,
   PlannerCoverageTopic,
 } from "./plannerCoverageTypes";
+import { dispatchStudyPlanLaunchQuiz } from "../../../services/events/studyPlanQuizEventBus";
 
 interface SyllabusCoverageDashboardProps {
   coverageSummary: PlannerCoverageSummary;
@@ -39,6 +41,7 @@ interface SyllabusCoverageDashboardProps {
   }) => void;
   onEnterClassroom?: () => void;
   onOpenSpeedSprint?: () => void;
+  onLaunchQuiz?: (topic: string, trapTag?: string) => void;
 }
 
 export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps> = ({
@@ -48,6 +51,7 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
   onDiscussWithCherry,
   onEnterClassroom,
   onOpenSpeedSprint,
+  onLaunchQuiz,
 }) => {
   const [activeFilter, setActiveFilter] = useState<PlannerCoverageStatus | "all">("all");
   const [isExpanded, setIsExpanded] = useState<boolean>(false);
@@ -467,7 +471,33 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                   </div>
 
                   {/* 1-Click Action Loop Launcher (Full width on mobile, inline on desktop) */}
-                  <div className="shrink-0 flex items-center gap-1.5 w-full sm:w-auto">
+                  <div className="shrink-0 flex items-center gap-1.5 w-full sm:w-auto flex-wrap">
+                    {/* Active Gap 1-Tap Re-Test Trigger */}
+                    {topic.status === "active_gap" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onLaunchQuiz) {
+                            onLaunchQuiz(topic.name, topic.trapTags?.[0]);
+                          } else {
+                            dispatchStudyPlanLaunchQuiz({
+                              subject: topic.subject || subject,
+                              topic: topic.name,
+                              chapter: topic.chapter,
+                              trapTag: topic.trapTags?.[0],
+                              sourceCategory: "remedial_gap",
+                              autoStart: true,
+                            });
+                          }
+                        }}
+                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 bg-[#796AEF] hover:bg-[#6857ea] text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer shrink-0"
+                        title={isEnglish ? "Launch 1-Tap Trap Breaker Quiz" : "सोलो क्विज़ में ट्रैप टेस्ट करें"}
+                      >
+                        <Zap className="w-3.5 h-3.5" />
+                        <span>{isEnglish ? "Retest Trap 🎯" : "ट्रैप टेस्ट 🎯"}</span>
+                      </button>
+                    )}
+
                     {topic.status === "active_gap" && onDiscussWithCherry && (
                       <button
                         type="button"
@@ -479,10 +509,35 @@ export const SyllabusCoverageDashboard: React.FC<SyllabusCoverageDashboardProps>
                             hint: topic.keyTakeaway,
                           });
                         }}
-                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
+                        className="w-full sm:w-auto min-h-[38px] px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>{isEnglish ? "Chalkboard Help 🚀" : "मैम से समझें 🚀"}</span>
+                      </button>
+                    )}
+
+                    {/* Revision Due 1-Tap Quiz Trigger */}
+                    {topic.status === "revision_due" && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onLaunchQuiz) {
+                            onLaunchQuiz(topic.name);
+                          } else {
+                            dispatchStudyPlanLaunchQuiz({
+                              subject: topic.subject || subject,
+                              topic: topic.name,
+                              chapter: topic.chapter,
+                              sourceCategory: "study_plan",
+                              autoStart: true,
+                            });
+                          }
+                        }}
+                        className="w-full sm:w-auto min-h-[38px] px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1 shadow-2xs active:scale-95 cursor-pointer shrink-0"
+                        title={isEnglish ? "Verify with Quiz" : "क्विज़ से जांचें"}
+                      >
+                        <Zap className="w-3.5 h-3.5 text-amber-700" />
+                        <span>{isEnglish ? "Quiz 🎯" : "क्विज़ 🎯"}</span>
                       </button>
                     )}
 
