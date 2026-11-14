@@ -32,6 +32,9 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
   subject = "Mathematics",
   isEnglish = false,
 }) => {
+  const activeTrap = trapTag || task.trapTag;
+  const hasPassedInQuiz = isPassedInQuiz || !!task.completedViaQuiz;
+
   const isCherryAction =
     task.id === "thu-2" ||
     task.label.toLowerCase().includes("cherry") ||
@@ -108,13 +111,33 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
           </div>
         </button>
 
-        <span
-          className={`text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 break-words ${
-            isDone ? "line-through text-emerald-800/70" : "text-slate-800"
-          }`}
-        >
-          {task.label}
-        </span>
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span
+              className={`text-xs sm:text-[13px] font-semibold leading-snug break-words ${
+                isDone ? "line-through text-emerald-800/70" : "text-slate-800"
+              }`}
+            >
+              {task.label}
+            </span>
+
+            {/* Auto-completed in Quiz Badge */}
+            {isDone && hasPassedInQuiz && (
+              <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200/90 flex items-center gap-1 shadow-2xs shrink-0">
+                <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
+                <span>{isEnglish ? "Passed in Quiz (+35 XP)" : "क्विज़ में पास (+35 XP)"}</span>
+              </span>
+            )}
+
+            {/* Targeted Misconception / Trap Chip */}
+            {activeTrap && (
+              <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/90 flex items-center gap-1 shrink-0">
+                <span>⚠️ Trap:</span>
+                <span className="font-extrabold text-amber-950">{activeTrap.replace(/_/g, " ")}</span>
+              </span>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* Right: Specialized Action Buttons with Mobile-First Touch Ergonomics */}
@@ -135,7 +158,8 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
                   subject,
                   topic: cleanTopic,
                   taskTitle: task.label,
-                  sourceCategory: "study_plan",
+                  trapTag: activeTrap,
+                  sourceCategory: activeTrap ? "remedial_gap" : "study_plan",
                   autoStart: true,
                 });
               }
@@ -241,7 +265,8 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
                   subject,
                   topic: cleanTopic,
                   taskTitle: task.label,
-                  sourceCategory: "study_plan",
+                  trapTag: activeTrap,
+                  sourceCategory: activeTrap ? "remedial_gap" : "study_plan",
                   autoStart: true,
                 });
               }
