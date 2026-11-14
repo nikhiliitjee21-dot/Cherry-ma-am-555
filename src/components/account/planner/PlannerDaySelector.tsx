@@ -39,15 +39,15 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
   }, [activeDayIndex]);
 
   return (
-    <div className="relative w-full">
+    <div className="relative w-full bg-white border border-slate-200/90 rounded-3xl p-2 sm:p-2.5 shadow-2xs">
       {/* Left Edge Fade Mask for scroll affordance on mobile */}
-      <div className="pointer-events-none absolute left-0 top-0 bottom-1 w-5 bg-gradient-to-r from-white via-white/80 to-transparent z-10 sm:hidden" />
+      <div className="pointer-events-none absolute left-2 top-2 bottom-2 w-4 bg-gradient-to-r from-white via-white/80 to-transparent z-10 sm:hidden rounded-l-2xl" />
 
       <div
         ref={containerRef}
         role="tablist"
         aria-label={isEnglish ? "7-Day Study Selector" : "7-दिवसीय अध्ययन चयन"}
-        className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1.5 pt-0.5 px-0.5 scrollbar-none scroll-smooth snap-x snap-mandatory overscroll-x-contain touch-pan-x"
+        className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 pt-0.5 px-0.5 scrollbar-none scroll-smooth snap-x snap-mandatory overscroll-x-contain touch-pan-x"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
         {days.map((d, idx) => {
@@ -126,7 +126,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
       </div>
 
       {/* Right Edge Fade Mask for scroll affordance on mobile */}
-      <div className="pointer-events-none absolute right-0 top-0 bottom-1 w-5 bg-gradient-to-l from-white via-white/80 to-transparent z-10 sm:hidden" />
+      <div className="pointer-events-none absolute right-2 top-2 bottom-2 w-4 bg-gradient-to-l from-white via-white/80 to-transparent z-10 sm:hidden rounded-r-2xl" />
     </div>
   );
 };
