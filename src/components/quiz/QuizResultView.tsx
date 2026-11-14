@@ -37,6 +37,7 @@ interface QuizResultViewProps {
   dbStatus: "idle" | "saved" | "failed";
   onSyncWeakToStudyPlan?: () => void;
   onStartTrapBreakerReTest?: () => void;
+  onAskCherryQuestion?: (q: QuizQuestion, idx: number) => void;
 }
 
 export const QuizResultView: React.FC<QuizResultViewProps> = ({
@@ -57,7 +58,8 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
   isSavingToDb,
   dbStatus,
   onSyncWeakToStudyPlan,
-  onStartTrapBreakerReTest
+  onStartTrapBreakerReTest,
+  onAskCherryQuestion
 }) => {
   const correctCount = answersHistory.filter(h => h.isCorrect).length;
   const accuracy = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
@@ -224,6 +226,7 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
       <QuizSolutionsReview
         questions={questions}
         answersHistory={answersHistory}
+        onAskCherryQuestion={onAskCherryQuestion}
       />
 
       {/* 6. BOTTOM ACTION BUTTON */}

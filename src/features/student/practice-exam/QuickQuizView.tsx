@@ -226,6 +226,12 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
     await loadQuiz(Math.min(5, Math.max(3, weakItems.length)));
   };
 
+  const handleAskCherryQuestion = (q: any, idx: number) => {
+    const chapterRef = uploadedChapterName ? ` from uploaded chapter "${uploadedChapterName}"` : "";
+    onInjectPrompt(`Cherry Ma'am, please explain Question ${idx + 1}${chapterRef} in ${selectedSubject}: "${q.question}". The correct answer is "${q.options[q.correctAnswer]}". Please draw step-by-step visual proofs and derivations on the blackboard and explain common traps!`);
+    onToast(`Sent Question ${idx + 1} to Cherry Ma'am on Blackboard! 👩‍🏫📝`, "success");
+  };
+
   const currentQuestion = questions[currentQuestionIndex];
 
   const isHubMode = isConfiguring && !isSoloSetupActive && quizHubMode === "solo" && activeTab === "quiz";
@@ -348,6 +354,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             dbStatus={dbStatus}
             onSyncWeakToStudyPlan={handleSyncWeakToStudyPlan}
             onStartTrapBreakerReTest={handleStartTrapBreakerReTest}
+            onAskCherryQuestion={handleAskCherryQuestion}
           />
         )}
       </div>
