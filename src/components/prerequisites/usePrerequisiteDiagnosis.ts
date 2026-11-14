@@ -247,6 +247,14 @@ export function usePrerequisiteDiagnosis({
     () => diagnosedChains.reduce((acc, c) => acc + c.solidAnchorsCount, 0),
     [diagnosedChains]
   );
+  const isRealTelemetry = useMemo(
+    () => diagnosedChains.some((c) => c.isRealTelemetry),
+    [diagnosedChains]
+  );
+  const totalQuestionsTested = useMemo(
+    () => diagnosedChains.reduce((acc, c) => acc + (c.totalQuestionsTested || 0), 0),
+    [diagnosedChains]
+  );
 
   return {
     selectedSubject,
@@ -262,6 +270,8 @@ export function usePrerequisiteDiagnosis({
     activeChain,
     totalBrokenLinks,
     totalShakyBridges,
-    totalSolidRoots
+    totalSolidRoots,
+    isRealTelemetry,
+    totalQuestionsTested,
   };
 }

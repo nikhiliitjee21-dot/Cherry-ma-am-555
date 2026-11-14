@@ -10,13 +10,17 @@ interface PrerequisiteHeroHeaderProps {
   totalBrokenLinks: number;
   totalShakyBridges: number;
   totalSolidRoots: number;
+  isRealTelemetry?: boolean;
+  totalQuestionsTested?: number;
 }
 
 export const PrerequisiteHeroHeader: React.FC<PrerequisiteHeroHeaderProps> = ({
   isEng,
   totalBrokenLinks,
   totalShakyBridges,
-  totalSolidRoots
+  totalSolidRoots,
+  isRealTelemetry,
+  totalQuestionsTested,
 }) => {
   return (
     <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 text-slate-900 shadow-xs relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
@@ -31,6 +35,18 @@ export const PrerequisiteHeroHeader: React.FC<PrerequisiteHeroHeaderProps> = ({
           <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
             {isEng ? "Multi-Year Root Tracing (Classes 9-12)" : "Multi-Year Root Tracing (कक्षा 9-12)"}
           </span>
+          {isRealTelemetry ? (
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {isEng
+                ? `Live Telemetry • ${totalQuestionsTested || 0} Tested`
+                : `लाइव टेलीमेट्री • ${totalQuestionsTested || 0} जाँचे गए`}
+            </span>
+          ) : (
+            <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 shadow-2xs">
+              {isEng ? "📊 Blueprint Standard" : "📊 मानक ब्लूप्रिंट"}
+            </span>
+          )}
         </div>
 
         <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 tracking-tight flex flex-wrap items-center gap-2">

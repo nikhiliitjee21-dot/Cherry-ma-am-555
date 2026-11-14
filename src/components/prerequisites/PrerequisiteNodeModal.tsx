@@ -95,10 +95,36 @@ export const PrerequisiteNodeModal: React.FC<PrerequisiteNodeModalProps> = ({
           </div>
         )}
 
+        {node.detectedTraps && node.detectedTraps.length > 0 && (
+          <div className="p-3 bg-amber-50/90 border border-amber-200/90 rounded-xl space-y-1">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-800 flex items-center gap-1">
+              <span>⚠️</span>
+              <span>{isEng ? "Active Trap Triggered in Quiz:" : "क्विज़ में ट्रिगर हुआ सक्रिय ट्रैप:"}</span>
+            </span>
+            <div className="flex flex-wrap gap-1.5 pt-0.5">
+              {node.detectedTraps.map((tr, tIdx) => (
+                <span
+                  key={tIdx}
+                  className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300"
+                >
+                  {tr}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-xl space-y-1">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-700 block">
-            {isEng ? "🚨 Where Students Lose Marks (Exam Trap):" : "🚨 जहाँ छात्र अंक गँवाते हैं (परीक्षा ट्रैप):"}
-          </span>
+          <div className="flex items-center justify-between">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-700 block">
+              {isEng ? "🚨 Where Students Lose Marks (Exam Trap):" : "🚨 जहाँ छात्र अंक गँवाते हैं (परीक्षा ट्रैप):"}
+            </span>
+            {typeof node.accuracyPercent === "number" && (
+              <span className="text-[9.5px] font-mono font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-800 border border-rose-200">
+                {node.accuracyPercent}% Accuracy ({node.questionsTestedCount || 0} Qs)
+              </span>
+            )}
+          </div>
           <p className="text-xs text-rose-800 leading-relaxed font-medium">
             {(isEng ? node.commonTrap : node.hindiCommonTrap) || node.commonTrap}
           </p>

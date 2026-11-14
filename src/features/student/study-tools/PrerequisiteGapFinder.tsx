@@ -46,6 +46,8 @@ export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
     totalBrokenLinks,
     totalShakyBridges,
     totalSolidRoots,
+    isRealTelemetry,
+    totalQuestionsTested,
   } = usePrerequisiteDiagnosis({ pastSessions, quizAttempts, snapshots });
 
   return (
@@ -56,6 +58,8 @@ export const PrerequisiteGapFinder: React.FC<PrerequisiteGapFinderProps> = ({
         totalBrokenLinks={totalBrokenLinks}
         totalShakyBridges={totalShakyBridges}
         totalSolidRoots={totalSolidRoots}
+        isRealTelemetry={isRealTelemetry}
+        totalQuestionsTested={totalQuestionsTested}
       />
 
       {/* Subject Filter & Chain Selection Carousel */}

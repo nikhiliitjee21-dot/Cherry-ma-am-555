@@ -34,14 +34,30 @@ export const CurriculumHeroBanner: React.FC<CurriculumHeroBannerProps> = ({
           <span>{selectedGrade === 0 ? "All Classes" : `Class ${selectedGrade}`}</span>
         </div>
 
-        <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight font-sans">
-          Syllabus Coverage, Marks Lock &amp; Blindspots
-        </h3>
-        <p className="text-xs text-slate-500 font-medium leading-relaxed max-w-2xl">
-          {isEng
-            ? "Track untouched theorems, formulas, and chapters to maximize your board exam score."
-            : "बोर्ड परीक्षा में 100% स्कोर के लिए अनछुए प्रमेय, सूत्र और चैप्टर्स ट्रैक करें।"}
-        </p>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight font-sans">
+              Syllabus Coverage, Marks Lock &amp; Blindspots
+            </h3>
+            <p className="text-xs text-slate-500 font-medium leading-relaxed max-w-2xl mt-0.5">
+              {isEng
+                ? "Track untouched theorems, formulas, and chapters to maximize your board exam score."
+                : "बोर्ड परीक्षा में 100% स्कोर के लिए अनछुए प्रमेय, सूत्र और चैप्टर्स ट्रैक करें।"}
+            </p>
+          </div>
+          {computedCurriculum.isRealTelemetry ? (
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/90 shadow-2xs shrink-0 self-start sm:self-auto">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {isEng
+                ? `Live Telemetry • ${computedCurriculum.totalQuizQuestionsAnalyzed || 0} Questions`
+                : `लाइव टेलीमेट्री • ${computedCurriculum.totalQuizQuestionsAnalyzed || 0} प्रश्न`}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs shrink-0 self-start sm:self-auto">
+              {isEng ? "📊 Standard Board Blueprint" : "📊 मानक बोर्ड ब्लूप्रिंट"}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* 4 Metric Bento Cards - Grid 2x2 on Mobile, 4x1 on Desktop */}
