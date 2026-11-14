@@ -68,7 +68,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
               onClick={() => onSelectDay(idx)}
               className={`min-h-[54px] min-w-[68px] sm:min-w-[80px] px-2 py-1.5 rounded-xl sm:rounded-2xl transition-all cursor-pointer flex flex-col items-center justify-between shrink-0 border relative snap-center select-none active:scale-95 ${
                 isActive
-                  ? "bg-[#067A5B] text-white border-[#067A5B] shadow-sm font-extrabold ring-2 ring-emerald-200/90"
+                  ? "bg-[#796AEF] text-white border-[#796AEF] shadow-sm font-extrabold ring-2 ring-[#796AEF]/25"
                   : "bg-slate-50/90 hover:bg-slate-100 text-slate-700 border-slate-200/80 shadow-2xs"
               }`}
             >
@@ -87,7 +87,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
                     className={`text-[8px] uppercase px-1.5 py-0.2 rounded-md font-black tracking-tight ${
                       isActive
                         ? "bg-white/25 text-white"
-                        : "bg-emerald-100 text-emerald-800"
+                        : "bg-[#796AEF]/15 text-[#796AEF]"
                     }`}
                   >
                     {isEnglish ? "Today" : "आज"}
@@ -96,7 +96,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
                 {allTasksDone && (
                   <span
                     className={`w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${
-                      isActive ? "bg-white text-[#067A5B]" : "bg-emerald-600 text-white"
+                      isActive ? "bg-white text-[#796AEF]" : "bg-[#796AEF] text-white"
                     }`}
                     title={isEnglish ? "All completed" : "पूर्ण"}
                   >
@@ -106,7 +106,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
                 {!allTasksDone && someTasksDone && (
                   <span
                     className={`text-[9px] font-mono font-bold px-1 rounded-sm ${
-                      isActive ? "text-emerald-100" : "text-emerald-700 bg-emerald-50 border border-emerald-200/60"
+                      isActive ? "text-white/80" : "text-[#796AEF] bg-[#796AEF]/10 border border-[#796AEF]/20"
                     }`}
                   >
                     {completedCount}/{totalTasks}

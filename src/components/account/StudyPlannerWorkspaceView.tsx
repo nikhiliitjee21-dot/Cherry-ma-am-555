@@ -227,8 +227,8 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
 
   return (
     <div className="space-y-3.5 py-1 animate-fade-in text-left select-none max-w-md sm:max-w-lg mx-auto w-full pb-32 sm:pb-20">
-      {/* 1. Signature Hero Bento Card: 7-Day AI Study Plan (Exact My Hub Aesthetic) */}
-      <div className="group relative bg-gradient-to-br from-[#0A8765] via-[#067A5B] to-[#045640] rounded-3xl p-5 text-white shadow-md shadow-emerald-700/20 transition-all duration-200 overflow-hidden">
+      {/* 1. Signature Hero Bento Card: 7-Day AI Study Plan (Exact App Brand Violet Theme) */}
+      <div className="group relative bg-[#796AEF] rounded-3xl p-5 text-white shadow-md shadow-[#796AEF]/25 transition-all duration-200 overflow-hidden">
         {/* Subtle Ambient Decorative Glow */}
         <div className="absolute -top-12 -right-12 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />
 
@@ -236,35 +236,35 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
           {/* Top Row: Icon + Title/Subtitle + Academic Pill */}
           <div className="flex items-start justify-between gap-2.5">
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
-              <div className="w-11 h-11 xs:w-12 xs:h-12 rounded-2xl bg-white text-[#067A5B] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-                <Calendar className="w-5.5 h-5.5 xs:w-6 xs:h-6 text-[#067A5B]" />
+              <div className="w-11 h-11 xs:w-12 xs:h-12 rounded-2xl bg-white text-[#796AEF] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                <Calendar className="w-5.5 h-5.5 xs:w-6 xs:h-6 text-[#796AEF]" />
               </div>
               <div className="min-w-0 flex-1">
                 <h4 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
                   7–Day AI
                   <span className="block font-black">Study Plan</span>
                 </h4>
-                <div className="text-[11px] xs:text-xs font-semibold text-emerald-100 tracking-tight mt-0.5 truncate">
+                <div className="text-[11px] xs:text-xs font-semibold text-white/85 tracking-tight mt-0.5 truncate">
                   Smart Timetable · {subject}
                 </div>
               </div>
             </div>
 
             {/* Academic Board / Mode Badge */}
-            <span className="text-[10px] xs:text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/25 backdrop-blur-xs shrink-0 flex items-center gap-1.5 shadow-2xs mt-0.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+            <span className="text-[10px] xs:text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/15 text-white border border-white/20 backdrop-blur-xs shrink-0 flex items-center gap-1.5 shadow-2xs mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
               <span>{grade} · {board}</span>
             </span>
           </div>
 
           {/* Description */}
-          <p className="text-xs font-medium text-emerald-50/95 leading-relaxed">
+          <p className="text-xs font-medium text-white/90 leading-relaxed">
             {isEnglish
               ? `Structured 7-day revision regimen aligned with your Cognitive Radar deficits in ${subject}.`
               : `${subject} के कॉग्निटिव रडार कमजोरियों के अनुसार 7-दिवसीय वैयक्तिकृत रिवीजन प्लान।`}
           </p>
 
-          {/* Action CTAs: Styled identically to My Hub White Pill Buttons */}
+          {/* Action CTAs */}
           <div className="grid grid-cols-2 gap-2 pt-0.5">
             <button
               type="button"
@@ -279,19 +279,19 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
               <button
                 type="button"
                 onClick={onEnterClassroom}
-                className="py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-[#067A5B] font-black text-xs sm:text-sm tracking-wide shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+                className="py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-[#796AEF] font-black text-xs sm:text-sm tracking-wide shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
               >
                 <span className="truncate">{isEnglish ? "Open Classroom" : "क्लासरूम"}</span>
-                <ArrowRight className="w-4 h-4 text-[#067A5B]" />
+                <ArrowRight className="w-4 h-4 text-[#796AEF]" />
               </button>
             ) : (
               <button
                 type="button"
                 onClick={handleJumpToToday}
-                className="py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-[#067A5B] font-black text-xs sm:text-sm tracking-wide shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+                className="py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-[#796AEF] font-black text-xs sm:text-sm tracking-wide shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
               >
                 <span className="truncate">{isEnglish ? "Today's Tasks" : "आज के टास्क"}</span>
-                <ArrowRight className="w-4 h-4 text-[#067A5B]" />
+                <ArrowRight className="w-4 h-4 text-[#796AEF]" />
               </button>
             )}
           </div>
@@ -321,7 +321,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
               : "text-slate-600 hover:text-slate-900 hover:bg-white/40"
           }`}
         >
-          <Calendar className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "timetable" ? "text-emerald-600" : "text-slate-500"}`} />
+          <Calendar className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "timetable" ? "text-[#796AEF]" : "text-slate-500"}`} />
           <span className="hidden xs:inline truncate">{isEnglish ? "7-Day Timetable" : "7-दिन टाइमटेबल"}</span>
           <span className="xs:hidden truncate">{isEnglish ? "Timetable" : "टाइमटेबल"}</span>
         </button>
@@ -335,11 +335,11 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
               : "text-slate-600 hover:text-slate-900 hover:bg-white/40"
           }`}
         >
-          <Brain className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "ai_insights" ? "text-emerald-600" : "text-slate-500"}`} />
+          <Brain className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "ai_insights" ? "text-[#796AEF]" : "text-slate-500"}`} />
           <span className="hidden xs:inline truncate">{isEnglish ? "AI Diagnostics" : "AI सुझाव"}</span>
           <span className="xs:hidden truncate">{isEnglish ? "AI Insights" : "सुझाव"}</span>
           {aiRecommendations.length > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-black rounded-full bg-emerald-600 text-white leading-none shrink-0 shadow-2xs">
+            <span className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-black rounded-full bg-[#796AEF] text-white leading-none shrink-0 shadow-2xs">
               {aiRecommendations.length}
             </span>
           )}
@@ -354,10 +354,10 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
               : "text-slate-600 hover:text-slate-900 hover:bg-white/40"
           }`}
         >
-          <BarChart3 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "syllabus" ? "text-emerald-600" : "text-slate-500"}`} />
+          <BarChart3 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "syllabus" ? "text-[#796AEF]" : "text-slate-500"}`} />
           <span className="hidden xs:inline truncate">{isEnglish ? "Syllabus Matrix" : "पाठ्यक्रम स्थिति"}</span>
           <span className="xs:hidden truncate">{isEnglish ? "Syllabus" : "सिलेबस"}</span>
-          <span className="hidden sm:inline-flex text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+          <span className="hidden sm:inline-flex text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 shrink-0">
             {coverageSummary.masteryPercent}%
           </span>
         </button>
@@ -367,9 +367,9 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
       {plannerSubTab === "timetable" && (
         <div className="space-y-4">
           {aiRecommendations.length > 0 && (
-            <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-200/80 rounded-xl p-3 flex items-center justify-between gap-3 shadow-2xs">
+            <div className="bg-gradient-to-r from-[#796AEF]/10 via-indigo-500/5 to-transparent border border-[#796AEF]/20 rounded-xl p-3 flex items-center justify-between gap-3 shadow-2xs">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <div className="w-8 h-8 rounded-lg bg-[#796AEF] text-white flex items-center justify-center shrink-0 shadow-2xs">
                   <Brain className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
@@ -388,10 +388,10 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
               <button
                 type="button"
                 onClick={() => setPlannerSubTab("ai_insights")}
-                className="shrink-0 min-h-[38px] px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold rounded-lg flex items-center gap-1 shadow-2xs transition-all cursor-pointer active:scale-95"
+                className="shrink-0 min-h-[38px] px-3 py-1.5 bg-white hover:bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/30 text-xs font-bold rounded-lg flex items-center gap-1 shadow-2xs transition-all cursor-pointer active:scale-95"
               >
                 <span>{isEnglish ? "Review" : "देखें"}</span>
-                <ArrowRight className="w-3.5 h-3.5 text-emerald-700" />
+                <ArrowRight className="w-3.5 h-3.5 text-[#796AEF]" />
               </button>
             </div>
           )}
@@ -424,7 +424,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
           <div className="flex items-center justify-between px-1">
             <div>
               <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                <Brain className="w-4 h-4 text-emerald-600" />
+                <Brain className="w-4 h-4 text-[#796AEF]" />
                 <span>{isEnglish ? "Diagnostic Recommendations" : "AI उपचारात्मक अध्ययन सुझाव"}</span>
               </h3>
               <p className="text-[11px] text-slate-500">
@@ -436,7 +436,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
             <button
               type="button"
               onClick={() => setPlannerSubTab("timetable")}
-              className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer flex items-center gap-1 shrink-0"
+              className="text-xs font-bold text-[#796AEF] hover:underline cursor-pointer flex items-center gap-1 shrink-0"
             >
               <span>{isEnglish ? "Back to Timetable" : "टाइमटेबल पर लौटें"}</span>
               <ArrowRight className="w-3 h-3" />
@@ -461,7 +461,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
           <div className="flex items-center justify-between px-1">
             <div>
               <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-                <BarChart3 className="w-4 h-4 text-emerald-600" />
+                <BarChart3 className="w-4 h-4 text-[#796AEF]" />
                 <span>{isEnglish ? "Syllabus Coverage & Mastery Matrix" : "पाठ्यक्रम कवरेज एवं महारत मैट्रिक्स"}</span>
               </h3>
               <p className="text-[11px] text-slate-500">
@@ -473,7 +473,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
             <button
               type="button"
               onClick={() => setPlannerSubTab("timetable")}
-              className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer flex items-center gap-1 shrink-0"
+              className="text-xs font-bold text-[#796AEF] hover:underline cursor-pointer flex items-center gap-1 shrink-0"
             >
               <span>{isEnglish ? "Back to Timetable" : "टाइमटेबल पर लौटें"}</span>
               <ArrowRight className="w-3 h-3" />

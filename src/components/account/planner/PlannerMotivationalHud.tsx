@@ -35,7 +35,7 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
       {/* 0. Weekly Cycle Meta Header Strip */}
       <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
         <div className="flex items-center gap-1.5 text-slate-600 font-sans text-xs min-w-0">
-          <CalendarDays className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+          <CalendarDays className="w-3.5 h-3.5 text-[#796AEF] shrink-0" />
           <span className="font-bold text-slate-800 text-[11px] sm:text-xs truncate">
             {weekDateRange || (isEnglish ? "Current Study Week" : "सप्ताहिक सत्र")}
           </span>
@@ -45,10 +45,10 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
           <button
             type="button"
             onClick={() => setShowConfirmReset(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] text-[10.5px] sm:text-[11px] font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 active:scale-95 rounded-xl border border-slate-200/80 transition-all cursor-pointer shadow-2xs shrink-0 select-none"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] text-[10.5px] sm:text-[11px] font-bold text-slate-600 hover:text-[#796AEF] hover:bg-[#796AEF]/10 active:scale-95 rounded-xl border border-slate-200/80 transition-all cursor-pointer shadow-2xs shrink-0 select-none"
             title={isEnglish ? "Reset checklist for a new week" : "नया सप्ताह शुरू करें"}
           >
-            <RotateCcw className="w-3 h-3 text-slate-500 hover:text-emerald-700 shrink-0" />
+            <RotateCcw className="w-3 h-3 text-slate-500 hover:text-[#796AEF] shrink-0" />
             <span>{isEnglish ? "New Week" : "नया सप्ताह"}</span>
           </button>
         )}
@@ -102,7 +102,7 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
             <button
               type="button"
               onClick={handleConfirmReset}
-              className="px-3 py-1.5 min-h-[36px] bg-[#067A5B] hover:bg-[#056E52] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 transition-all"
+              className="px-3 py-1.5 min-h-[36px] bg-[#796AEF] hover:bg-[#6857DE] text-white rounded-lg text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs active:scale-95 transition-all"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>{isEnglish ? "Yes, Reset Checklist" : "हाँ, रीसेट करें"}</span>
@@ -111,15 +111,15 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
         </div>
       )}
 
-      {/* Top Quick Stats Strip: Exact My Hub Bento Style */}
+      {/* Top Quick Stats Strip: Exact Brand Bento Style */}
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
         {/* Metric 1: Weekly Pace */}
-        <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between min-h-[92px] group hover:bg-white hover:border-emerald-300 transition-all">
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between min-h-[92px] group hover:bg-white hover:border-[#796AEF]/40 transition-all">
           <div className="flex items-center justify-between gap-1">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 border border-emerald-100/90 text-emerald-700 flex items-center justify-center shrink-0">
-              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#067A5B]" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+              <CheckCircle2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#796AEF]" />
             </div>
-            <span className="text-[9px] font-mono font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-100">
+            <span className="text-[9px] font-mono font-bold text-[#796AEF] bg-[#796AEF]/10 px-1.5 py-0.5 rounded-md border border-[#796AEF]/20">
               {stats.completedCount}/{stats.totalTasks}
             </span>
           </div>
@@ -156,18 +156,18 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
         </div>
 
         {/* Metric 3: XP Rewards */}
-        <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between min-h-[92px] group hover:bg-white hover:border-purple-300 transition-all">
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between min-h-[92px] group hover:bg-white hover:border-[#796AEF]/40 transition-all">
           <div className="flex items-center justify-between gap-1">
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-purple-50 border border-purple-100/90 text-[#796AEF] flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
               <Trophy className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#796AEF]" />
             </div>
-            <span className="text-[9px] font-black text-[#796AEF] bg-purple-50 px-1.5 py-0.5 rounded-md border border-purple-100">
+            <span className="text-[9px] font-black text-[#796AEF] bg-[#796AEF]/10 px-1.5 py-0.5 rounded-md border border-[#796AEF]/20">
               XP
             </span>
           </div>
 
           <div className="mt-2 space-y-0.5">
-            <div className="text-sm xs:text-base sm:text-lg font-black text-[#067A5B] font-mono tracking-tight leading-none">
+            <div className="text-sm xs:text-base sm:text-lg font-black text-[#796AEF] font-mono tracking-tight leading-none">
               +{stats.earnedXp}
             </div>
             <div className="text-[10px] sm:text-[11px] font-bold text-slate-500 truncate">
@@ -189,10 +189,10 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
             <button
               type="button"
               onClick={onJumpToToday}
-              className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 active:scale-95 transition-all cursor-pointer py-1 px-2.5 rounded-xl shadow-2xs shrink-0 select-none min-h-[30px]"
+              className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-[#796AEF] bg-[#796AEF]/10 hover:bg-[#796AEF]/15 border border-[#796AEF]/25 active:scale-95 transition-all cursor-pointer py-1 px-2.5 rounded-xl shadow-2xs shrink-0 select-none min-h-[30px]"
             >
               <span>{isEnglish ? "Jump to Today" : "आज के टास्क"}</span>
-              <ArrowRight className="w-3 h-3 text-emerald-700" />
+              <ArrowRight className="w-3 h-3 text-[#796AEF]" />
             </button>
           )}
         </div>
@@ -207,28 +207,28 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
           className="w-full bg-slate-100 rounded-full h-2 sm:h-2.5 overflow-hidden p-0.5 border border-slate-200/50"
         >
           <div
-            className="bg-gradient-to-r from-emerald-600 via-teal-500 to-[#796AEF] h-full rounded-full transition-all duration-700 ease-out"
+            className="bg-gradient-to-r from-[#6366F1] via-[#796AEF] to-[#8B7FF5] h-full rounded-full transition-all duration-700 ease-out"
             style={{ width: `${Math.max(stats.percent, 4)}%` }}
           />
         </div>
 
         {/* 100% Weekly Milestone Banner */}
         {stats.percent === 100 && (
-          <div className="bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-300/80 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 text-left animate-in fade-in duration-300">
+          <div className="bg-gradient-to-r from-[#796AEF]/15 via-indigo-500/10 to-[#796AEF]/15 border border-[#796AEF]/30 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 text-left animate-in fade-in duration-300">
             <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                <Trophy className="w-3.5 h-3.5 text-emerald-100" />
+              <div className="w-7 h-7 rounded-lg bg-[#796AEF] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Trophy className="w-3.5 h-3.5 text-white" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-black text-emerald-950 font-sans tracking-tight">
+                  <span className="text-xs font-black text-slate-900 font-sans tracking-tight">
                     {isEnglish ? "Full Week Mastered! 🏆" : "पूरा सप्ताह मास्टर हुआ! 🏆"}
                   </span>
-                  <span className="text-[9px] font-extrabold bg-[#067A5B] text-white px-1.5 py-0.2 rounded-full uppercase tracking-wider shadow-2xs">
+                  <span className="text-[9px] font-extrabold bg-[#796AEF] text-white px-1.5 py-0.2 rounded-full uppercase tracking-wider shadow-2xs">
                     +{stats.earnedXp} XP
                   </span>
                 </div>
-                <p className="text-[10.5px] text-emerald-800/90 font-medium font-sans truncate">
+                <p className="text-[10.5px] text-slate-600 font-medium font-sans truncate">
                   {isEnglish
                     ? "Incredible! You've accomplished all weekly study goals."
                     : "अद्भुत! आपने इस सप्ताह के सभी अध्ययन लक्ष्यों को पूरा कर लिया है।"}
