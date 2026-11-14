@@ -56,14 +56,14 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
       onClick={() => onToggle(task.id)}
       role="button"
       tabIndex={0}
-      className={`min-h-[54px] p-3 sm:p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-2.5 sm:gap-3 cursor-pointer select-none active:scale-[0.985] ${
+      className={`min-h-[52px] p-2.5 sm:p-3.5 rounded-2xl border transition-all flex items-center justify-between gap-2 sm:gap-3 cursor-pointer select-none active:scale-[0.99] ${
         isDone
-          ? "bg-emerald-50/70 border-emerald-200/90 text-emerald-950 shadow-2xs"
+          ? "bg-emerald-50/60 border-emerald-200/80 text-emerald-950 shadow-2xs"
           : "bg-white border-slate-200/90 hover:border-emerald-300 hover:shadow-xs text-slate-900 shadow-2xs"
       }`}
     >
-      {/* Left: Checkbox Icon + Task Label */}
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+      {/* Left: Ergonomic Checkbox + Task Label */}
+      <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
         <button
           type="button"
           aria-label={
@@ -75,21 +75,25 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
               ? "Mark complete"
               : "पूर्ण चिह्नित करें"
           }
-          className={`w-7 h-7 rounded-xl flex items-center justify-center transition-all shrink-0 cursor-pointer active:scale-90 ${
-            isDone
-              ? "bg-[#067A5B] text-white shadow-2xs"
-              : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
-          }`}
+          className="min-w-[38px] min-h-[38px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90"
           onClick={(e) => {
             e.stopPropagation();
             onToggle(task.id);
           }}
         >
-          {isDone && <Check className="w-4 h-4 stroke-[3.5] animate-in zoom-in-75 duration-200" />}
+          <div
+            className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all ${
+              isDone
+                ? "bg-[#067A5B] text-white shadow-2xs"
+                : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
+            }`}
+          >
+            {isDone && <Check className="w-3.5 h-3.5 stroke-[3.5] animate-in zoom-in-75 duration-150" />}
+          </div>
         </button>
 
         <span
-          className={`text-xs sm:text-sm font-semibold leading-snug line-clamp-2 ${
+          className={`text-xs sm:text-[13px] font-semibold leading-snug line-clamp-2 break-words ${
             isDone ? "line-through text-emerald-800/70" : "text-slate-800"
           }`}
         >
@@ -112,7 +116,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
               hint: `Scheduled study goal: ${task.label}`,
             });
           }}
-          className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-90 ${
+          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
             isDone
               ? "bg-rose-50/80 hover:bg-rose-100 text-rose-700 border border-rose-200/90"
               : "bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
@@ -121,13 +125,9 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
         >
           <MessageSquare className="w-3.5 h-3.5 shrink-0" />
           <span>
-            {isDone
-              ? isEnglish
-                ? "Re-ask"
-                : "पुनः पूछें"
-              : isEnglish
-              ? "Ask Cherry"
-              : "चेरी मैम"}
+            {isEnglish
+              ? isDone ? "Re-ask" : "Ask Cherry"
+              : isDone ? "पुनः पूछें" : "चेरी मैम"}
           </span>
         </button>
       )}
@@ -140,7 +140,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             e.stopPropagation();
             onOpenKiaraVoice();
           }}
-          className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-90 ${
+          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
             isDone
               ? "bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90"
               : "bg-[#067A5B] hover:bg-[#05654b] text-white shadow-xs"
@@ -149,13 +149,9 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
         >
           <Headphones className="w-3.5 h-3.5 shrink-0" />
           <span>
-            {isDone
-              ? isEnglish
-                ? "Review"
-                : "समीक्षा"
-              : isEnglish
-              ? "Kiara AI"
-              : "कियारा AI"}
+            {isEnglish
+              ? isDone ? "Review" : "Kiara AI"
+              : isDone ? "समीक्षा" : "कियारा AI"}
           </span>
         </button>
       )}
@@ -168,7 +164,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             e.stopPropagation();
             onOpenSpeedSprint();
           }}
-          className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-90 ${
+          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
             isDone
               ? "bg-amber-50/80 hover:bg-amber-100 text-amber-800 border border-amber-200/90"
               : "bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
@@ -177,13 +173,9 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
         >
           <Zap className="w-3.5 h-3.5 shrink-0" />
           <span>
-            {isDone
-              ? isEnglish
-                ? "Sprint Again"
-                : "पुनः स्प्रिंट"
-              : isEnglish
-              ? "Sprint"
-              : "स्प्रिंट"}
+            {isEnglish
+              ? isDone ? "Sprint" : "Sprint"
+              : isDone ? "पुनः स्प्रिंट" : "स्प्रिंट"}
           </span>
         </button>
       )}
@@ -196,7 +188,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
             e.stopPropagation();
             onEnterClassroom();
           }}
-          className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-90 ${
+          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
             isDone
               ? "bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90"
               : "bg-[#796AEF] hover:bg-[#6857ea] text-white shadow-xs"
@@ -204,13 +196,9 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
           <span>
-            {isDone
-              ? isEnglish
-                ? "Practice Again"
-                : "पुनः अभ्यास"
-              : isEnglish
-              ? "Practice"
-              : "अभ्यास"}
+            {isEnglish
+              ? isDone ? "Practice" : "Practice"
+              : isDone ? "पुनः अभ्यास" : "अभ्यास"}
           </span>
         </button>
       )}

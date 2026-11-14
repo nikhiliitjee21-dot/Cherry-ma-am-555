@@ -103,7 +103,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
     completedInCurrentDay === currentDayPlan.tasks.length;
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-5 shadow-xs text-left space-y-3 sm:space-y-4">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-2.5 sm:p-5 shadow-xs text-left space-y-3 sm:space-y-4">
       {/* 1. Header with Focus pill (hidden when embedded inside workspace to save mobile space) */}
       {!hideHeader && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
@@ -148,7 +148,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         </div>
       )}
 
-      {/* 2. Touch-friendly Day Selector Strip (>= 44px targets) */}
+      {/* 2. Touch-friendly Day Selector Strip (>= 48px targets) */}
       <PlannerDaySelector
         days={days}
         activeDayIndex={activeDayIndex}
@@ -159,8 +159,8 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
       />
 
       {/* 3. Selected Day Revision Panel */}
-      <div className="bg-slate-50/70 border border-slate-200/70 rounded-2xl p-4 space-y-3.5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2.5">
+      <div className="bg-slate-50/70 border border-slate-200/70 rounded-2xl p-2.5 sm:p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2">
           <div>
             <div className="flex items-center gap-2">
               <span className="text-[10.5px] font-extrabold uppercase text-[#067A5B] tracking-wider font-sans">
@@ -184,7 +184,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
 
         {/* Daily Goal Celebration Banner (Subtle & Non-intrusive) */}
         {isCurrentDayFullyCompleted && (
-          <div className="flex items-center justify-between gap-3 p-3 sm:p-3.5 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-300/90 rounded-2xl text-emerald-950 shadow-2xs transition-all animate-in fade-in duration-300">
+          <div className="flex items-center justify-between gap-3 p-2.5 sm:p-3.5 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-300/90 rounded-2xl text-emerald-950 shadow-2xs transition-all animate-in fade-in duration-300">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
                 <Sparkles className="w-4 h-4 text-emerald-100 animate-pulse" />
@@ -213,7 +213,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
         )}
 
         {/* Interactive Tasks Checklist with tactile feedback */}
-        <div className="space-y-2.5">
+        <div className="space-y-2">
           {currentDayPlan.tasks.map((task) => (
             <PlannerTaskItem
               key={task.id}
@@ -248,26 +248,31 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                 <div
                   key={ct.id}
                   onClick={() => onToggleCustomTask && onToggleCustomTask(ct.id)}
-                  className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-2.5 cursor-pointer shadow-2xs ${
+                  className={`p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 sm:gap-2.5 cursor-pointer shadow-2xs select-none active:scale-[0.99] ${
                     ct.isDone
-                      ? "bg-emerald-50/70 border-emerald-200 text-emerald-950"
+                      ? "bg-emerald-50/60 border-emerald-200 text-emerald-950"
                       : "bg-white border-slate-200/90 hover:border-emerald-300 text-slate-900"
                   }`}
                 >
-                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                     <button
                       type="button"
+                      aria-label={ct.isDone ? "Mark incomplete" : "Mark complete"}
                       onClick={(e) => {
                         e.stopPropagation();
                         if (onToggleCustomTask) onToggleCustomTask(ct.id);
                       }}
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all shrink-0 cursor-pointer ${
-                        ct.isDone
-                          ? "bg-[#067A5B] text-white"
-                          : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
-                      }`}
+                      className="min-w-[38px] min-h-[38px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90"
                     >
-                      {ct.isDone && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      <div
+                        className={`w-5 h-5 rounded-md flex items-center justify-center transition-all ${
+                          ct.isDone
+                            ? "bg-[#067A5B] text-white shadow-2xs"
+                            : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
+                        }`}
+                      >
+                        {ct.isDone && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                      </div>
                     </button>
 
                     <div className="min-w-0">
@@ -280,7 +285,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                         </span>
                       </div>
                       <h6
-                        className={`text-xs font-bold leading-snug truncate ${
+                        className={`text-xs sm:text-[13px] font-bold leading-snug truncate ${
                           ct.isDone ? "line-through text-emerald-800/70" : "text-slate-800"
                         }`}
                       >
@@ -307,10 +312,10 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                             hint: ct.notes,
                           });
                         }}
-                        className="p-1.5 text-xs text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center text-xs text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all cursor-pointer active:scale-90"
                         title={isEnglish ? "Ask Cherry Ma'am on Chalkboard" : "ब्लैकबोर्ड पर मैम से समझें"}
                       >
-                        <Sparkles className="w-3.5 h-3.5" />
+                        <Sparkles className="w-4 h-4" />
                       </button>
                     )}
 
@@ -321,10 +326,10 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                           e.stopPropagation();
                           onRemoveCustomTask(ct.id);
                         }}
-                        className="p-1.5 text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        className="min-w-[36px] min-h-[36px] flex items-center justify-center text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all cursor-pointer active:scale-90"
                         title={isEnglish ? "Delete Goal" : "हटाएं"}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Trash2 className="w-4 h-4" />
                       </button>
                     )}
                   </div>
@@ -340,16 +345,16 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
             <button
               type="button"
               onClick={onOpenAddGoalModal}
-              className="w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-[#067A5B] text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] shadow-2xs"
+              className="w-full min-h-[44px] py-2.5 px-3 rounded-xl border border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-[#067A5B] text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] shadow-2xs"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus className="w-4 h-4" />
               <span>{isEnglish ? "+ Add Custom Goal for this Day" : "+ इस दिन के लिए नया लक्ष्य जोड़ें"}</span>
             </button>
           </div>
         )}
 
         {/* Socratic Study Advice & Strategy */}
-        <div className="pt-2 flex items-start gap-2.5 text-slate-600 text-[11px] font-medium leading-relaxed bg-white/80 border border-slate-200/80 rounded-2xl p-3 shadow-2xs">
+        <div className="pt-1 flex items-start gap-2.5 text-slate-600 text-[11px] font-medium leading-relaxed bg-white/80 border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs">
           <div className="p-1 rounded-lg bg-amber-50 text-amber-600 shrink-0 mt-0.5 border border-amber-200/60">
             <Lightbulb className="w-3.5 h-3.5" />
           </div>
