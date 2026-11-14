@@ -227,23 +227,24 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
 
   return (
     <div className="space-y-4 text-left select-none max-w-4xl mx-auto w-full pb-32 sm:pb-16">
-      {/* 1. Header Banner: Unified AI Study Plan Status & Academic Context */}
-      <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-2xs relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-36 sm:w-44 h-36 sm:h-44 bg-gradient-to-bl from-emerald-100/40 via-transparent to-transparent pointer-events-none rounded-bl-full" />
+      {/* 1. Header Banner: Unified AI Study Plan Status & Academic Context (Ultra-Clean Mobile First) */}
+      <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4.5 shadow-2xs relative overflow-hidden">
+        <div className="absolute top-0 right-0 w-32 sm:w-44 h-32 sm:h-44 bg-gradient-to-bl from-emerald-100/35 via-teal-50/20 to-transparent pointer-events-none rounded-bl-full" />
         
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
           <div className="space-y-1.5 min-w-0">
-            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">
-                <Sparkles className="w-3 h-3 text-emerald-600" />
-                {isEnglish ? "AI Adaptive Engine" : "AI अडैप्टिव शेड्यूलर"}
+            {/* Top Academic Context Badges */}
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">
+                <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
+                <span>{isEnglish ? "AI Adaptive Engine" : "AI शेड्यूलर"}</span>
               </span>
-              <span className="text-[10.5px] font-mono font-bold text-slate-500 shrink-0">
+              <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100/90 px-2 py-0.5 rounded-full border border-slate-200/60 shrink-0">
                 {grade} • {board}
               </span>
               {days[activeDayIndex] && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200/70 shrink-0">
-                  <span>{days[activeDayIndex].icon}</span>
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200/70 shrink-0 max-w-[180px] sm:max-w-none truncate">
+                  <span className="text-[11px]">{days[activeDayIndex].icon}</span>
                   <span className="truncate">{days[activeDayIndex].theme}</span>
                 </span>
               )}
@@ -254,32 +255,32 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
               <span>{isEnglish ? "7-Day Smart Study Timetable" : "7-दिवसीय स्मार्ट स्टडी टाइमटेबल"}</span>
             </h2>
             
-            <p className="text-[11.5px] sm:text-xs text-slate-500 font-sans leading-relaxed">
+            <p className="text-[11px] sm:text-xs text-slate-500 font-sans leading-relaxed line-clamp-2 sm:line-clamp-none">
               {isEnglish
                 ? `Custom weekly study roadmap for ${subject} aligned with your Cognitive Radar.`
                 : `${subject} के लिए कस्टमाइज़्ड साप्ताहिक अभ्यास योजना (कॉग्निटिव रडार अनुसार)।`}
             </p>
           </div>
 
-          {/* Quick Action CTAs */}
-          <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto shrink-0">
+          {/* Quick Action CTAs: Full-width responsive 2-column grid on mobile, inline on desktop */}
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0 border-t border-slate-100 sm:border-0">
             <button
               type="button"
               onClick={() => setIsAddGoalModalOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[44px] bg-emerald-50 hover:bg-emerald-100 text-[#067A5B] border border-emerald-300 text-xs font-bold font-mono rounded-xl shadow-2xs transition-all cursor-pointer active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[42px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer active:scale-95"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>{isEnglish ? "+ Custom Goal" : "+ नया लक्ष्य"}</span>
+              <Plus className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+              <span className="truncate">{isEnglish ? "+ Goal" : "+ लक्ष्य"}</span>
             </button>
 
             {onEnterClassroom && (
               <button
                 type="button"
                 onClick={onEnterClassroom}
-                className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] bg-[#067A5B] hover:bg-[#056E52] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer"
+                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] bg-[#067A5B] hover:bg-[#056E52] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer"
               >
-                <BookOpen className="w-4 h-4" />
-                <span>{isEnglish ? "Open Classroom" : "क्लासरूम खोलें"}</span>
+                <BookOpen className="w-3.5 h-3.5 shrink-0" />
+                <span className="truncate">{isEnglish ? "Classroom" : "क्लासरूम"}</span>
               </button>
             )}
           </div>

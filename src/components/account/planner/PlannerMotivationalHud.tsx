@@ -31,12 +31,12 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
   };
 
   return (
-    <div className="bg-gradient-to-br from-white via-emerald-50/20 to-slate-50 border border-slate-200/90 rounded-2xl p-3.5 sm:p-5 shadow-2xs space-y-3.5 sm:space-y-4">
+    <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4.5 shadow-2xs space-y-3 sm:space-y-3.5 text-left">
       {/* 0. Weekly Cycle Meta Header Strip */}
-      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100/90">
+      <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
         <div className="flex items-center gap-1.5 text-slate-600 font-sans text-xs min-w-0">
           <CalendarDays className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-          <span className="font-bold text-slate-800 truncate">
+          <span className="font-bold text-slate-800 text-[11px] sm:text-xs truncate">
             {weekDateRange || (isEnglish ? "Current Study Week" : "सप्ताहिक सत्र")}
           </span>
         </div>
@@ -45,7 +45,7 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
           <button
             type="button"
             onClick={() => setShowConfirmReset(true)}
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[38px] text-[11px] font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50/80 active:scale-95 rounded-xl border border-slate-200/80 transition-all cursor-pointer shadow-2xs shrink-0 select-none"
+            className="inline-flex items-center gap-1.5 px-2.5 py-1 min-h-[34px] text-[10.5px] sm:text-[11px] font-bold text-slate-600 hover:text-emerald-700 hover:bg-emerald-50 active:scale-95 rounded-xl border border-slate-200/80 transition-all cursor-pointer shadow-2xs shrink-0 select-none"
             title={isEnglish ? "Reset checklist for a new week" : "नया सप्ताह शुरू करें"}
           >
             <RotateCcw className="w-3 h-3 text-slate-500 hover:text-emerald-700 shrink-0" />
@@ -111,74 +111,74 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
         </div>
       )}
 
-      {/* Top Quick Stats Strip: High-contrast mobile squircle cards */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      {/* Top Quick Stats Strip: High-contrast mobile squircle cards with compact padding */}
+      <div className="grid grid-cols-3 gap-1.5 sm:gap-2.5">
         {/* Metric 1: Weekly Progress */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-slate-500 mb-1 min-w-0">
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-            <span className="text-[9.5px] xs:text-[10px] sm:text-xs font-bold uppercase tracking-wider truncate">
-              {isEnglish ? "Weekly Pace" : "सप्ताहिक गति"}
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
+          <div className="flex items-center gap-1 text-slate-500 mb-1 min-w-0">
+            <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
+            <span className="text-[9px] xs:text-[9.5px] sm:text-xs font-bold uppercase tracking-wide truncate">
+              {isEnglish ? "Pace" : "गति"}
             </span>
           </div>
           <div className="flex items-baseline gap-1 flex-wrap">
-            <span className="text-sm xs:text-base sm:text-xl font-extrabold text-slate-900 font-mono">
+            <span className="text-sm xs:text-base sm:text-lg font-extrabold text-slate-900 font-mono tracking-tight">
               {stats.percent}%
             </span>
-            <span className="text-[9px] xs:text-[10px] text-slate-600 font-medium font-mono truncate">
+            <span className="text-[8.5px] xs:text-[9px] text-slate-500 font-semibold font-mono truncate">
               ({stats.completedCount}/{stats.totalTasks})
             </span>
           </div>
         </div>
 
         {/* Metric 2: Active Streak */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-slate-500 mb-1 min-w-0">
-            <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500/20 shrink-0" />
-            <span className="text-[9.5px] xs:text-[10px] sm:text-xs font-bold uppercase tracking-wider truncate">
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
+          <div className="flex items-center gap-1 text-slate-500 mb-1 min-w-0">
+            <Flame className="w-3 h-3 text-amber-500 fill-amber-500/20 shrink-0" />
+            <span className="text-[9px] xs:text-[9.5px] sm:text-xs font-bold uppercase tracking-wide truncate">
               {isEnglish ? "Streak" : "कंसिस्टेंसी"}
             </span>
           </div>
           <div className="flex items-baseline gap-1 flex-wrap">
-            <span className="text-sm xs:text-base sm:text-xl font-extrabold text-slate-900 font-mono">
+            <span className="text-sm xs:text-base sm:text-lg font-extrabold text-slate-900 font-mono tracking-tight">
               {stats.streakDays}
             </span>
-            <span className="text-[9.5px] xs:text-[10px] text-amber-600 font-bold truncate">
+            <span className="text-[8.5px] xs:text-[9px] text-amber-600 font-bold truncate">
               {isEnglish ? "Days 🔥" : "दिन 🔥"}
             </span>
           </div>
         </div>
 
         {/* Metric 3: XP Rewards */}
-        <div className="bg-white border border-slate-200/80 rounded-2xl p-2.5 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
-          <div className="flex items-center gap-1.5 text-slate-500 mb-1 min-w-0">
-            <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span className="text-[9.5px] xs:text-[10px] sm:text-xs font-bold uppercase tracking-wider truncate">
+        <div className="bg-slate-50/70 border border-slate-200/80 rounded-xl sm:rounded-2xl p-2 sm:p-3 shadow-2xs text-left flex flex-col justify-between">
+          <div className="flex items-center gap-1 text-slate-500 mb-1 min-w-0">
+            <Trophy className="w-3 h-3 text-amber-500 shrink-0" />
+            <span className="text-[9px] xs:text-[9.5px] sm:text-xs font-bold uppercase tracking-wide truncate">
               {isEnglish ? "XP Meter" : "स्टडी XP"}
             </span>
           </div>
           <div className="flex items-baseline gap-1 flex-wrap">
-            <span className="text-sm xs:text-base sm:text-xl font-extrabold text-[#067A5B] font-mono">
+            <span className="text-sm xs:text-base sm:text-lg font-extrabold text-[#067A5B] font-mono tracking-tight">
               +{stats.earnedXp}
             </span>
-            <span className="text-[9.5px] xs:text-[10px] text-emerald-600 font-bold">XP</span>
+            <span className="text-[8.5px] xs:text-[9px] text-emerald-600 font-bold">XP</span>
           </div>
         </div>
       </div>
 
       {/* Progress Bar & Jump To Today Action */}
-      <div className="space-y-2">
+      <div className="space-y-1.5 sm:space-y-2 pt-0.5">
         <div className="flex items-center justify-between text-xs gap-2">
-          <span className="text-slate-600 font-medium text-[11px] sm:text-xs truncate">
+          <span className="text-slate-600 font-medium text-[10.5px] sm:text-xs truncate">
             {isEnglish
-              ? `Today's Target: ${stats.todayCompletedCount}/${stats.todayTotalCount} done`
-              : `आज का लक्ष्य: ${stats.todayCompletedCount}/${stats.todayTotalCount} कार्य पूर्ण`}
+              ? `Today: ${stats.todayCompletedCount}/${stats.todayTotalCount} completed`
+              : `आज: ${stats.todayCompletedCount}/${stats.todayTotalCount} कार्य पूर्ण`}
           </span>
           {!isViewingToday && (
             <button
               type="button"
               onClick={onJumpToToday}
-              className="inline-flex items-center gap-1 text-[10.5px] sm:text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100/90 border border-emerald-200/70 active:scale-95 transition-all cursor-pointer py-1 px-2.5 rounded-xl shadow-2xs shrink-0 select-none min-h-[32px]"
+              className="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/80 active:scale-95 transition-all cursor-pointer py-1 px-2.5 rounded-xl shadow-2xs shrink-0 select-none min-h-[30px]"
             >
               <span>{isEnglish ? "Jump to Today" : "आज के टास्क"}</span>
               <ArrowRight className="w-3 h-3 text-emerald-700" />
@@ -193,34 +193,34 @@ export const PlannerMotivationalHud: React.FC<PlannerMotivationalHudProps> = ({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-label={isEnglish ? "Weekly study progress" : "साप्ताहिक अध्ययन प्रगति"}
-          className="w-full bg-slate-100 rounded-full h-2.5 sm:h-3 overflow-hidden p-0.5 border border-slate-200/50"
+          className="w-full bg-slate-100 rounded-full h-2 sm:h-2.5 overflow-hidden p-0.5 border border-slate-200/50"
         >
           <div
             className="bg-gradient-to-r from-emerald-600 via-teal-500 to-[#796AEF] h-full rounded-full transition-all duration-700 ease-out"
-            style={{ width: `${Math.max(stats.percent, 5)}%` }}
+            style={{ width: `${Math.max(stats.percent, 4)}%` }}
           />
         </div>
 
         {/* 100% Weekly Milestone Banner */}
         {stats.percent === 100 && (
-          <div className="bg-gradient-to-r from-emerald-500/15 via-teal-500/15 to-emerald-500/15 border border-emerald-300/80 rounded-xl p-3 flex items-center justify-between gap-3 text-left animate-in fade-in duration-300">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-lg bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
-                <Trophy className="w-4 h-4 text-emerald-100" />
+          <div className="bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-300/80 rounded-xl p-2.5 sm:p-3 flex items-center justify-between gap-2.5 text-left animate-in fade-in duration-300">
+            <div className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-lg bg-[#067A5B] text-white flex items-center justify-center shrink-0 shadow-2xs">
+                <Trophy className="w-3.5 h-3.5 text-emerald-100" />
               </div>
-              <div>
+              <div className="min-w-0">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs font-black text-emerald-950 font-sans tracking-tight">
                     {isEnglish ? "Full Week Mastered! 🏆" : "पूरा सप्ताह मास्टर हुआ! 🏆"}
                   </span>
-                  <span className="text-[10px] font-extrabold bg-[#067A5B] text-white px-2 py-0.5 rounded-full uppercase tracking-wider shadow-2xs">
+                  <span className="text-[9px] font-extrabold bg-[#067A5B] text-white px-1.5 py-0.2 rounded-full uppercase tracking-wider shadow-2xs">
                     +{stats.earnedXp} XP
                   </span>
                 </div>
-                <p className="text-[11px] text-emerald-800/90 font-medium font-sans">
+                <p className="text-[10.5px] text-emerald-800/90 font-medium font-sans truncate">
                   {isEnglish
-                    ? "Incredible! You've accomplished all 21 study goals for this week."
-                    : "अद्भुत! आपने इस सप्ताह के सभी 21 अध्ययन लक्ष्यों को सफलतापूर्वक पूरा कर लिया है।"}
+                    ? "Incredible! You've accomplished all weekly study goals."
+                    : "अद्भुत! आपने इस सप्ताह के सभी अध्ययन लक्ष्यों को पूरा कर लिया है।"}
                 </p>
               </div>
             </div>
