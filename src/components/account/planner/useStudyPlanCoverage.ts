@@ -20,6 +20,7 @@ import {
   saveStudentCustomTasks,
   STUDY_PLAN_CUSTOM_TASKS_EVENT,
 } from "./plannerUtils";
+import { subscribeToQuizRemedialAdded } from "../../../services/events/studyPlanQuizEventBus";
 
 interface UseStudyPlanCoverageParams {
   subject: string;
@@ -62,9 +63,14 @@ export function useStudyPlanCoverage({
 
     window.addEventListener(STUDY_PLAN_CUSTOM_TASKS_EVENT, handleSync);
     window.addEventListener("storage", handleSync);
+    const unsubscribeRemedial = subscribeToQuizRemedialAdded(() => {
+      handleSync();
+    });
+
     return () => {
       window.removeEventListener(STUDY_PLAN_CUSTOM_TASKS_EVENT, handleSync);
       window.removeEventListener("storage", handleSync);
+      unsubscribeRemedial();
     };
   }, [subject, numericGrade]);
 
@@ -97,6 +103,9 @@ export function useStudyPlanCoverage({
         hasMistake: boolean;
         samplePrompt?: string;
         sampleAnswer?: string;
+        conceptName?: string;
+        chapterName?: string;
+        subjectName?: string;
       }
     > = {};
 
@@ -116,7 +125,8 @@ export function useStudyPlanCoverage({
         if (Array.isArray(attempt.history)) {
           attempt.history.forEach((h: any) => {
             totalQuestionsAnalyzed++;
-            const topicKey = (h.conceptTested || h.theoryTested || attempt.topic || attempt.chapter || "").toLowerCase().trim();
+            const rawConcept = (h.conceptTested || h.theoryTested || attempt.topic || attempt.chapter || "").trim();
+            const topicKey = rawConcept.toLowerCase();
             if (!topicKey) return;
 
             if (!telemetryByTopic[topicKey]) {
@@ -128,6 +138,9 @@ export function useStudyPlanCoverage({
                 hasMistake: false,
                 samplePrompt: h.question || h.questionText,
                 sampleAnswer: h.distractorFeedback || h.explanation || h.correctAnswer,
+                conceptName: rawConcept,
+                chapterName: attempt.chapter || attempt.topic || `${subject} Core`,
+                subjectName: attempt.subject || subject,
               };
             }
 
@@ -161,6 +174,7 @@ export function useStudyPlanCoverage({
     };
 
     const chaptersMap: Record<string, ChapterCoverageItem> = {};
+    const matchedTelemetryKeys = new Set<string>();
 
     relevantChapters.forEach((ch) => {
       const chName = ch.title;
@@ -193,6 +207,7 @@ export function useStudyPlanCoverage({
             key.includes(chTitleNorm)
           ) {
             matchedTelem = data;
+            matchedTelemetryKeys.add(key);
             break;
           }
         }
@@ -283,6 +298,41 @@ export function useStudyPlanCoverage({
       });
     });
 
+    // Ingest authentic unmatched quiz telemetry traps into active_gap
+    Object.entries(telemetryByTopic).forEach(([key, telem]) => {
+      if (
+        !matchedTelemetryKeys.has(key) &&
+        (telem.hasMistake || telem.traps.length > 0 || (telem.correct / Math.max(1, telem.total)) < 0.6)
+      ) {
+        const accuracy = Math.round((telem.correct / Math.max(1, telem.total)) * 100);
+        const daysAgo = telem.lastSeenDaysAgo;
+        const topicDisplayName = telem.conceptName || key;
+        const chapterDisplayName = telem.chapterName || `${subject} Core`;
+
+        topicsByStatus.active_gap.push({
+          id: `quiz-trap-gap-${key.replace(/[^a-zA-Z0-9]/g, "-")}`,
+          name: topicDisplayName,
+          chapter: chapterDisplayName,
+          subject: telem.subjectName || subject,
+          grade: numericGrade,
+          status: "active_gap",
+          statusLabel: isEnglish ? "Active Solo Quiz Trap" : "सक्रिय क्विज़ ट्रैप",
+          statusColor: "text-rose-700 bg-rose-50 border-rose-200",
+          accuracy,
+          retentionPercent: 30,
+          daysSinceStudied: daysAgo,
+          trapTags: telem.traps,
+          reason: telem.traps.length > 0
+            ? (isEnglish ? `Stumbled on trap "${telem.traps[0]}" in quiz.` : `क्विज़ में ट्रैप "${telem.traps[0]}" में फंसे।`)
+            : (isEnglish ? `Recent quiz accuracy low (${accuracy}%).` : `हालिया क्विज़ में कम एक्यूरेसी (${accuracy}%)।`),
+          recommendedAction: "cherry_board",
+          recommendedActionLabel: isEnglish ? "Retest Trap 🎯" : "ट्रैप दोबारा परखें 🎯",
+          coreFormula: undefined,
+          keyTakeaway: telem.sampleAnswer || (isEnglish ? "Review core trap concept before re-testing." : "पुनः परीक्षा से पहले अवधारणा स्पष्ट करें।"),
+        });
+      }
+    });
+
     const chaptersList = Object.values(chaptersMap).map((ch) => {
       const covered = ch.mastered + ch.revisionDue + ch.activeGap;
       const completionPercent = Math.round((covered / Math.max(1, ch.total)) * 100);
@@ -319,19 +369,26 @@ export function useStudyPlanCoverage({
   const aiRecommendations: AiPlanRecommendation[] = useMemo(() => {
     const recs: AiPlanRecommendation[] = [];
 
-    // Rec 1: High-priority Blindspot from Active Gaps
-    const topGaps = coverageSummary.topicsByStatus.active_gap;
-    if (topGaps.length > 0) {
-      const gap = topGaps[0];
+    // Rec 1: High-priority Blindspots from Active Gaps (Sorted by traps & accuracy, top 3)
+    const sortedGaps = [...coverageSummary.topicsByStatus.active_gap].sort((a, b) => {
+      const aTraps = a.trapTags?.length || 0;
+      const bTraps = b.trapTags?.length || 0;
+      if (bTraps !== aTraps) return bTraps - aTraps;
+      const aAcc = a.accuracy ?? 50;
+      const bAcc = b.accuracy ?? 50;
+      return aAcc - bAcc;
+    });
+
+    sortedGaps.slice(0, 3).forEach((gap, idx) => {
       recs.push({
         id: `ai-rec-gap-${gap.id}`,
         topicName: gap.name,
         chapter: gap.chapter,
         subject: gap.subject,
-        urgency: "critical",
+        urgency: idx === 0 ? "critical" : "high",
         category: "blindspot_remedy",
         reason: gap.reason,
-        suggestedDay: 0, // Today
+        suggestedDay: idx === 0 ? 0 : (idx % 2), // Today or Tomorrow
         trapTag: gap.trapTags?.[0],
         goalType: "practice",
         actionPayload: {
@@ -341,7 +398,7 @@ export function useStudyPlanCoverage({
           hint: gap.keyTakeaway,
         },
       });
-    }
+    });
 
     // Rec 2: Memory Decay Revision Due
     const topDecays = coverageSummary.topicsByStatus.revision_due;
@@ -453,6 +510,7 @@ export function useStudyPlanCoverage({
   const adoptAiRecommendation = useCallback(
     (rec: AiPlanRecommendation, targetDay?: number) => {
       const day = targetDay !== undefined ? targetDay : rec.suggestedDay;
+      const isRemedial = rec.category === "blindspot_remedy" || !!rec.trapTag;
       const newTask: StudentCustomTask = {
         id: `adopted-rec-${Date.now()}-${rec.id}`,
         subject: rec.subject,
@@ -461,9 +519,9 @@ export function useStudyPlanCoverage({
         targetDay: day,
         goalType: rec.goalType,
         isDone: false,
-        source: "ai_suggested",
+        source: isRemedial ? "quiz_remedial" : "ai_suggested",
         createdAt: new Date().toISOString(),
-        notes: rec.reason,
+        notes: rec.trapTag ? `Quiz Trap: ${rec.trapTag} - ${rec.reason}` : rec.reason,
         trapTag: rec.trapTag,
         contextPayload: rec.actionPayload,
       };

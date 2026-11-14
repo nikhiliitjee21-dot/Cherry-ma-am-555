@@ -23,6 +23,7 @@ import {
   AiPlanRecommendation,
   StudentCustomTask,
 } from "./plannerCoverageTypes";
+import { dispatchStudyPlanLaunchQuiz } from "../../../services/events/studyPlanQuizEventBus";
 
 interface AiRecommendationsFeedProps {
   aiRecommendations: AiPlanRecommendation[];
@@ -37,8 +38,10 @@ interface AiRecommendationsFeedProps {
   }) => void;
   onOpenSpeedSprint?: () => void;
   onEnterClassroom?: () => void;
+  onLaunchQuiz?: (topic: string, trapTag?: string) => void;
   activeDayIndex: number;
   isEnglish?: boolean;
+  subject?: string;
 }
 
 const DAY_NAMES_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -51,8 +54,10 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
   onDiscussWithCherry,
   onOpenSpeedSprint,
   onEnterClassroom,
+  onLaunchQuiz,
   activeDayIndex,
   isEnglish = false,
+  subject = "Mathematics",
 }) => {
   const [selectedDaysMap, setSelectedDaysMap] = useState<Record<string, number>>({});
   const [recentlyAdoptedIds, setRecentlyAdoptedIds] = useState<Record<string, boolean>>({});
@@ -223,34 +228,61 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
                   </button>
                 </div>
 
-                {/* Direct Action Link (e.g. Ask Ma'am or Speed Sprint) */}
-                {(rec.actionPayload && onDiscussWithCherry) || (rec.category === "speed_drill" && onOpenSpeedSprint) ? (
-                  <div className="pt-1.5 border-t border-slate-100/80 flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-400 font-mono font-medium truncate">
-                      {isEnglish ? "Or practice now:" : "या अभी अभ्यास करें:"}
-                    </span>
+                {/* Direct Action Links (e.g. Test Trap, Ask Ma'am, Speed Sprint) */}
+                <div className="pt-1.5 border-t border-slate-100/80 flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-[11px] text-slate-400 font-mono font-medium truncate">
+                    {isEnglish ? "Instant Action:" : "तुरंत अभ्यास:"}
+                  </span>
+
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    {/* 1-Tap Trap Re-Test Trigger (Single Wire Event Bus) */}
+                    {(rec.category === "blindspot_remedy" || rec.trapTag) && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (onLaunchQuiz) {
+                            onLaunchQuiz(rec.topicName, rec.trapTag);
+                          } else {
+                            dispatchStudyPlanLaunchQuiz({
+                              subject: rec.subject || subject || "Mathematics",
+                              topic: rec.topicName,
+                              chapter: rec.chapter,
+                              trapTag: rec.trapTag,
+                              sourceCategory: "remedial_gap",
+                              autoStart: true,
+                            });
+                          }
+                        }}
+                        className="min-h-[34px] px-2.5 py-1 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs font-mono flex items-center gap-1 transition-all cursor-pointer active:scale-95 shadow-2xs shrink-0"
+                      >
+                        <Zap className="w-3.5 h-3.5 text-rose-600" />
+                        <span>{isEnglish ? "Test Trap 🎯" : "ट्रैप टेस्ट 🎯"}</span>
+                      </button>
+                    )}
 
                     {rec.actionPayload && onDiscussWithCherry ? (
                       <button
                         type="button"
                         onClick={() => onDiscussWithCherry(rec.actionPayload)}
-                        className="min-h-[36px] px-3 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#796AEF] font-bold text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-2xs shrink-0"
+                        className="min-h-[34px] px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#796AEF] font-bold text-xs font-mono flex items-center gap-1 transition-all cursor-pointer active:scale-95 shadow-2xs shrink-0"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
-                        <span>{isEnglish ? "Ask Ma'am" : "ब्लैकबोर्ड पर पूछें 🚀"}</span>
+                        <span>{isEnglish ? "Ask Ma'am" : "ब्लैकबोर्ड 🚀"}</span>
                       </button>
-                    ) : rec.category === "speed_drill" && onOpenSpeedSprint ? (
+                    ) : null}
+
+                    {rec.category === "speed_drill" && onOpenSpeedSprint ? (
                       <button
                         type="button"
                         onClick={onOpenSpeedSprint}
-                        className="min-h-[36px] px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-2xs shrink-0"
+                        className="min-h-[34px] px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs font-mono flex items-center gap-1 transition-all cursor-pointer active:scale-95 shadow-2xs shrink-0"
                       >
                         <Zap className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>{isEnglish ? "Launch Sprint" : "स्पीड स्प्रिंट शुरू करें ⚡"}</span>
+                        <span>{isEnglish ? "Launch Sprint" : "स्पीड स्प्रिंट ⚡"}</span>
                       </button>
                     ) : null}
                   </div>
-                ) : null}
+                </div>
               </div>
             </div>
           );

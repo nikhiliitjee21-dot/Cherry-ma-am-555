@@ -360,6 +360,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
             onEnterClassroom={onEnterClassroom}
             activeDayIndex={activeDayIndex}
             isEnglish={isEnglish}
+            subject={subject}
           />
         </div>
       )}
