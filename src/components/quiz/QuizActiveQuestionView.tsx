@@ -171,30 +171,30 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
       </AnimatePresence>
 
       {/* 3. Header Info Banner with Timer & Ideal Time */}
-      <div className="bg-white border border-slate-200/80 p-3 rounded-2xl shadow-xs flex items-center justify-between">
-        <div className="space-y-0.5 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+      <div className="bg-white border border-slate-200/80 p-3 rounded-2xl shadow-xs flex items-center justify-between gap-2">
+        <div className="space-y-1 min-w-0 flex-1">
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">
               Q{currentQuestionIndex + 1} of {questions.length}
             </span>
-            <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-[#796AEF] border border-indigo-100">
+            <span className="text-[10px] sm:text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-indigo-50 text-[#796AEF] border border-indigo-100/80">
               ⏱️ Ideal: {idealTime}s
             </span>
           </div>
-          <h6 className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-800 truncate">
+          <h6 className="text-[11px] sm:text-[12px] font-mono font-bold uppercase tracking-wider text-slate-800 truncate">
             {currentQuestion.cognitiveCategory || currentQuestion.cognitiveSkill || "CONCEPT TEST"}
           </h6>
         </div>
 
         {/* Countdown Ticking Timer */}
-        <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200 shrink-0">
+        <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 py-1.5 rounded-xl border border-slate-200/80 shrink-0 min-h-[38px]">
           <Clock
-            className={`w-3.5 h-3.5 text-[#796AEF] ${
+            className={`w-3.5 h-3.5 text-[#796AEF] shrink-0 ${
               timePerQuestion > 0 && timeLeft <= 5 ? "animate-spin text-rose-500" : ""
             }`}
           />
           <span
-            className={`text-[12.5px] font-black font-mono tracking-tight ${
+            className={`text-[12.5px] sm:text-[13px] font-black font-mono tracking-tight ${
               timePerQuestion === 0
                 ? "text-emerald-700"
                 : timeLeft <= 5
@@ -220,27 +220,27 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
             }}
             transition={{ duration: 1, ease: "linear" }}
             className={`h-full rounded-full transition-colors ${
-              timeLeft <= 5 ? "bg-rose-500" : "bg-[#796AEF]"
+              timeLeft <= 5 ? "bg-rose-500 animate-pulse" : "bg-[#796AEF]"
             }`}
           />
         </div>
       )}
 
       {/* 4. Question Details Card with Trap & Linkage Tags */}
-      <div className="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-xs space-y-2.5">
-        <h5 className="text-[13.5px] sm:text-[14.5px] font-bold text-slate-900 leading-relaxed">
+      <div className="bg-white border border-slate-200/80 p-3.5 sm:p-4 rounded-2xl shadow-xs space-y-2.5">
+        <h5 className="text-[14px] sm:text-[15px] font-bold text-slate-900 leading-relaxed tracking-normal break-words select-text">
           {currentQuestion.question}
         </h5>
 
         <div className="flex items-center flex-wrap gap-1.5 pt-0.5">
           {currentQuestion.conceptTested && (
-            <span className="text-[10px] font-mono font-semibold uppercase tracking-wide bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
+            <span className="text-[10px] sm:text-[10.5px] font-mono font-semibold uppercase tracking-wide bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">
               Concept: {currentQuestion.conceptTested}
             </span>
           )}
 
           <span
-            className={`text-[10px] font-mono font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md ${
+            className={`text-[10px] sm:text-[10.5px] font-mono font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md ${
               currentQuestion.difficulty === "Easy"
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
                 : currentQuestion.difficulty === "Hard"
@@ -252,14 +252,14 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
           </span>
 
           {trapTag && (
-            <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 flex items-center gap-1">
+            <span className="text-[10px] sm:text-[10.5px] font-mono font-medium px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/70 flex items-center gap-1">
               <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
               <span>Trap: {trapTag.replace(/_/g, " ")}</span>
             </span>
           )}
 
           {linkages.length > 0 && (
-            <span className="text-[10px] font-mono font-medium px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/60 flex items-center gap-1">
+            <span className="text-[10px] sm:text-[10.5px] font-mono font-medium px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200/60 flex items-center gap-1">
               <Link2 className="w-3 h-3 text-purple-500 shrink-0" />
               <span>Links: {linkages.join(", ")}</span>
             </span>
@@ -268,19 +268,19 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
       </div>
 
       {/* 5. CONFIDENCE METER (Sure vs Guess) */}
-      <div className="flex items-center justify-between p-2.5 rounded-2xl bg-gradient-to-r from-slate-50 to-indigo-50/40 border border-slate-200/80">
-        <div className="text-[11px] font-bold text-slate-700 flex items-center gap-1.5">
+      <div className="flex items-center justify-between p-2.5 rounded-2xl bg-[#F6F7FB] border border-slate-200/80 gap-2">
+        <div className="text-[11px] sm:text-xs font-bold text-slate-700 flex items-center gap-1.5 shrink-0">
           <Gauge className="w-3.5 h-3.5 text-[#796AEF]" />
-          <span>Confidence Meter:</span>
+          <span>Confidence:</span>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 flex-1 justify-end">
           <button
             type="button"
             onClick={() => setConfidence && setConfidence("sure")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 ${
+            className={`min-h-[42px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 touch-manipulation ${
               confidence === "sure"
-                ? "bg-emerald-600 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
+                ? "bg-emerald-600 text-white shadow-xs font-black ring-1 ring-emerald-200"
+                : "bg-white text-slate-600 border border-slate-200/70 hover:text-slate-900"
             }`}
           >
             <span>🎯 Sure (पक्का)</span>
@@ -288,10 +288,10 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
           <button
             type="button"
             onClick={() => setConfidence && setConfidence("guess")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1 active:scale-95 ${
+            className={`min-h-[42px] px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 active:scale-95 touch-manipulation ${
               confidence === "guess"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "bg-white text-slate-600 border border-slate-200 hover:text-slate-900"
+                ? "bg-amber-500 text-white shadow-xs font-black ring-1 ring-amber-200"
+                : "bg-white text-slate-600 border border-slate-200/70 hover:text-slate-900"
             }`}
           >
             <span>🎲 Guess (तुक्का)</span>
@@ -308,7 +308,7 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
               <Calculator className="w-4 h-4 text-[#796AEF]" />
               <span>Enter Numerical Value:</span>
             </span>
-            <span className="text-[11px] text-slate-400 font-mono">Integer or Decimal</span>
+            <span className="text-[11px] text-slate-400 font-mono">Integer / Decimal</span>
           </div>
 
           <div className="flex items-center gap-2">
@@ -318,13 +318,13 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
               value={numericalAnswer}
               onChange={(e) => setNumericalAnswer && setNumericalAnswer(e.target.value)}
               placeholder="e.g. 24.5 or -10"
-              className="flex-1 min-h-[46px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#796AEF]/40"
+              className="flex-1 min-h-[48px] px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-base font-mono font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#796AEF]/40"
             />
             {numericalAnswer && (
               <button
                 type="button"
                 onClick={() => setNumericalAnswer && setNumericalAnswer("")}
-                className="min-h-[46px] px-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-500 text-xs font-bold flex items-center gap-1 cursor-pointer"
+                className="min-h-[48px] px-3.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 text-xs font-bold flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Clear</span>
@@ -347,15 +347,15 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
                 key={oIdx}
                 type="button"
                 onClick={() => handleSelectOption(oIdx)}
-                className={`w-full p-3 rounded-xl text-left transition-all duration-150 cursor-pointer active:scale-[0.99] flex items-center gap-3 border ${
+                className={`w-full min-h-[52px] p-3 sm:p-3.5 rounded-xl text-left transition-all duration-150 cursor-pointer active:scale-[0.99] flex items-center gap-3 border touch-manipulation ${
                   isSelected
-                    ? "border-[#796AEF] bg-indigo-50/60 shadow-xs ring-1 ring-[#796AEF]/30"
-                    : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                    ? "border-[#796AEF] bg-indigo-50/70 shadow-xs ring-1 ring-[#796AEF]/30"
+                    : "border-slate-200/90 bg-white hover:bg-slate-50 text-slate-700"
                 }`}
               >
                 {/* Option Letter Badge */}
                 <div
-                  className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-colors ${
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-colors ${
                     isSelected
                       ? "bg-[#796AEF] text-white shadow-xs"
                       : "bg-slate-100 text-slate-600"
@@ -366,7 +366,7 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
 
                 {/* Option Text */}
                 <span
-                  className={`text-[13px] leading-snug flex-1 ${
+                  className={`text-[13px] sm:text-[13.5px] leading-snug flex-1 break-words ${
                     isSelected ? "font-bold text-slate-900" : "font-medium text-slate-700"
                   }`}
                 >
@@ -390,12 +390,12 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
       )}
 
       {/* 7. Navigation (Next / Finish) Button */}
-      <div className="pt-1.5">
+      <div className="pt-1">
         <button
           type="button"
           onClick={handleManualNext}
           disabled={isNextDisabled}
-          className={`w-full min-h-[46px] py-3 px-4 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99] shadow-xs ${
+          className={`w-full min-h-[50px] py-3.5 px-4 text-white text-xs sm:text-sm font-extrabold rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] shadow-xs uppercase tracking-wider ${
             !isNextDisabled
               ? "bg-[#796AEF] hover:bg-[#6858E0]"
               : "bg-slate-200 cursor-not-allowed text-slate-400 opacity-60"
