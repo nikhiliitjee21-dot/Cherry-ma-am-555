@@ -22,7 +22,12 @@ import {
   loadStudentCustomTasks,
   getTodayDayIndex,
 } from "../../../components/account/planner/plannerUtils";
-import { dispatchQuizRemedialAdded } from "../../../services/events/studyPlanQuizEventBus";
+import {
+  dispatchQuizRemedialAdded,
+  subscribeToStudyPlanLaunchQuiz,
+  consumePendingStudyPlanLaunchQuiz,
+  StudyPlanLaunchQuizPayload,
+} from "../../../services/events/studyPlanQuizEventBus";
 
 export { QuizLeaderboard } from "../../../components/quiz/QuizLeaderboard";
 
@@ -171,6 +176,45 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
     scorePopup,
     setScorePopup
   });
+
+  // Seamless router bridge: catch and launch quizzes triggered from Study Plan / Syllabus Coverage
+  useEffect(() => {
+    const handleLaunchFromStudyPlan = (payload: StudyPlanLaunchQuizPayload) => {
+      setActiveTab("quiz");
+      setQuizHubMode("solo");
+      setIsSoloSetupActive(true);
+
+      if (payload.subject && payload.subject !== selectedSubject) {
+        setSelectedSubject(payload.subject);
+      }
+
+      if (payload.topic) {
+        handleAddCustomTopic(payload.topic);
+      }
+
+      if (payload.autoStart) {
+        setIsConfiguring(false);
+        setIsWeakSyncedToPlan(false);
+        loadQuiz(numQuestions);
+      }
+    };
+
+    // 1. Consume any pending cross-route payload that fired before mounting
+    const pending = consumePendingStudyPlanLaunchQuiz();
+    if (pending) {
+      handleLaunchFromStudyPlan(pending);
+    }
+
+    // 2. Subscribe to real-time events while mounted
+    const unsubscribe = subscribeToStudyPlanLaunchQuiz((payload) => {
+      consumePendingStudyPlanLaunchQuiz();
+      handleLaunchFromStudyPlan(payload);
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [selectedSubject, setSelectedSubject, handleAddCustomTopic, loadQuiz, numQuestions]);
 
   const handleStartQuiz = async () => {
     setIsWeakSyncedToPlan(false);

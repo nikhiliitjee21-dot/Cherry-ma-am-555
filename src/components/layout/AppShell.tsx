@@ -2,7 +2,7 @@
  * AppShell.tsx
  * Top-level mobile frame canvas, ambient gradients, router, bottom navigation, modals, and toasts.
  */
-import React from "react";
+import React, { useEffect } from "react";
 import { ShieldCheck } from "lucide-react";
 import { AppControllerType } from "../../hooks/app/useAppController";
 import { AppViewRouter } from "./AppViewRouter";
@@ -16,6 +16,7 @@ import { db, auth } from "../../lib/firebase";
 import { AudioPodcastData } from "../../types";
 import { isStandaloneStudent } from "../../utils/appMode";
 import { OfflineStatusBadge } from "../common/OfflineStatusBadge";
+import { subscribeToStudyPlanLaunchQuiz } from "../../services/events/studyPlanQuizEventBus";
 
 interface AppShellProps {
   app: AppControllerType;
@@ -59,6 +60,32 @@ export const AppShell: React.FC<AppShellProps> = ({ app }) => {
     sessionSyncBundle,
     cherryActionsBundle,
   } = app;
+
+  // Seamless screen router bridge: Study Plan ➡️ Solo Quiz
+  useEffect(() => {
+    const unsubscribe = subscribeToStudyPlanLaunchQuiz((payload) => {
+      // 1. Immediately switch screen to "quiz"
+      setCurrentScreen("quiz");
+      // 2. Close student account / profile drawer if open
+      authBundle.setShowStudentAccountHub(false);
+      // 3. Sync target subject in studentDetails if provided
+      if (payload.subject && authBundle.setStudentDetails) {
+        authBundle.setStudentDetails((prev) => ({
+          ...prev,
+          subject: payload.subject,
+        }));
+      }
+      // 4. Provide feedback toast
+      addToast(
+        `Launching Quiz: "${payload.topic}"${payload.trapTag ? ` (Trap: ${payload.trapTag})` : ""} 🎯`,
+        "info"
+      );
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [setCurrentScreen, authBundle, addToast]);
 
   return (
     <div className="min-h-screen bg-[#071312] text-[#0a3641] flex flex-col items-center justify-center font-sans relative select-none p-0 md:p-6 transition-all duration-1000 overflow-hidden">

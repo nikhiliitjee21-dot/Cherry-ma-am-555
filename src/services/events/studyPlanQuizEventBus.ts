@@ -35,12 +35,25 @@ export const STUDY_PLAN_EVENT_NAMES = {
   QUIZ_COMPLETED: "CHERRY_QUIZ_COMPLETED_TASK_SYNC",
 } as const;
 
+let pendingLaunchPayload: StudyPlanLaunchQuizPayload | null = null;
+
 // 1. Dispatchers
 export function dispatchStudyPlanLaunchQuiz(payload: StudyPlanLaunchQuizPayload): void {
+  pendingLaunchPayload = payload;
   if (typeof window === "undefined") return;
   window.dispatchEvent(
     new CustomEvent(STUDY_PLAN_EVENT_NAMES.LAUNCH_QUIZ, { detail: payload })
   );
+}
+
+export function getPendingStudyPlanLaunchQuiz(): StudyPlanLaunchQuizPayload | null {
+  return pendingLaunchPayload;
+}
+
+export function consumePendingStudyPlanLaunchQuiz(): StudyPlanLaunchQuizPayload | null {
+  const current = pendingLaunchPayload;
+  pendingLaunchPayload = null;
+  return current;
 }
 
 export function dispatchQuizRemedialAdded(payload: QuizRemedialAddedPayload): void {
