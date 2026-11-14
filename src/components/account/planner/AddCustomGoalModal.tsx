@@ -239,16 +239,16 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
               <Calendar className="w-3.5 h-3.5 text-emerald-600" />
               <span>{isEnglish ? "3. Target Day of the Week" : "3. अध्ययन का दिन"}</span>
             </label>
-            <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+            <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {dayNames.map((dName, idx) => (
                 <button
                   key={idx}
                   type="button"
                   onClick={() => setTargetDay(idx)}
-                  className={`min-h-[40px] py-2 px-1 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer text-center active:scale-95 ${
+                  className={`min-h-[38px] py-1.5 px-0.5 rounded-xl text-[10.5px] sm:text-xs font-mono font-bold transition-all cursor-pointer text-center select-none active:scale-95 ${
                     targetDay === idx
-                      ? "bg-[#067A5B] text-white shadow-xs font-extrabold ring-1 ring-emerald-300"
-                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                      ? "bg-[#067A5B] text-white shadow-xs font-extrabold ring-2 ring-emerald-200"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
                   {dName.slice(0, 3)}
