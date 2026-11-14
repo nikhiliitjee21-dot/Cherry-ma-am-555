@@ -76,6 +76,7 @@ export interface StudentCustomTask {
   createdAt: string;
   notes?: string;
   trapTag?: string;
+  completedViaQuiz?: boolean;
   formula?: string;
   contextPayload?: {
     topic: string;

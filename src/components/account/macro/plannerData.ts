@@ -7,6 +7,8 @@
 export interface PlannerTask {
   id: string;
   label: string;
+  trapTag?: string;
+  completedViaQuiz?: boolean;
 }
 
 export interface PlannerDay {

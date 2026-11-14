@@ -12,6 +12,8 @@ import {
   getTodayDayIndex,
   loadPlannerTasks,
   savePlannerTasks,
+  loadQuizPassedTasks,
+  saveQuizPassedTasks,
   getCurrentIsoWeek,
   getCurrentWeekDateRange,
   getSavedPlannerWeek,
@@ -90,9 +92,14 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
     loadPlannerTasks(subject)
   );
 
+  const [quizPassedTasks, setQuizPassedTasks] = useState<Record<string, boolean>>(() =>
+    loadQuizPassedTasks(subject)
+  );
+
   // Sync tasks whenever subject changes to guarantee zero cross-subject bleeding
   useEffect(() => {
     setCompletedTasks(loadPlannerTasks(subject));
+    setQuizPassedTasks(loadQuizPassedTasks(subject));
   }, [subject]);
 
   const days = useMemo(
@@ -150,6 +157,13 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
               );
             }
           } catch (_) {}
+          return updated;
+        });
+
+        setQuizPassedTasks((prev) => {
+          if (prev[matchedTaskId]) return prev;
+          const updated = { ...prev, [matchedTaskId]: true };
+          saveQuizPassedTasks(subject, updated);
           return updated;
         });
       }
@@ -379,6 +393,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
             controlledActiveDay={activeDayIndex}
             onSelectDay={setActiveDayIndex}
             completedTasksMap={completedTasks}
+            quizPassedTasks={quizPassedTasks}
             onToggleTask={handleToggleTask}
             hideHeader={true}
             customTasks={customTasks}

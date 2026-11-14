@@ -28,6 +28,7 @@ export interface WeeklySmartStudyPlannerTileProps {
   controlledActiveDay?: number;
   onSelectDay?: (idx: number) => void;
   completedTasksMap?: Record<string, boolean>;
+  quizPassedTasks?: Record<string, boolean>;
   onToggleTask?: (taskId: string) => void;
   hideHeader?: boolean;
   customTasks?: StudentCustomTask[];
@@ -49,6 +50,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   controlledActiveDay,
   onSelectDay,
   completedTasksMap,
+  quizPassedTasks = {},
   onToggleTask,
   hideHeader = false,
   customTasks = [],

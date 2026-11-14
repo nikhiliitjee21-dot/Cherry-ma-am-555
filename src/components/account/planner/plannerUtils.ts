@@ -199,6 +199,45 @@ export function savePlannerTasks(
 }
 
 /**
+ * Returns subject-scoped localStorage key for tasks completed specifically via quiz
+ */
+export function getQuizPassedStorageKey(subject?: string): string {
+  const normalized = (subject || "Mathematics")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "_");
+  return `cherry_study_planner_quiz_passed_${normalized}`;
+}
+
+/**
+ * Loads tasks that were verified and completed through solo quizzes
+ */
+export function loadQuizPassedTasks(subject?: string): Record<string, boolean> {
+  if (typeof window === "undefined") return {};
+  try {
+    const key = getQuizPassedStorageKey(subject);
+    const saved = localStorage.getItem(key);
+    return saved ? JSON.parse(saved) : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+/**
+ * Saves tasks verified and completed through solo quizzes
+ */
+export function saveQuizPassedTasks(
+  subject: string | undefined,
+  map: Record<string, boolean>
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = getQuizPassedStorageKey(subject);
+    localStorage.setItem(key, JSON.stringify(map));
+  } catch (_) {}
+}
+
+/**
  * Event name dispatched when student custom or remedial tasks are modified
  */
 export const STUDY_PLAN_CUSTOM_TASKS_EVENT = "CHERRY_STUDY_PLAN_CUSTOM_TASKS_SYNC";

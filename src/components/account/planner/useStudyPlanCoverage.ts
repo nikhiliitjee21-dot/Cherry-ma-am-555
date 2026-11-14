@@ -100,7 +100,7 @@ export function useStudyPlanCoverage({
 
           if (matches) {
             changed = true;
-            return { ...t, isDone: true };
+            return { ...t, isDone: true, completedViaQuiz: true };
           }
           return t;
         });
