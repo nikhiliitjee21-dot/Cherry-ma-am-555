@@ -97,6 +97,22 @@ export const AgilityTopicCard: React.FC<AgilityTopicCardProps> = ({
           </div>
         </div>
 
+        {/* Dominant Slip / Trap Tag */}
+        {item.dominantSlip && item.dominantSlip !== "None (High Automaticity)" && (
+          <div className="text-[10px] font-mono text-amber-900 bg-amber-50/90 p-2 rounded-lg border border-amber-200/80 flex items-center justify-between gap-1.5">
+            <span className="flex items-center gap-1 font-semibold truncate">
+              <span>⚠️</span>
+              <span className="text-amber-800 font-bold uppercase">{isEnglish ? "Trap Detected:" : "पहचाना गया ट्रैप:"}</span>
+              <span className="truncate">{item.dominantSlip}</span>
+            </span>
+            {item.totalSamples && item.totalSamples > 1 && (
+              <span className="text-[9.5px] text-amber-700 bg-amber-100/70 px-1.5 py-0.5 rounded border border-amber-200 shrink-0 font-bold">
+                {item.totalSamples} Qs
+              </span>
+            )}
+          </div>
+        )}
+
         <div className="text-[10.5px] font-mono text-slate-600 bg-white/80 p-2 rounded-lg border border-slate-200/60 leading-snug">
           <strong className="text-slate-900">
             {isEnglish ? "⚡ Speed Strategy:" : "⚡ गति रणनीति:"}

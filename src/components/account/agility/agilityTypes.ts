@@ -19,6 +19,11 @@ export interface AgilityTopicItem {
   rapidFireOptions: string[];
   correctOptionIndex: number;
   explanation: string;
+  trapTag?: string;
+  chosenDistractorReason?: string;
+  cognitiveSkill?: string;
+  allTraps?: string[];
+  totalSamples?: number;
 }
 
 export interface ClassifiedAgilityTopic extends AgilityTopicItem {

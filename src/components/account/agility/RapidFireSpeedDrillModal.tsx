@@ -130,7 +130,22 @@ export const RapidFireSpeedDrillModal: React.FC<RapidFireSpeedDrillModalProps> =
               <p className="text-slate-700 text-xs font-sans leading-relaxed">
                 {selectedAgilityDrillTopic.explanation}
               </p>
-              <div className="text-[11px] text-slate-700 bg-amber-50/70 p-2.5 rounded-lg border border-amber-200/80 mt-1">
+              {selectedAgilityDrillTopic.dominantSlip &&
+                selectedAgilityDrillTopic.dominantSlip !== "None (High Automaticity)" && (
+                  <div className="text-[11px] text-amber-900 bg-amber-50/90 p-2.5 rounded-lg border border-amber-200/80 mt-1 flex items-start gap-1.5">
+                    <span>⚠️</span>
+                    <div>
+                      <strong>{isEnglish ? "Trap to Avoid:" : "सावधानी (Trap):"}</strong>{" "}
+                      {selectedAgilityDrillTopic.dominantSlip}
+                      {selectedAgilityDrillTopic.chosenDistractorReason && (
+                        <span className="text-amber-800 block text-[10px] mt-0.5">
+                          ({selectedAgilityDrillTopic.chosenDistractorReason})
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+              <div className="text-[11px] text-slate-700 bg-indigo-50/70 p-2.5 rounded-lg border border-indigo-200/80 mt-1">
                 💡 <strong>{isEnglish ? "Blackboard Shortcut (Trick):" : "ब्लैकबोर्ड शॉर्टकट (Shortcut Trick):"}</strong>{" "}
                 {selectedAgilityDrillTopic.speedStrategy}
               </div>

@@ -131,8 +131,12 @@ export function useCognitiveAgility(
           data.traps.length > 0
             ? data.traps[0]
             : !isHighAcc
-            ? "Concept / Formula recall slip"
+            ? (data.sampleQuestion?.chosenDistractorReason || "Formula / concept misconception")
             : "None (High Automaticity)";
+
+        const trapTag = data.traps.length > 0 ? data.traps[0] : data.sampleQuestion?.trapTag;
+        const cognitiveSkill = data.sampleQuestion?.cognitiveSkill;
+        const chosenDistractorReason = data.sampleQuestion?.chosenDistractorReason;
 
         return {
           id: `real-telemetry-${idx}-${key.replace(/\s+/g, "-")}`,
@@ -149,19 +153,25 @@ export function useCognitiveAgility(
               : quadrant === "overthink"
               ? "Eliminate redundant scratchpad derivations using standard identities."
               : quadrant === "rushing"
-              ? "Sanity check boundary values and units before locking final answer."
-              : "Step-by-step prerequisite reinforcement and conceptual mapping.",
+              ? (trapTag ? `Avoid ${trapTag}: Sanity check calculation before choosing.` : "Sanity check boundary values and units before locking final answer.")
+              : (trapTag ? `Review foundation for ${trapTag} with Cherry Ma'am.` : "Step-by-step prerequisite reinforcement and conceptual mapping."),
           rapidFireQuestion:
-            data.sampleQuestion?.theoryTested ||
-            `Quick checkpoint for ${data.concept}: Test your speed & precision.`,
+            data.sampleQuestion?.theoryTested
+              ? `Core Concept: ${data.sampleQuestion.theoryTested}`
+              : `Fast Check on ${data.concept}: Which approach ensures highest accuracy under time pressure?`,
           rapidFireOptions: [
-            "Correct application",
-            "Sign inverted mistake",
-            "Unit mismatch error",
-            "Formula misapplication",
+            "Apply core formula directly with unit verification",
+            "Skip boundary check and approximate early",
+            "Recalculate intermediate steps using long derivation",
+            "Guess based on familiar looking numbers",
           ],
           correctOptionIndex: 0,
-          explanation: `Reinforcing ${data.concept} through high-speed timed verification.`,
+          explanation: `To master ${data.concept}, focus on direct formula application without unnecessary steps while monitoring common traps like: ${dominantSlip}.`,
+          trapTag,
+          chosenDistractorReason,
+          cognitiveSkill,
+          allTraps: data.traps,
+          totalSamples: data.totalCount,
           quadrant,
           quadrantTitle,
           quadrantBadge,
