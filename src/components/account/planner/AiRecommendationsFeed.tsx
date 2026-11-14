@@ -75,7 +75,7 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
   if (!aiRecommendations || aiRecommendations.length === 0) return null;
 
   return (
-    <div className="bg-gradient-to-br from-indigo-50/40 via-white to-purple-50/20 border border-indigo-100/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 text-left">
+    <div className="bg-gradient-to-br from-indigo-50/40 via-white to-purple-50/20 border border-indigo-100/90 rounded-2xl p-3 sm:p-5 shadow-2xs space-y-3.5 text-left">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-indigo-100/70">
         <div className="space-y-0.5">
@@ -109,19 +109,19 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
           return (
             <div
               key={rec.id}
-              className={`p-3.5 rounded-xl border transition-all flex flex-col justify-between space-y-3 bg-white shadow-2xs ${
+              className={`p-3 sm:p-4 rounded-2xl border transition-all flex flex-col justify-between space-y-3 bg-white shadow-2xs ${
                 isCritical
-                  ? "border-rose-200 hover:border-rose-300"
+                  ? "border-rose-200/90 hover:border-rose-300"
                   : isHigh
-                  ? "border-amber-200 hover:border-amber-300"
-                  : "border-indigo-200 hover:border-indigo-300"
+                  ? "border-amber-200/90 hover:border-amber-300"
+                  : "border-indigo-200/90 hover:border-indigo-300"
               }`}
             >
               {/* Top Meta info */}
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <span
-                    className={`inline-flex items-center gap-1 px-2 py-0.2 rounded text-[9.5px] font-mono font-bold border ${
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-mono font-bold border ${
                       isCritical
                         ? "bg-rose-50 text-rose-700 border-rose-200"
                         : isHigh
@@ -131,66 +131,68 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
                   >
                     {rec.category === "blindspot_remedy" ? (
                       <>
-                        <AlertTriangle className="w-2.5 h-2.5" />
+                        <AlertTriangle className="w-3 h-3" />
                         <span>{isEnglish ? "Blindspot Remedy" : "कमज़ोरी निवारण"}</span>
                       </>
                     ) : rec.category === "ebbinghaus_revision" ? (
                       <>
-                        <Clock className="w-2.5 h-2.5" />
+                        <Clock className="w-3 h-3" />
                         <span>{isEnglish ? "Decay Alert" : "विस्मृति चेतावनी"}</span>
                       </>
                     ) : rec.category === "speed_drill" ? (
                       <>
-                        <Zap className="w-2.5 h-2.5" />
+                        <Zap className="w-3 h-3" />
                         <span>{isEnglish ? "Speed Booster" : "स्पीड बूस्टर"}</span>
                       </>
                     ) : (
                       <>
-                        <BookOpen className="w-2.5 h-2.5" />
+                        <BookOpen className="w-3 h-3" />
                         <span>{isEnglish ? "Next Pillar" : "अगला अध्याय"}</span>
                       </>
                     )}
                   </span>
 
-                  <span className="text-[10px] font-mono text-slate-500 font-semibold truncate">
+                  <span className="text-[10.5px] font-mono text-slate-500 font-bold truncate">
                     • {rec.chapter}
                   </span>
                 </div>
 
-                <h5 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
+                <h5 className="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">
                   {rec.topicName}
                 </h5>
 
-                {rec.trapTag && (
-                  <div className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-rose-700 bg-rose-50/90 border border-rose-200/80 px-2 py-0.5 rounded-md">
-                    <span>⚠️ Trap: {rec.trapTag}</span>
-                  </div>
-                )}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {rec.trapTag && (
+                    <div className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-rose-700 bg-rose-50/90 border border-rose-200/80 px-2 py-0.5 rounded-md">
+                      <span>⚠️ Trap: {rec.trapTag}</span>
+                    </div>
+                  )}
 
-                {rec.retentionScore !== undefined && (
-                  <div className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-700 bg-amber-50/90 border border-amber-200/80 px-2 py-0.5 rounded-md">
-                    <span>📉 Retention: {rec.retentionScore}% (Decaying)</span>
-                  </div>
-                )}
+                  {rec.retentionScore !== undefined && (
+                    <div className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-700 bg-amber-50/90 border border-amber-200/80 px-2 py-0.5 rounded-md">
+                      <span>📉 Retention: {rec.retentionScore}% (Decaying)</span>
+                    </div>
+                  )}
+                </div>
 
-                <p className="text-[11px] text-slate-600 font-sans leading-relaxed">
+                <p className="text-xs text-slate-600 font-sans leading-relaxed">
                   {rec.reason}
                 </p>
               </div>
 
               {/* Bottom Target Day Selector & 1-Click Action */}
-              <div className="pt-2 border-t border-slate-100 space-y-2">
-                <div className="flex items-center justify-between gap-1.5 flex-wrap">
-                  <div className="flex items-center gap-1 text-[10.5px] font-mono font-bold text-slate-500">
-                    <span>{isEnglish ? "Schedule on: " : "दिन: "}</span>
+              <div className="pt-2.5 border-t border-slate-100 space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 text-xs font-mono font-bold text-slate-600 min-w-0">
+                    <span className="shrink-0">{isEnglish ? "Day:" : "दिन:"}</span>
                     <select
                       value={currentTargetDay}
                       onChange={(e) => handleSelectDay(rec.id, Number(e.target.value))}
-                      className="px-2 py-0.5 bg-slate-50 border border-slate-200 rounded text-xs font-mono font-bold text-slate-800 focus:outline-hidden"
+                      className="min-h-[38px] px-2.5 py-1 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono font-bold text-slate-800 focus:outline-hidden cursor-pointer"
                     >
                       {dayNames.map((name, dIdx) => (
                         <option key={dIdx} value={dIdx}>
-                          {name} {dIdx === activeDayIndex ? `(${isEnglish ? "Current" : "वर्तमान"})` : ""}
+                          {name.slice(0, 3)} {dIdx === activeDayIndex ? `(${isEnglish ? "Today" : "आज"})` : ""}
                         </option>
                       ))}
                     </select>
@@ -201,7 +203,7 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
                     type="button"
                     onClick={() => handleAdopt(rec)}
                     disabled={isAlreadyAdopted}
-                    className={`px-3 py-1.5 rounded-xl text-xs font-bold font-mono transition-all flex items-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer ${
+                    className={`min-h-[42px] px-3.5 py-2 rounded-xl text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs active:scale-95 cursor-pointer shrink-0 ${
                       isAlreadyAdopted
                         ? "bg-emerald-50 text-emerald-800 border border-emerald-200 cursor-default"
                         : "bg-[#067A5B] hover:bg-[#056E52] text-white"
@@ -222,31 +224,33 @@ export const AiRecommendationsFeed: React.FC<AiRecommendationsFeedProps> = ({
                 </div>
 
                 {/* Direct Action Link (e.g. Ask Ma'am or Speed Sprint) */}
-                <div className="flex items-center justify-between text-[10.5px] pt-1 border-t border-slate-100/80">
-                  <span className="text-slate-400 font-mono font-medium">
-                    {isEnglish ? "Or practice right now:" : "या अभी अभ्यास करें:"}
-                  </span>
+                {(rec.actionPayload && onDiscussWithCherry) || (rec.category === "speed_drill" && onOpenSpeedSprint) ? (
+                  <div className="pt-1.5 border-t border-slate-100/80 flex items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-400 font-mono font-medium truncate">
+                      {isEnglish ? "Or practice now:" : "या अभी अभ्यास करें:"}
+                    </span>
 
-                  {rec.actionPayload && onDiscussWithCherry ? (
-                    <button
-                      type="button"
-                      onClick={() => onDiscussWithCherry(rec.actionPayload)}
-                      className="text-[#796AEF] hover:text-indigo-800 font-bold font-mono flex items-center gap-1 transition-colors cursor-pointer"
-                    >
-                      <ExternalLink className="w-3 h-3" />
-                      <span>{isEnglish ? "Ask Ma'am on Blackboard" : "मैम से ब्लैकबोर्ड पर पूछें 🚀"}</span>
-                    </button>
-                  ) : rec.category === "speed_drill" && onOpenSpeedSprint ? (
-                    <button
-                      type="button"
-                      onClick={onOpenSpeedSprint}
-                      className="text-emerald-700 hover:text-emerald-800 font-bold font-mono flex items-center gap-1 transition-colors cursor-pointer"
-                    >
-                      <Zap className="w-3 h-3" />
-                      <span>{isEnglish ? "Launch Speed Sprint" : "स्पीड स्प्रिंट शुरू करें ⚡"}</span>
-                    </button>
-                  ) : null}
-                </div>
+                    {rec.actionPayload && onDiscussWithCherry ? (
+                      <button
+                        type="button"
+                        onClick={() => onDiscussWithCherry(rec.actionPayload)}
+                        className="min-h-[36px] px-3 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-[#796AEF] font-bold text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-2xs shrink-0"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>{isEnglish ? "Ask Ma'am" : "ब्लैकबोर्ड पर पूछें 🚀"}</span>
+                      </button>
+                    ) : rec.category === "speed_drill" && onOpenSpeedSprint ? (
+                      <button
+                        type="button"
+                        onClick={onOpenSpeedSprint}
+                        className="min-h-[36px] px-3 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs font-mono flex items-center gap-1.5 transition-all cursor-pointer active:scale-95 shadow-2xs shrink-0"
+                      >
+                        <Zap className="w-3.5 h-3.5 text-emerald-600" />
+                        <span>{isEnglish ? "Launch Sprint" : "स्पीड स्प्रिंट शुरू करें ⚡"}</span>
+                      </button>
+                    ) : null}
+                  </div>
+                ) : null}
               </div>
             </div>
           );
