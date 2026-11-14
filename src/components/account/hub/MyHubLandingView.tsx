@@ -57,41 +57,41 @@ export const MyHubLandingView: React.FC<MyHubLandingViewProps> = ({
       id: "planner",
       title: "7–Day AI Study Plan",
       subtitle: "Smart Timetable · Daily Goals",
-      icon: <Calendar className="w-5 h-5 text-emerald-600" />,
-      iconBg: "bg-emerald-50 border-emerald-100/90",
-      btnBg: "bg-[#067A5B] hover:bg-[#056E52]",
-      hoverBorder: "hover:border-emerald-300",
-      hoverTitle: "group-hover:text-emerald-700",
+      icon: <Calendar className="w-5 h-5 text-[#796AEF]" />,
+      iconBg: "bg-[#796AEF]/10 border-[#796AEF]/20",
+      btnBg: "bg-[#796AEF] hover:bg-[#6857DE]",
+      hoverBorder: "hover:border-[#796AEF]/40",
+      hoverTitle: "group-hover:text-[#796AEF]",
     },
     {
       id: "stats",
       title: "Learning Analytics",
       subtitle: "Cognitive Radar · Topic Mastery",
-      icon: <BarChart3 className="w-5 h-5 text-amber-700" />,
-      iconBg: "bg-amber-50 border-amber-100/90",
-      btnBg: "bg-[#B45309] hover:bg-[#9A3412]",
-      hoverBorder: "hover:border-amber-300",
-      hoverTitle: "group-hover:text-amber-800",
+      icon: <BarChart3 className="w-5 h-5 text-[#796AEF]" />,
+      iconBg: "bg-[#796AEF]/10 border-[#796AEF]/20",
+      btnBg: "bg-[#796AEF] hover:bg-[#6857DE]",
+      hoverBorder: "hover:border-[#796AEF]/40",
+      hoverTitle: "group-hover:text-[#796AEF]",
     },
     {
       id: "books",
       title: "Books & Notes Library",
       subtitle: totalSnapshots > 0 ? `${totalSnapshots} Screenshots · Podcasts` : "Blackboard Screenshots · Audio Podcasts",
-      icon: <BookOpen className="w-5 h-5 text-sky-600" />,
-      iconBg: "bg-sky-50 border-sky-100/90",
-      btnBg: "bg-[#0369A1] hover:bg-[#0284C7]",
-      hoverBorder: "hover:border-sky-300",
-      hoverTitle: "group-hover:text-sky-700",
+      icon: <BookOpen className="w-5 h-5 text-[#796AEF]" />,
+      iconBg: "bg-[#796AEF]/10 border-[#796AEF]/20",
+      btnBg: "bg-[#796AEF] hover:bg-[#6857DE]",
+      hoverBorder: "hover:border-[#796AEF]/40",
+      hoverTitle: "group-hover:text-[#796AEF]",
     },
     {
       id: "profile",
       title: "Profile & Settings",
       subtitle: "Academic Credentials · API Key",
-      icon: <User className="w-5 h-5 text-[#5540E8]" />,
-      iconBg: "bg-indigo-50 border-indigo-100/90",
-      btnBg: "bg-[#4F3BE0] hover:bg-[#432FD0]",
-      hoverBorder: "hover:border-indigo-300",
-      hoverTitle: "group-hover:text-[#4F3BE0]",
+      icon: <User className="w-5 h-5 text-[#796AEF]" />,
+      iconBg: "bg-[#796AEF]/10 border-[#796AEF]/20",
+      btnBg: "bg-[#796AEF] hover:bg-[#6857DE]",
+      hoverBorder: "hover:border-[#796AEF]/40",
+      hoverTitle: "group-hover:text-[#796AEF]",
     },
   ];
 
@@ -102,7 +102,7 @@ export const MyHubLandingView: React.FC<MyHubLandingViewProps> = ({
         <h3 className="text-base font-black text-slate-900 tracking-tight">
           Student Workspaces
         </h3>
-        <span className="text-xs font-bold text-[#5540E8] bg-[#EEF0FE] border border-indigo-100/80 px-3 py-1 rounded-full shrink-0">
+        <span className="text-xs font-bold text-[#796AEF] bg-[#796AEF]/10 border border-[#796AEF]/20 px-3 py-1 rounded-full shrink-0">
           {cleanBoardName}
         </span>
       </div>

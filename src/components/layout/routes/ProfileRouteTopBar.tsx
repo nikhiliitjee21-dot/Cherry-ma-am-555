@@ -39,7 +39,7 @@ export const ProfileRouteTopBar: React.FC<ProfileRouteTopBarProps> = ({
             <h3 className="text-sm sm:text-base font-sans font-black tracking-wide uppercase text-slate-900 truncate">
               My Hub
             </h3>
-            <span className="text-[11px] font-sans font-bold bg-[#EEF0FE] text-[#5540E8] px-2.5 py-0.5 rounded-full border border-indigo-100/80 shrink-0">
+            <span className="text-[11px] font-sans font-bold bg-[#796AEF]/10 text-[#796AEF] px-2.5 py-0.5 rounded-full border border-[#796AEF]/20 shrink-0">
               {studentGrade}
             </span>
           </div>
