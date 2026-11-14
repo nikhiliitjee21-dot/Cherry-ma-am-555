@@ -164,26 +164,26 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
       />
 
       {/* 3. Selected Day Revision Panel */}
-      <div className="bg-slate-50/70 border border-slate-200/70 rounded-2xl p-2.5 sm:p-4 space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2">
+      <div className="bg-slate-50/70 border border-slate-200/80 rounded-2xl p-2.5 sm:p-4 space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 border-b border-slate-200/60 pb-2.5">
           <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[10.5px] font-extrabold uppercase text-[#067A5B] tracking-wider font-sans">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[10.5px] font-black uppercase text-[#067A5B] tracking-wider font-sans">
                 {currentDayPlan.day} • {currentDayPlan.theme}
               </span>
               {activeDayIndex === todayIdx && (
-                <span className="text-[9px] font-extrabold bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded-full">
+                <span className="text-[9px] font-black bg-emerald-100 text-emerald-800 px-2 py-0.2 rounded-full shadow-2xs">
                   {isEnglish ? "TODAY" : "आज"}
                 </span>
               )}
             </div>
-            <h5 className="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5">
+            <h5 className="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tracking-tight">
               {currentDayPlan.title}
             </h5>
           </div>
-          <span className="text-[11px] text-slate-500 italic font-sans">
+          <span className="text-[11px] sm:text-xs text-slate-500 font-sans italic">
             {isEnglish ? "Focus: " : "लक्ष्य: "}
-            {currentDayPlan.focus}
+            <span className="text-slate-700 font-medium not-italic">{currentDayPlan.focus}</span>
           </span>
         </div>
 
@@ -256,13 +256,13 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                 <div
                   key={ct.id}
                   onClick={() => onToggleCustomTask && onToggleCustomTask(ct.id)}
-                  className={`p-2.5 sm:p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 sm:gap-2.5 cursor-pointer shadow-2xs select-none active:scale-[0.99] ${
+                  className={`p-2.5 sm:p-3.5 rounded-2xl border transition-all flex flex-col xs:flex-row xs:items-center justify-between gap-2.5 sm:gap-3 cursor-pointer shadow-2xs select-none active:scale-[0.99] ${
                     ct.isDone
-                      ? "bg-emerald-50/60 border-emerald-200 text-emerald-950"
+                      ? "bg-emerald-50/50 border-emerald-200 text-emerald-950"
                       : "bg-white border-slate-200/90 hover:border-emerald-300 text-slate-900"
                   }`}
                 >
-                  <div className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
+                  <div className="flex items-start xs:items-center gap-2 sm:gap-2.5 min-w-0 flex-1">
                     <button
                       type="button"
                       aria-label={ct.isDone ? "Mark incomplete" : "Mark complete"}
@@ -270,16 +270,16 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                         e.stopPropagation();
                         if (onToggleCustomTask) onToggleCustomTask(ct.id);
                       }}
-                      className="min-w-[38px] min-h-[38px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90"
+                      className="min-w-[40px] min-h-[40px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90"
                     >
                       <div
-                        className={`w-5 h-5 rounded-md flex items-center justify-center transition-all ${
+                        className={`w-5.5 h-5.5 rounded-lg flex items-center justify-center transition-all ${
                           ct.isDone
                             ? "bg-[#067A5B] text-white shadow-2xs"
                             : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
                         }`}
                       >
-                        {ct.isDone && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                        {ct.isDone && <Check className="w-3.5 h-3.5 stroke-[3.5]" />}
                       </div>
                     </button>
 
@@ -326,7 +326,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center justify-end gap-1 shrink-0 self-end xs:self-center pl-8 xs:pl-0">
                     {/* 1-Tap Solo Quiz Trigger */}
                     <button
                       type="button"
