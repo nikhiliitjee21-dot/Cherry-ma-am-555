@@ -76,45 +76,45 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
       />
 
       {/* 2. MACRO SCORE SUMMARY CARD */}
-      <div className="bg-white border border-slate-200/80 p-4 rounded-2xl shadow-xs text-left space-y-3">
+      <div className="bg-white border border-slate-200/80 p-3.5 sm:p-4 rounded-2xl shadow-xs text-left space-y-3">
         <div className="flex items-center justify-between border-b border-slate-100 pb-2.5">
           <div className="space-y-0.5">
-            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-wider text-slate-500">
               Session Performance
             </span>
-            <h5 className="text-[13.5px] font-bold text-slate-900">
+            <h5 className="text-[13.5px] sm:text-[15px] font-bold text-slate-900">
               Accuracy & Precision Score
             </h5>
           </div>
           <div className="text-right">
-            <span className="text-xl font-black font-mono text-[#796AEF]">
+            <span className="text-xl sm:text-2xl font-black font-mono text-[#796AEF]">
               {correctCount} / {questions.length}
             </span>
-            <span className="text-[10px] font-mono font-medium text-slate-500 block">
+            <span className="text-[10px] sm:text-[11px] font-mono font-bold text-slate-500 block">
               {accuracy}% Accuracy
             </span>
           </div>
         </div>
 
         {/* Quick KPI badges */}
-        <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
-            <span className="text-[9.5px] font-mono font-bold text-slate-500 uppercase block">Total Points</span>
-            <span className="text-sm font-black font-mono text-slate-900">
+        <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-center">
+          <div className="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-200/70">
+            <span className="text-[9px] sm:text-[10px] font-mono font-bold text-slate-500 uppercase block truncate">Total Points</span>
+            <span className="text-xs sm:text-sm font-black font-mono text-slate-900 truncate block mt-0.5">
               {battleScore > 0 ? `${battleScore} pts` : `${correctCount * 100} pts`}
             </span>
           </div>
-          <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
-            <span className="text-[9.5px] font-mono font-bold text-slate-500 uppercase block">Speed Bonus</span>
-            <span className="text-sm font-black font-mono text-amber-600 flex items-center justify-center gap-0.5">
-              <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+          <div className="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-200/70">
+            <span className="text-[9px] sm:text-[10px] font-mono font-bold text-slate-500 uppercase block truncate">Speed Bonus</span>
+            <span className="text-xs sm:text-sm font-black font-mono text-amber-600 flex items-center justify-center gap-0.5 mt-0.5">
+              <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500 shrink-0" />
               <span>+{speedBonusTotal}</span>
             </span>
           </div>
-          <div className="bg-slate-50 p-2.5 rounded-xl border border-slate-200/60">
-            <span className="text-[9.5px] font-mono font-bold text-slate-500 uppercase block">Best Streak</span>
-            <span className="text-sm font-black font-mono text-rose-600 flex items-center justify-center gap-0.5">
-              <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
+          <div className="bg-slate-50 p-2 sm:p-2.5 rounded-xl border border-slate-200/70">
+            <span className="text-[9px] sm:text-[10px] font-mono font-bold text-slate-500 uppercase block truncate">Best Streak</span>
+            <span className="text-xs sm:text-sm font-black font-mono text-rose-600 flex items-center justify-center gap-0.5 mt-0.5">
+              <Flame className="w-3.5 h-3.5 text-rose-500 fill-rose-500 shrink-0" />
               <span>{streak}x</span>
             </span>
           </div>
@@ -151,12 +151,12 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
               <button
                 type="button"
                 onClick={onStartTrapBreakerReTest}
-                className="p-3 rounded-xl bg-[#796AEF] hover:bg-[#6858E0] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+                className="min-h-[48px] p-3 rounded-xl bg-[#796AEF] hover:bg-[#6858E0] text-white text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95 touch-manipulation"
               >
                 <div className="flex items-center gap-2">
-                  <RotateCcw className="w-4 h-4 text-amber-300" />
+                  <RotateCcw className="w-4 h-4 text-amber-300 shrink-0" />
                   <div className="text-left">
-                    <span className="block leading-tight">Start Trap-Breaker Re-Test ⚡</span>
+                    <span className="block leading-tight font-extrabold">Start Trap-Breaker Re-Test ⚡</span>
                     <span className="text-[10px] text-indigo-100 font-normal">
                       Re-drill missed concepts & traps
                     </span>
@@ -170,12 +170,12 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
               <button
                 type="button"
                 onClick={onSyncWeakToStudyPlan}
-                className="p-3 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-slate-800 text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95"
+                className="min-h-[48px] p-3 rounded-xl bg-white hover:bg-slate-50 border border-indigo-200 text-slate-800 text-xs font-bold flex items-center justify-between gap-2 shadow-xs transition-all cursor-pointer active:scale-95 touch-manipulation"
               >
                 <div className="flex items-center gap-2">
-                  <CalendarPlus className="w-4 h-4 text-emerald-600" />
+                  <CalendarPlus className="w-4 h-4 text-emerald-600 shrink-0" />
                   <div className="text-left">
-                    <span className="block leading-tight">Add to Study Planner 📅</span>
+                    <span className="block leading-tight font-extrabold">Add to Study Planner 📅</span>
                     <span className="text-[10px] text-slate-500 font-normal">
                       Auto-schedule revision routine
                     </span>
@@ -204,7 +204,7 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
           </div>
           <button
             onClick={handleReviewWithCherryMaam}
-            className="min-h-[44px] px-3.5 py-2 bg-amber-500 hover:bg-amber-600 text-amber-950 text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer active:scale-95 shrink-0 flex items-center gap-1.5"
+            className="w-full sm:w-auto min-h-[44px] px-3.5 py-2.5 bg-amber-500 hover:bg-amber-600 text-amber-950 text-xs font-bold rounded-xl shadow-xs transition-all cursor-pointer active:scale-95 shrink-0 flex items-center justify-center gap-1.5 touch-manipulation"
           >
             <span>Review on Blackboard 🧑‍🏫📝</span>
           </button>
@@ -230,7 +230,7 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
       <div className="pt-1.5">
         <button
           onClick={handleReturnToSetup}
-          className="w-full min-h-[46px] py-3 bg-white hover:bg-slate-50 border border-[#796AEF]/30 text-xs font-bold text-[#796AEF] rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99] shadow-xs"
+          className="w-full min-h-[50px] py-3.5 px-4 bg-white hover:bg-slate-50 border border-[#796AEF]/30 text-xs sm:text-sm font-extrabold text-[#796AEF] rounded-2xl flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.98] shadow-xs uppercase tracking-wider touch-manipulation"
         >
           <Brain className="w-4 h-4 text-[#796AEF]" />
           <span>Configure & Take New Practice Quiz ⚡</span>
