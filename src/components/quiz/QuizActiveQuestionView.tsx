@@ -83,6 +83,12 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
 
   const isNumerical = currentQuestion.questionType === "numerical";
 
+  const isTrapBreaker = Boolean(activeTaskContext?.trapTag || trapTag);
+  const activeTrapLabel = (activeTaskContext?.trapTag || trapTag)?.replace(/_/g, " ");
+  const isStudyPlanDrill = Boolean(activeTaskContext?.taskTitle || activeTaskContext?.topic);
+  const activeDrillLabel = activeTaskContext?.taskTitle || activeTaskContext?.topic;
+  const isGoalActive = isTrapBreaker || isStudyPlanDrill;
+
   const isNextDisabled = isNumerical
     ? !numericalAnswer.trim()
     : selectedOption === null;
@@ -172,6 +178,45 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* 2.8 ACTIVE GOAL TOP-BAR BADGE / CHIP (Subtle & Stylish) */}
+      {isGoalActive && (
+        <motion.div
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`px-3 py-1.5 rounded-xl border flex items-center justify-between gap-2 shadow-2xs select-none transition-all ${
+            isTrapBreaker
+              ? "bg-purple-50/90 border-purple-200/90 text-purple-950"
+              : "bg-emerald-50/90 border-emerald-200/90 text-emerald-950"
+          }`}
+        >
+          <div className="flex items-center gap-2 min-w-0 flex-1">
+            <span
+              className={`w-2 h-2 rounded-full shrink-0 animate-pulse ${
+                isTrapBreaker ? "bg-purple-500" : "bg-emerald-500"
+              }`}
+            />
+            <div className="flex items-center gap-1.5 min-w-0 text-[11px] sm:text-xs">
+              <span className="shrink-0">{isTrapBreaker ? "🎯" : "📅"}</span>
+              <span className="font-bold opacity-75 shrink-0">
+                {isTrapBreaker ? "Targeted Trap-Breaker:" : "Today's Study Plan Drill:"}
+              </span>
+              <span className="font-black truncate">
+                {isTrapBreaker ? activeTrapLabel : activeDrillLabel}
+              </span>
+            </div>
+          </div>
+          <span
+            className={`text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 ${
+              isTrapBreaker
+                ? "bg-purple-100/80 text-purple-700 border-purple-200"
+                : "bg-emerald-100/80 text-emerald-700 border-emerald-200"
+            }`}
+          >
+            AI Sync
+          </span>
+        </motion.div>
+      )}
 
       {/* 3. Header Info Banner with Timer & Ideal Time */}
       <div className="bg-white border border-slate-200/80 p-3 rounded-2xl shadow-xs flex items-center justify-between gap-2">
