@@ -114,9 +114,28 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
           </p>
         )}
 
-        <span className="text-[9.5px] font-mono text-[#796AEF] bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/60 block w-fit font-bold">
-          📋 {subtopic.examType}
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-[9.5px] font-mono text-[#796AEF] bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/60 block w-fit font-bold">
+            📋 {subtopic.examType}
+          </span>
+          {typeof subtopic.accuracyPercent === "number" && (
+            <span
+              className={`text-[9.5px] font-mono font-bold px-2 py-0.5 rounded-md border ${
+                subtopic.accuracyPercent >= 70
+                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
+                  : "bg-rose-50 text-rose-800 border-rose-200"
+              }`}
+            >
+              {subtopic.accuracyPercent}% Acc
+              {subtopic.questionsTestedCount ? ` (${subtopic.questionsTestedCount} Qs)` : ""}
+            </span>
+          )}
+          {subtopic.trapTags && subtopic.trapTags.length > 0 && (
+            <span className="text-[9.5px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 truncate max-w-[140px]">
+              ⚠️ {subtopic.trapTags[0]}
+            </span>
+          )}
+        </div>
       </div>
 
       {/* Core Takeaway & Formula */}

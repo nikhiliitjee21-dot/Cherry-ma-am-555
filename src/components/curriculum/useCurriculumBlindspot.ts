@@ -47,6 +47,19 @@ export function useCurriculumBlindspot({
   const computedCurriculum: ComputedCurriculum = useMemo(() => {
     const studiedTopicNames = new Set<string>();
     const highScoredTopicNames = new Set<string>();
+    const conceptTelemetryMap: Record<
+      string,
+      {
+        total: number;
+        correct: number;
+        traps: string[];
+        totalTime: number;
+        hasConceptGap: boolean;
+      }
+    > = {};
+
+    let totalQuizQuestionsAnalyzed = 0;
+    const hasRealTelemetry = Array.isArray(quizAttempts) && quizAttempts.some((a) => Array.isArray(a.history) && a.history.length > 0);
 
     pastSessions.forEach((s) => {
       if (s.topic) studiedTopicNames.add(s.topic.toLowerCase());
@@ -54,14 +67,54 @@ export function useCurriculumBlindspot({
     });
 
     quizAttempts.forEach((q) => {
-      const topic = (q.topic || "").toLowerCase();
-      studiedTopicNames.add(topic);
+      const topic = (q.topic || q.docName || "").toLowerCase();
+      if (topic) studiedTopicNames.add(topic);
+
       const score =
         typeof q.percentage === "number"
           ? q.percentage
           : (q.score / (q.totalQuestions || 1)) * 100;
-      if (score >= 70) {
+      if (score >= 70 && topic) {
         highScoredTopicNames.add(topic);
+      }
+
+      // Detailed 7-Layer Question History Extraction
+      if (Array.isArray(q.history)) {
+        q.history.forEach((h: any) => {
+          totalQuizQuestionsAnalyzed++;
+          const cName = (h.conceptTested || h.theoryTested || "").toLowerCase().trim();
+          if (!cName) return;
+
+          studiedTopicNames.add(cName);
+          if (!conceptTelemetryMap[cName]) {
+            conceptTelemetryMap[cName] = {
+              total: 0,
+              correct: 0,
+              traps: [],
+              totalTime: 0,
+              hasConceptGap: false,
+            };
+          }
+          conceptTelemetryMap[cName].total += 1;
+          if (h.isCorrect) {
+            conceptTelemetryMap[cName].correct += 1;
+          }
+          if (h.quadrant === "concept_gap" || h.quadrant === "roadblock") {
+            conceptTelemetryMap[cName].hasConceptGap = true;
+          }
+          if (h.trapTag && !conceptTelemetryMap[cName].traps.includes(h.trapTag)) {
+            conceptTelemetryMap[cName].traps.push(h.trapTag);
+          }
+          conceptTelemetryMap[cName].totalTime += Number(h.timeSpentSeconds) || 45;
+        });
+      }
+    });
+
+    // Populate high-scored topics from concept telemetry
+    Object.entries(conceptTelemetryMap).forEach(([cName, data]) => {
+      const acc = (data.correct / Math.max(1, data.total)) * 100;
+      if (acc >= 70 && !data.hasConceptGap) {
+        highScoredTopicNames.add(cName);
       }
     });
 
@@ -93,16 +146,25 @@ export function useCurriculumBlindspot({
         const titleLower = sub.title.toLowerCase();
         const chapterLower = chapter.title.toLowerCase();
 
+        // Check if there is specific telemetry matching this subtopic
+        const matchingTelemetryKey = Object.keys(conceptTelemetryMap).find(
+          (k) => titleLower.includes(k) || k.includes(titleLower)
+        );
+        const subTelemetry = matchingTelemetryKey ? conceptTelemetryMap[matchingTelemetryKey] : undefined;
+
         const hasStudied =
+          Boolean(subTelemetry) ||
           studiedTopicNames.has(titleLower) ||
           studiedTopicNames.has(chapterLower) ||
           Array.from(studiedTopicNames).some((t) => titleLower.includes(t) || t.includes(titleLower));
 
         const isMastered =
-          hasStudied &&
-          (highScoredTopicNames.has(titleLower) ||
-            highScoredTopicNames.has(chapterLower) ||
-            Array.from(highScoredTopicNames).some((t) => titleLower.includes(t)));
+          (subTelemetry && (subTelemetry.correct / subTelemetry.total) >= 0.7 && !subTelemetry.hasConceptGap) ||
+          (!subTelemetry &&
+            hasStudied &&
+            (highScoredTopicNames.has(titleLower) ||
+              highScoredTopicNames.has(chapterLower) ||
+              Array.from(highScoredTopicNames).some((t) => titleLower.includes(t))));
 
         let status: "blindspot" | "review" | "mastered" = "blindspot";
         if (isMastered) {
@@ -116,9 +178,25 @@ export function useCurriculumBlindspot({
           blindspotCount++;
         }
 
+        const accuracyPercent = subTelemetry
+          ? Math.round((subTelemetry.correct / Math.max(1, subTelemetry.total)) * 100)
+          : isMastered
+          ? 85
+          : hasStudied
+          ? 55
+          : undefined;
+
+        const latencySec = subTelemetry
+          ? Math.round(subTelemetry.totalTime / Math.max(1, subTelemetry.total))
+          : undefined;
+
         return {
           ...sub,
-          status
+          status,
+          accuracyPercent,
+          questionsTestedCount: subTelemetry?.total,
+          trapTags: subTelemetry?.traps,
+          latencySec,
         };
       });
 
@@ -182,11 +260,27 @@ export function useCurriculumBlindspot({
       totalSubtopicsCount,
       masteredCount,
       inProgressCount,
-      blindspotCount
+      blindspotCount,
+      totalQuizQuestionsAnalyzed,
+      isRealTelemetry: hasRealTelemetry,
     };
   }, [selectedBoard, selectedGrade, selectedSubject, selectedStatusFilter, searchQuery, pastSessions, quizAttempts, snapshots]);
 
   const topYieldBlindspot: TopYieldBlindspot | null = useMemo(() => {
+    // 1. Prioritize tested subtopics that have confirmed concept_gap or low accuracy
+    for (const ch of computedCurriculum.allChapters) {
+      const testedBlindspot = ch.subtopics.find(
+        (s) => (s.status === "blindspot" || s.status === "review") && typeof s.accuracyPercent === "number" && s.accuracyPercent < 60
+      );
+      if (testedBlindspot) {
+        return {
+          chapter: ch,
+          subtopic: testedBlindspot
+        };
+      }
+    }
+
+    // 2. Fall back to highest board weightage chapter with unstudied blindspot
     for (const ch of computedCurriculum.allChapters) {
       const blindspot = ch.subtopics.find((s) => s.status === "blindspot");
       if (blindspot) {

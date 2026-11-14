@@ -17,6 +17,10 @@ export interface SubtopicNode {
 
 export interface SubtopicWithStatus extends SubtopicNode {
   status: "blindspot" | "review" | "mastered";
+  accuracyPercent?: number;
+  questionsTestedCount?: number;
+  trapTags?: string[];
+  latencySec?: number;
 }
 
 export interface ChapterCurriculum {
@@ -49,6 +53,8 @@ export interface ComputedCurriculum {
   masteredCount: number;
   inProgressCount: number;
   blindspotCount: number;
+  totalQuizQuestionsAnalyzed?: number;
+  isRealTelemetry?: boolean;
 }
 
 export interface TopYieldBlindspot {
