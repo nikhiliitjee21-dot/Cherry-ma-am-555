@@ -51,7 +51,9 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
             </span>
           </div>
           <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shrink-0 self-start sm:self-auto shadow-2xs">
-            {isEnglish ? "🧠 Peak Focus: 25 Minutes" : "🧠 सर्वश्रेष्ठ एकाग्रता: 25 मिनट"}
+            {isEnglish
+              ? `🧠 Peak Focus: ${staminaAnalyticsData.optimalFocusMinutes || 25} Minutes`
+              : `🧠 सर्वश्रेष्ठ एकाग्रता: ${staminaAnalyticsData.optimalFocusMinutes || 25} मिनट`}
           </span>
         </div>
 

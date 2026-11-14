@@ -278,6 +278,66 @@ export function useCognitiveAgility(
         100,
     );
 
+    // Calibrate Fatigue Curve if real attempts exist
+    let sessionFatigueCurve = SESSION_FATIGUE_CURVE;
+    let optimalFocusMinutes = 25;
+
+    if (hasRealAttempts && totalQuestionsAnalyzed >= 4) {
+      // Split questions into 4 temporal buckets across tests
+      const buckets: { total: number; correct: number; totalTime: number }[] = [
+        { total: 0, correct: 0, totalTime: 0 },
+        { total: 0, correct: 0, totalTime: 0 },
+        { total: 0, correct: 0, totalTime: 0 },
+        { total: 0, correct: 0, totalTime: 0 },
+      ];
+
+      quizAttempts.forEach((attempt) => {
+        if (Array.isArray(attempt.history) && attempt.history.length > 0) {
+          const len = attempt.history.length;
+          attempt.history.forEach((h: any, idx: number) => {
+            // Bucket index 0..3 based on normalized progress through test
+            const bIdx = Math.min(3, Math.floor((idx / Math.max(1, len)) * 4));
+            buckets[bIdx].total += 1;
+            if (h.isCorrect) buckets[bIdx].correct += 1;
+            buckets[bIdx].totalTime += Number(h.timeSpentSeconds) || 45;
+          });
+        }
+      });
+
+      const phaseNames = [
+        "Warm-Up (Phase 1)",
+        "Peak Flow (Phase 2)",
+        "Cognitive Friction (Phase 3)",
+        "Exhaustion Dip (Phase 4)",
+      ];
+
+      sessionFatigueCurve = buckets.map((b, idx) => {
+        const accuracy = b.total > 0 ? Math.round((b.correct / b.total) * 100) : SESSION_FATIGUE_CURVE[idx].accuracy;
+        const latencySec = b.total > 0 ? Math.round(b.totalTime / b.total) : SESSION_FATIGUE_CURVE[idx].latencySec;
+        const cognitiveLoad = Math.min(95, Math.max(25, Math.round((latencySec / 60) * 50 + (100 - accuracy) * 0.4)));
+
+        let status = "Calibrated";
+        if (idx === 1 && accuracy >= 75) status = "Zone of Genius";
+        else if (idx === 3 || accuracy < 65) status = "Late Fatigue";
+        else if (idx === 2) status = "Friction Zone";
+
+        return {
+          phase: phaseNames[idx],
+          accuracy,
+          latencySec,
+          cognitiveLoad,
+          status,
+        };
+      });
+
+      // Calculate optimal focus minutes based on peak accuracy bucket
+      const peakBucketIdx = sessionFatigueCurve.reduce(
+        (bestIdx, curr, i, arr) => (curr.accuracy > arr[bestIdx].accuracy ? i : bestIdx),
+        0
+      );
+      optimalFocusMinutes = (peakBucketIdx + 1) * 12;
+    }
+
     return {
       topics: filteredTopics,
       allTopics: classifiedTopics,
@@ -285,11 +345,11 @@ export function useCognitiveAgility(
       overthinkCount,
       rushingCount,
       roadblockCount,
-      sessionFatigueCurve: SESSION_FATIGUE_CURVE,
+      sessionFatigueCurve,
       projectedRawScore,
       confidenceMargin,
       agilityScore,
-      optimalFocusMinutes: 25,
+      optimalFocusMinutes,
       isRealTelemetry: hasRealAttempts,
       totalQuestionsAnalyzed,
     };
