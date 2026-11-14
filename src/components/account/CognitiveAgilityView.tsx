@@ -19,6 +19,7 @@ export const CognitiveAgilityView: React.FC<CognitiveAgilityViewProps> = ({
   subject,
   grade,
   studentName,
+  quizAttempts = [],
   isEnglish = false,
   t = (k: string) => k,
   onDiscussWithCherry,
@@ -37,7 +38,7 @@ export const CognitiveAgilityView: React.FC<CognitiveAgilityViewProps> = ({
     sprintStepIndex,
     setSprintStepIndex,
     setSprintScore,
-  } = useCognitiveAgility();
+  } = useCognitiveAgility(quizAttempts, subject);
 
   const handleStartDrill = (item: any) => {
     setSelectedAgilityDrillTopic(item);

@@ -55,6 +55,7 @@ export interface CognitiveAgilityViewProps {
   subject: string;
   grade: string | number;
   studentName?: string;
+  quizAttempts?: any[];
   isEnglish?: boolean;
   t?: (key: string) => string;
   onDiscussWithCherry?: (topicDetails: {
