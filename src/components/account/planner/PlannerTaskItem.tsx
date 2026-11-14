@@ -1,6 +1,7 @@
 import React from "react";
 import { Check, Sparkles, MessageSquare, Headphones, Zap } from "lucide-react";
 import { PlannerTask } from "../macro/plannerData";
+import { dispatchStudyPlanLaunchQuiz } from "../../../services/events/studyPlanQuizEventBus";
 
 interface PlannerTaskItemProps {
   task: PlannerTask;
@@ -10,6 +11,7 @@ interface PlannerTaskItemProps {
   onDiscussWithCherry?: (topic: any) => void;
   onOpenKiaraVoice?: () => void;
   onOpenSpeedSprint?: () => void;
+  onLaunchQuiz?: (topic: string) => void;
   subject?: string;
   isEnglish?: boolean;
 }
@@ -22,6 +24,7 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
   onDiscussWithCherry,
   onOpenKiaraVoice,
   onOpenSpeedSprint,
+  onLaunchQuiz,
   subject = "Mathematics",
   isEnglish = false,
 }) => {
@@ -40,15 +43,24 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
     task.label.toLowerCase().includes("speed sprint") ||
     task.label.includes("स्पीड स्प्रिंट");
 
+  const isQuizAction =
+    !isCherryAction &&
+    !isKiaraAction &&
+    !isSprintAction &&
+    (task.label.toLowerCase().includes("quiz") ||
+      task.label.toLowerCase().includes("test") ||
+      task.label.includes("क्विज़") ||
+      task.label.includes("परीक्षा") ||
+      task.id.includes("quiz"));
+
   const isClassroomActionable =
     !isCherryAction &&
     !isKiaraAction &&
     !isSprintAction &&
+    !isQuizAction &&
     (task.id.includes("-1") ||
       task.id.includes("-2") ||
       task.label.toLowerCase().includes("derivation") ||
-      task.label.toLowerCase().includes("quiz") ||
-      task.label.includes("क्विज़") ||
       task.label.includes("अभ्यास"));
 
   return (
@@ -102,106 +114,171 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
       </div>
 
       {/* Right: Specialized Action Buttons with Mobile-First Touch Ergonomics */}
-      {/* 1. Cherry AI Doubt Solver Action */}
-      {isCherryAction && onDiscussWithCherry && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            const cleanLabel = task.label.replace(/^Review |^Practice |^Take |^Run through |^Solve /i, "");
-            onDiscussWithCherry({
-              topic: `${subject}: ${cleanLabel}`,
-              subject: subject,
-              question: `Cherry Ma'am, please explain "${cleanLabel}" on the chalkboard for my scheduled daily study goal.`,
-              hint: `Scheduled study goal: ${task.label}`,
-            });
-          }}
-          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
-            isDone
-              ? "bg-rose-50/80 hover:bg-rose-100 text-rose-700 border border-rose-200/90"
-              : "bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
-          }`}
-          title={isEnglish ? "Ask Cherry Ma'am" : "चेरी मैम से पूछें"}
-        >
-          <MessageSquare className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            {isEnglish
-              ? isDone ? "Re-ask" : "Ask Cherry"
-              : isDone ? "पुनः पूछें" : "चेरी मैम"}
-          </span>
-        </button>
-      )}
+      <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        {/* Quick Quiz 1-tap trigger for non-quiz tasks */}
+        {!isQuizAction && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const cleanTopic = task.label
+                .replace(/^Take |^Practice |^Solve |^Complete |^Review |^Read |^Understand /i, "")
+                .trim();
+              if (onLaunchQuiz) {
+                onLaunchQuiz(cleanTopic);
+              } else {
+                dispatchStudyPlanLaunchQuiz({
+                  subject,
+                  topic: cleanTopic,
+                  sourceCategory: "study_plan",
+                  autoStart: true,
+                });
+              }
+            }}
+            className="w-7 h-7 sm:w-8 sm:h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-[#796AEF] hover:bg-purple-50 transition-all cursor-pointer active:scale-90"
+            title={isEnglish ? `Test yourself on "${task.label}" 🎯` : `इस टॉपिक पर सोलो क्विज़ दें 🎯`}
+          >
+            <Zap className="w-3.5 h-3.5" />
+          </button>
+        )}
 
-      {/* 2. Kiara AI Counselor Action */}
-      {isKiaraAction && onOpenKiaraVoice && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenKiaraVoice();
-          }}
-          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
-            isDone
-              ? "bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90"
-              : "bg-[#067A5B] hover:bg-[#05654b] text-white shadow-xs"
-          }`}
-          title={isEnglish ? "Consult Kiara AI" : "कियारा AI काउंसलर"}
-        >
-          <Headphones className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            {isEnglish
-              ? isDone ? "Review" : "Kiara AI"
-              : isDone ? "समीक्षा" : "कियारा AI"}
-          </span>
-        </button>
-      )}
+        {/* 1. Cherry AI Doubt Solver Action */}
+        {isCherryAction && onDiscussWithCherry && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const cleanLabel = task.label.replace(/^Review |^Practice |^Take |^Run through |^Solve /i, "");
+              onDiscussWithCherry({
+                topic: `${subject}: ${cleanLabel}`,
+                subject: subject,
+                question: `Cherry Ma'am, please explain "${cleanLabel}" on the chalkboard for my scheduled daily study goal.`,
+                hint: `Scheduled study goal: ${task.label}`,
+              });
+            }}
+            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+              isDone
+                ? "bg-rose-50/80 hover:bg-rose-100 text-rose-700 border border-rose-200/90"
+                : "bg-rose-600 hover:bg-rose-700 text-white shadow-xs"
+            }`}
+            title={isEnglish ? "Ask Cherry Ma'am" : "चेरी मैम से पूछें"}
+          >
+            <MessageSquare className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {isEnglish
+                ? isDone ? "Re-ask" : "Ask Cherry"
+                : isDone ? "पुनः पूछें" : "चेरी मैम"}
+            </span>
+          </button>
+        )}
 
-      {/* 3. Speed Sprint Simulator Action */}
-      {isSprintAction && onOpenSpeedSprint && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onOpenSpeedSprint();
-          }}
-          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
-            isDone
-              ? "bg-amber-50/80 hover:bg-amber-100 text-amber-800 border border-amber-200/90"
-              : "bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
-          }`}
-          title={isEnglish ? "Launch Speed Sprint" : "स्पीड स्प्रिंट खोलें"}
-        >
-          <Zap className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            {isEnglish
-              ? isDone ? "Sprint" : "Sprint"
-              : isDone ? "पुनः स्प्रिंट" : "स्प्रिंट"}
-          </span>
-        </button>
-      )}
+        {/* 2. Kiara AI Counselor Action */}
+        {isKiaraAction && onOpenKiaraVoice && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenKiaraVoice();
+            }}
+            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+              isDone
+                ? "bg-emerald-50/80 hover:bg-emerald-100 text-emerald-800 border border-emerald-200/90"
+                : "bg-[#067A5B] hover:bg-[#05654b] text-white shadow-xs"
+            }`}
+            title={isEnglish ? "Consult Kiara AI" : "कियारा AI काउंसलर"}
+          >
+            <Headphones className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {isEnglish
+                ? isDone ? "Review" : "Kiara AI"
+                : isDone ? "समीक्षा" : "कियारा AI"}
+            </span>
+          </button>
+        )}
 
-      {/* 4. Classroom Practice Action */}
-      {isClassroomActionable && onEnterClassroom && (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.stopPropagation();
-            onEnterClassroom();
-          }}
-          className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
-            isDone
-              ? "bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90"
-              : "bg-[#796AEF] hover:bg-[#6857ea] text-white shadow-xs"
-          }`}
-        >
-          <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          <span>
-            {isEnglish
-              ? isDone ? "Practice" : "Practice"
-              : isDone ? "पुनः अभ्यास" : "अभ्यास"}
-          </span>
-        </button>
-      )}
+        {/* 3. Speed Sprint Simulator Action */}
+        {isSprintAction && onOpenSpeedSprint && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenSpeedSprint();
+            }}
+            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+              isDone
+                ? "bg-amber-50/80 hover:bg-amber-100 text-amber-800 border border-amber-200/90"
+                : "bg-amber-600 hover:bg-amber-700 text-white shadow-xs"
+            }`}
+            title={isEnglish ? "Launch Speed Sprint" : "स्पीड स्प्रिंट खोलें"}
+          >
+            <Zap className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {isEnglish
+                ? isDone ? "Sprint" : "Sprint"
+                : isDone ? "पुनः स्प्रिंट" : "स्प्रिंट"}
+            </span>
+          </button>
+        )}
+
+        {/* 4. Solo Quiz Test Me Action */}
+        {isQuizAction && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const cleanTopic = task.label
+                .replace(/^Take |^Practice |^Solve |^Complete |^Review |^5-min |^10-min /i, "")
+                .trim();
+              if (onLaunchQuiz) {
+                onLaunchQuiz(cleanTopic);
+              } else {
+                dispatchStudyPlanLaunchQuiz({
+                  subject,
+                  topic: cleanTopic,
+                  sourceCategory: "study_plan",
+                  autoStart: true,
+                });
+              }
+            }}
+            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+              isDone
+                ? "bg-purple-50/80 hover:bg-purple-100 text-purple-700 border border-purple-200/90"
+                : "bg-[#796AEF] hover:bg-[#6857ea] text-white shadow-xs"
+            }`}
+            title={isEnglish ? "Launch Solo Quiz Test" : "सोलो क्विज़ शुरू करें"}
+          >
+            <Zap className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {isEnglish
+                ? isDone ? "Re-Test 🎯" : "Test Me 🎯"
+                : isDone ? "पुनः टेस्ट 🎯" : "टेस्ट दें 🎯"}
+            </span>
+          </button>
+        )}
+
+        {/* 5. Classroom Practice Action */}
+        {isClassroomActionable && onEnterClassroom && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              onEnterClassroom();
+            }}
+            className={`min-h-[38px] px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-95 ${
+              isDone
+                ? "bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200/90"
+                : "bg-[#796AEF] hover:bg-[#6857ea] text-white shadow-xs"
+            }`}
+          >
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
+            <span>
+              {isEnglish
+                ? isDone ? "Practice" : "Practice"
+                : isDone ? "पुनः अभ्यास" : "अभ्यास"}
+            </span>
+          </button>
+        )}
+      </div>
     </div>
   );
 };

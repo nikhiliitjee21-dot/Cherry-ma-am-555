@@ -4,7 +4,7 @@
  * Fully Modular and Touch-Ergonomic (< 200 LOC).
  */
 import React, { useState, useMemo } from "react";
-import { Sparkles, Lightbulb, Plus, Trash2, Check, Target } from "lucide-react";
+import { Sparkles, Lightbulb, Plus, Trash2, Check, Target, Zap } from "lucide-react";
 import { getStudyDaysPlan } from "./plannerData";
 import { PlannerDaySelector } from "../planner/PlannerDaySelector";
 import { PlannerTaskItem } from "../planner/PlannerTaskItem";
@@ -14,6 +14,7 @@ import {
   savePlannerTasks,
 } from "../planner/plannerUtils";
 import { StudentCustomTask } from "../planner/plannerCoverageTypes";
+import { dispatchStudyPlanLaunchQuiz } from "../../../services/events/studyPlanQuizEventBus";
 
 export interface WeeklySmartStudyPlannerTileProps {
   subject: string;
@@ -23,6 +24,7 @@ export interface WeeklySmartStudyPlannerTileProps {
   onDiscussWithCherry?: (topic: any) => void;
   onOpenKiaraVoice?: () => void;
   onOpenSpeedSprint?: () => void;
+  onLaunchQuiz?: (topic: string) => void;
   controlledActiveDay?: number;
   onSelectDay?: (idx: number) => void;
   completedTasksMap?: Record<string, boolean>;
@@ -43,6 +45,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   onDiscussWithCherry,
   onOpenKiaraVoice,
   onOpenSpeedSprint,
+  onLaunchQuiz,
   controlledActiveDay,
   onSelectDay,
   completedTasksMap,
@@ -224,6 +227,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
               onDiscussWithCherry={onDiscussWithCherry}
               onOpenKiaraVoice={onOpenKiaraVoice}
               onOpenSpeedSprint={onOpenSpeedSprint}
+              onLaunchQuiz={onLaunchQuiz}
               subject={subject}
               isEnglish={isEnglish}
             />
@@ -307,6 +311,30 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                   </div>
 
                   <div className="flex items-center gap-1 shrink-0">
+                    {/* 1-Tap Solo Quiz Trigger */}
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onLaunchQuiz) {
+                          onLaunchQuiz(ct.topic);
+                        } else {
+                          dispatchStudyPlanLaunchQuiz({
+                            subject: ct.subject || subject,
+                            topic: ct.topic,
+                            chapter: ct.chapter,
+                            trapTag: ct.trapTag,
+                            sourceCategory: ct.source === "quiz_remedial" ? "remedial_gap" : "study_plan",
+                            autoStart: true,
+                          });
+                        }
+                      }}
+                      className="min-w-[36px] min-h-[36px] flex items-center justify-center text-xs text-[#796AEF] hover:bg-purple-50 rounded-xl transition-all cursor-pointer active:scale-90"
+                      title={ct.source === "quiz_remedial" ? (isEnglish ? "Retest Trap in Solo Quiz 🎯" : "सोलो क्विज़ में ट्रैप दोबारा परखें 🎯") : (isEnglish ? "Take Solo Quiz on this Goal 🎯" : "इस लक्ष्य का क्विज़ टेस्ट दें 🎯")}
+                    >
+                      <Zap className="w-4 h-4 text-[#796AEF]" />
+                    </button>
+
                     {onDiscussWithCherry && (
                       <button
                         type="button"
