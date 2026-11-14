@@ -34,6 +34,7 @@ export const STUDY_PLAN_EVENT_NAMES = {
   LAUNCH_QUIZ: "CHERRY_STUDY_PLAN_LAUNCH_QUIZ",
   REMEDIAL_ADDED: "CHERRY_QUIZ_REMEDIAL_ADDED",
   QUIZ_COMPLETED: "CHERRY_QUIZ_COMPLETED_TASK_SYNC",
+  NAVIGATE_TO_PLAN: "CHERRY_NAVIGATE_TO_STUDY_PLAN",
 } as const;
 
 let pendingLaunchPayload: StudyPlanLaunchQuizPayload | null = null;
@@ -123,5 +124,28 @@ export function subscribeToQuizCompletedTaskSync(
   window.addEventListener(STUDY_PLAN_EVENT_NAMES.QUIZ_COMPLETED, handler);
   return () => {
     window.removeEventListener(STUDY_PLAN_EVENT_NAMES.QUIZ_COMPLETED, handler);
+  };
+}
+
+export function dispatchNavigateToStudyPlan(subject?: string): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent(STUDY_PLAN_EVENT_NAMES.NAVIGATE_TO_PLAN, { detail: { subject } })
+  );
+}
+
+export function subscribeToNavigateToStudyPlan(
+  callback: (payload?: { subject?: string }) => void
+): () => void {
+  if (typeof window === "undefined") return () => {};
+
+  const handler = (event: Event) => {
+    const customEvt = event as CustomEvent<{ subject?: string }>;
+    callback(customEvt.detail);
+  };
+
+  window.addEventListener(STUDY_PLAN_EVENT_NAMES.NAVIGATE_TO_PLAN, handler);
+  return () => {
+    window.removeEventListener(STUDY_PLAN_EVENT_NAMES.NAVIGATE_TO_PLAN, handler);
   };
 }

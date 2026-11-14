@@ -26,6 +26,7 @@ import {
   dispatchQuizRemedialAdded,
   subscribeToStudyPlanLaunchQuiz,
   consumePendingStudyPlanLaunchQuiz,
+  dispatchNavigateToStudyPlan,
   StudyPlanLaunchQuizPayload,
 } from "../../../services/events/studyPlanQuizEventBus";
 
@@ -448,9 +449,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             onAskCherryQuestion={handleAskCherryQuestion}
             isWeakSyncedToPlan={isWeakSyncedToPlan}
             onReturnToStudyPlan={() => {
-              if (typeof window !== "undefined") {
-                window.dispatchEvent(new CustomEvent("CHERRY_NAVIGATE_TO_STUDY_PLAN"));
-              }
+              dispatchNavigateToStudyPlan(selectedSubject);
             }}
           />
         )}

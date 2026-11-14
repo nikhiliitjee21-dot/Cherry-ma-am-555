@@ -16,7 +16,10 @@ import { db, auth } from "../../lib/firebase";
 import { AudioPodcastData } from "../../types";
 import { isStandaloneStudent } from "../../utils/appMode";
 import { OfflineStatusBadge } from "../common/OfflineStatusBadge";
-import { subscribeToStudyPlanLaunchQuiz } from "../../services/events/studyPlanQuizEventBus";
+import {
+  subscribeToStudyPlanLaunchQuiz,
+  subscribeToNavigateToStudyPlan,
+} from "../../services/events/studyPlanQuizEventBus";
 
 interface AppShellProps {
   app: AppControllerType;
@@ -80,6 +83,29 @@ export const AppShell: React.FC<AppShellProps> = ({ app }) => {
         `Launching Quiz: "${payload.topic}"${payload.trapTag ? ` (Trap: ${payload.trapTag})` : ""} 🎯`,
         "info"
       );
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [setCurrentScreen, authBundle, addToast]);
+
+  // Seamless screen router bridge: Quiz ➡️ Return to Study Plan (7-Day Timetable)
+  useEffect(() => {
+    const unsubscribe = subscribeToNavigateToStudyPlan((payload) => {
+      // 1. Immediately switch screen to "profile"
+      setCurrentScreen("profile");
+      // 2. Open student account / hub
+      authBundle.setShowStudentAccountHub(true);
+      // 3. Sync target subject in studentDetails if provided
+      if (payload?.subject && authBundle.setStudentDetails) {
+        authBundle.setStudentDetails((prev) => ({
+          ...prev,
+          subject: payload.subject!,
+        }));
+      }
+      // 4. Feedback toast
+      addToast("Returned to 7-Day Study Timetable! 📅✨", "success");
     });
 
     return () => {

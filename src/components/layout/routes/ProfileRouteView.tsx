@@ -4,13 +4,14 @@
  * Manages Hub Command Center vs Dedicated Fresh Sub-Mode Pages.
  * Mobile-First native UI, strict < 220 LOC.
  */
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { StudentAccountHub } from "../../StudentAccountHub";
 import { StudentDetailsType } from "../AppViewRouter";
 import { MyHubLandingView, HubSectionMode } from "../../account/hub/MyHubLandingView";
 import { useAnalyticsActiveModule } from "../../account/analyticsNav";
 import { ProfileRouteTopBar } from "./ProfileRouteTopBar";
+import { subscribeToNavigateToStudyPlan } from "../../../services/events/studyPlanQuizEventBus";
 
 export interface ProfileRouteViewProps {
   setCurrentScreen: any;
@@ -49,6 +50,13 @@ export const ProfileRouteView: React.FC<ProfileRouteViewProps> = ({
 }) => {
   const [viewMode, setViewMode] = useState<"hub" | HubSectionMode>("hub");
   const [activeAnalyticsModule, setAnalyticsActiveModule] = useAnalyticsActiveModule();
+
+  useEffect(() => {
+    const unsub = subscribeToNavigateToStudyPlan(() => {
+      setViewMode("planner");
+    });
+    return () => unsub();
+  }, []);
 
   const handleRefreshProfile = async () => {
     if (user) {
