@@ -48,7 +48,7 @@ export const LabRouteView: React.FC<LabRouteViewProps> = ({
                 <h3 className="text-sm sm:text-base font-sans font-black tracking-wide uppercase text-slate-900 truncate">
                   STEM Lab
                 </h3>
-                <span className="text-[10.5px] font-mono font-bold bg-emerald-50 text-emerald-600 px-2.5 py-0.5 rounded-full border border-emerald-200/80 shrink-0">
+                <span className="text-[10.5px] font-mono font-bold bg-[#796AEF]/10 text-[#796AEF] px-2.5 py-0.5 rounded-full border border-[#796AEF]/20 shrink-0">
                   60 FPS
                 </span>
               </div>
