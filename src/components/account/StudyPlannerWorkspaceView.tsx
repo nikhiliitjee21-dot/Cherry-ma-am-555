@@ -21,6 +21,7 @@ import {
 } from "./planner/plannerUtils";
 import { getStudyDaysPlan } from "./macro/plannerData";
 import { useStudyPlanCoverage } from "./planner/useStudyPlanCoverage";
+import { SyllabusCoverageDashboard } from "./planner/SyllabusCoverageDashboard";
 
 export interface StudyPlannerWorkspaceViewProps {
   subject: string;
@@ -204,6 +205,16 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         onResetWeek={handleResetWeek}
         isNewWeekDetected={isNewWeekDetected}
         subject={subject}
+      />
+
+      {/* 2.5 Syllabus Mastery & Coverage Matrix (4-Bucket Status Overview) */}
+      <SyllabusCoverageDashboard
+        coverageSummary={coverageSummary}
+        subject={subject}
+        isEnglish={isEnglish}
+        onDiscussWithCherry={onDiscussWithCherry}
+        onEnterClassroom={onEnterClassroom}
+        onOpenSpeedSprint={onOpenSpeedSprint}
       />
 
       {/* 3. Interactive Weekly 7-Day Study Planner Tile (Clean & Mobile-First) */}
