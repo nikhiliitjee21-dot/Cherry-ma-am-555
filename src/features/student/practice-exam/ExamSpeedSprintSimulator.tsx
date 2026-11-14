@@ -31,7 +31,7 @@ export const ExamSpeedSprintSimulator: React.FC<ExamSpeedSprintSimulatorProps> =
   onDiscussWithCherry,
   onEnterClassroom
 }) => {
-  const sprint = useSpeedSprintSimulator({ mediumOfLearning, isEnglish });
+  const sprint = useSpeedSprintSimulator({ mediumOfLearning, isEnglish, quizAttempts });
 
   return (
     <div className="space-y-6 animate-fade-in text-left">

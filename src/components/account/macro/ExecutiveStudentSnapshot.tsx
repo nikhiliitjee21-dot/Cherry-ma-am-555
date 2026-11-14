@@ -101,14 +101,26 @@ export const ExecutiveStudentSnapshot: React.FC<ExecutiveStudentSnapshotProps> =
           </p>
         </div>
 
-        {/* Unboxed Status Label */}
-        <div className="text-xs text-slate-500 font-medium">
-          <span>Status: </span>
-          <span className="font-semibold text-slate-800">
-            {examReadinessScore >= 80
-              ? (isEnglish ? "High-Score Track" : "टॉप-स्कोर ट्रैक")
-              : (isEnglish ? "Needs Consistent Practice" : "नियमित अभ्यास आवश्यक")}
-          </span>
+        {/* Status & Live Telemetry Badge */}
+        <div className="flex items-center gap-2 flex-wrap">
+          {dashboardStats.isRealTelemetry ? (
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              Live Telemetry • {dashboardStats.totalQuestionsAnalyzed || 0} Questions
+            </span>
+          ) : (
+            <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 shadow-2xs">
+              📊 Benchmark Estimate
+            </span>
+          )}
+          <div className="text-xs text-slate-500 font-medium">
+            <span>Status: </span>
+            <span className="font-semibold text-slate-800">
+              {examReadinessScore >= 80
+                ? (isEnglish ? "High-Score Track" : "टॉप-स्कोर ट्रैक")
+                : (isEnglish ? "Needs Consistent Practice" : "नियमित अभ्यास आवश्यक")}
+            </span>
+          </div>
         </div>
       </div>
 

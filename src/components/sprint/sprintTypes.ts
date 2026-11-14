@@ -92,4 +92,6 @@ export interface SprintStats {
   timeSavedSeconds: number;
   lightningCount: number;
   overtimeCount: number;
+  isRealTelemetry?: boolean;
+  totalAttempts?: number;
 }

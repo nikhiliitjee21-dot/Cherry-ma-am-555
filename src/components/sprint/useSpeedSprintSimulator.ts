@@ -9,8 +9,9 @@ import { EXAM_PACING_DATA, SEVEN_DAY_BOOSTER_PLAN } from "./sprintData";
 
 export function useSpeedSprintSimulator({
   mediumOfLearning,
-  isEnglish
-}: Pick<ExamSpeedSprintSimulatorProps, "mediumOfLearning" | "isEnglish">) {
+  isEnglish,
+  quizAttempts = []
+}: Pick<ExamSpeedSprintSimulatorProps, "mediumOfLearning" | "isEnglish" | "quizAttempts">) {
   const isEng = isEnglish ?? (mediumOfLearning === "English");
 
   // View mode: Live Sprint Arena vs 7-Day Score Booster
@@ -118,36 +119,75 @@ export function useSpeedSprintSimulator({
 
   // Aggregated Performance Statistics
   const sprintStats: SprintStats = useMemo(() => {
-    if (sprintLogs.length === 0) {
+    if (sprintLogs.length > 0) {
+      const totalAnswered = sprintLogs.length;
+      const correctCount = sprintLogs.filter((l) => l.isCorrect).length;
+      const accuracy = Math.round((correctCount / totalAnswered) * 100);
+      const totalTime = sprintLogs.reduce((acc, l) => acc + l.secondsTaken, 0);
+      const avgSeconds = Math.round(totalTime / totalAnswered);
+      const idealTotal = sprintLogs.reduce((acc, l) => acc + l.idealSeconds, 0);
+      const timeSavedSeconds = idealTotal - totalTime;
+      const lightningCount = sprintLogs.filter((l) => l.paceStatus === "lightning").length;
+      const overtimeCount = sprintLogs.filter((l) => l.paceStatus === "overtime").length;
+
       return {
-        totalAnswered: 0,
-        accuracy: 0,
-        avgSeconds: 0,
-        timeSavedSeconds: 0,
-        lightningCount: 0,
-        overtimeCount: 0
+        totalAnswered,
+        accuracy,
+        avgSeconds,
+        timeSavedSeconds,
+        lightningCount,
+        overtimeCount,
+        isRealTelemetry: true,
+        totalAttempts: sprintLogs.length,
       };
     }
 
-    const totalAnswered = sprintLogs.length;
-    const correctCount = sprintLogs.filter((l) => l.isCorrect).length;
-    const accuracy = Math.round((correctCount / totalAnswered) * 100);
-    const totalTime = sprintLogs.reduce((acc, l) => acc + l.secondsTaken, 0);
-    const avgSeconds = Math.round(totalTime / totalAnswered);
-    const idealTotal = sprintLogs.reduce((acc, l) => acc + l.idealSeconds, 0);
-    const timeSavedSeconds = idealTotal - totalTime;
-    const lightningCount = sprintLogs.filter((l) => l.paceStatus === "lightning").length;
-    const overtimeCount = sprintLogs.filter((l) => l.paceStatus === "overtime").length;
+    // Baseline from real quizAttempts if no active sprint sessions in current session
+    let totalQuestions = 0;
+    let correctQuestions = 0;
+    let totalTime = 0;
+    let totalIdealTime = 0;
+    let lightning = 0;
+    let overtime = 0;
+
+    quizAttempts.forEach((attempt) => {
+      if (Array.isArray(attempt.history)) {
+        attempt.history.forEach((h: any) => {
+          totalQuestions++;
+          if (h.isCorrect) correctQuestions++;
+          const tSpent = Number(h.timeSpentSeconds) || 45;
+          const tIdeal = Number(h.idealTimeSeconds) || 60;
+          totalTime += tSpent;
+          totalIdealTime += tIdeal;
+          if (tSpent <= tIdeal * 0.7) lightning++;
+          else if (tSpent > tIdeal) overtime++;
+        });
+      }
+    });
+
+    if (totalQuestions > 0) {
+      return {
+        totalAnswered: totalQuestions,
+        accuracy: Math.round((correctQuestions / totalQuestions) * 100),
+        avgSeconds: Math.round(totalTime / totalQuestions),
+        timeSavedSeconds: totalIdealTime - totalTime,
+        lightningCount: lightning,
+        overtimeCount: overtime,
+        isRealTelemetry: true,
+        totalAttempts: quizAttempts.length,
+      };
+    }
 
     return {
-      totalAnswered,
-      accuracy,
-      avgSeconds,
-      timeSavedSeconds,
-      lightningCount,
-      overtimeCount
+      totalAnswered: 0,
+      accuracy: 0,
+      avgSeconds: 0,
+      timeSavedSeconds: 0,
+      lightningCount: 0,
+      overtimeCount: 0,
+      isRealTelemetry: false,
     };
-  }, [sprintLogs]);
+  }, [sprintLogs, quizAttempts]);
 
   // Total Marks in 7-Day Plan
   const totalBoosterMarks = useMemo(() => {

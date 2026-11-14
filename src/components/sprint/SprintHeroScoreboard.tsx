@@ -32,6 +32,18 @@ export const SprintHeroScoreboard: React.FC<SprintHeroScoreboardProps> = ({
           <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
             Stopwatch Pacing Analytics
           </span>
+          {sprintStats.isRealTelemetry ? (
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {isEng
+                ? `Live Telemetry • ${sprintStats.totalAnswered} Questions`
+                : `लाइव टेलीमेट्री • ${sprintStats.totalAnswered} प्रश्न`}
+            </span>
+          ) : (
+            <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 shadow-2xs">
+              {isEng ? "📊 Benchmark Pacing" : "📊 मानक पेसिंग"}
+            </span>
+          )}
         </div>
 
         <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
