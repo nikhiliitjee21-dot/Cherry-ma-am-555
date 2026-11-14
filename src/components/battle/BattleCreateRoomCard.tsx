@@ -180,7 +180,7 @@ export const BattleCreateRoomCard: React.FC<BattleCreateRoomCardProps> = ({
                   : "border-[#EFF1F5] bg-[#F6F7FB] text-[#4A4E5A] hover:bg-white"
               }`}
             >
-              <Zap className="w-4 h-4 text-amber-500 shrink-0" />
+              <Zap className="w-4 h-4 text-[#796AEF] shrink-0" />
               <div>
                 <div className="text-[10.5px] font-bold">⚡ {t("playInstantly") || "Play Instantly"}</div>
                 <div className="text-[9px] text-[#4A4E5A]">{t("lobbyOpensNow") || "Lobby opens now"}</div>
@@ -231,15 +231,15 @@ export const BattleCreateRoomCard: React.FC<BattleCreateRoomCardProps> = ({
           type="button"
           onClick={onCreateRoom}
           disabled={isCreating}
-          className="w-full bg-[#796AEF] hover:bg-[#6858E0] text-white py-3 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-[0.99] group mt-1 disabled:opacity-50"
+          className="w-full bg-[#796AEF] hover:bg-[#6857DE] text-white py-3 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer active:scale-[0.99] group mt-1 disabled:opacity-50"
         >
           {isCreating ? (
             <span>{t("generatingRoomBtn") || "Generating Room & MCQs..."}</span>
           ) : (
             <>
-              <Swords className="w-4 h-4 text-amber-300 group-hover:rotate-12 transition-transform" />
+              <Swords className="w-4 h-4 text-white group-hover:rotate-12 transition-transform" />
               <span>{t("generateRoomBtn") || "Generate Room & Invite Code"}</span>
-              <ArrowRight className="w-4 h-4 text-amber-300 group-hover:translate-x-1 transition-transform" />
+              <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
             </>
           )}
         </button>

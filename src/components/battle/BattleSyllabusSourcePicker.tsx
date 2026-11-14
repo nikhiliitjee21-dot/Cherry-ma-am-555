@@ -76,7 +76,7 @@ export const BattleSyllabusSourcePicker: React.FC<BattleSyllabusSourcePickerProp
             isDragging
               ? "border-[#796AEF] bg-[#796AEF]/10 scale-[1.01]"
               : uploadedFile
-              ? "border-emerald-300 bg-emerald-50/50"
+              ? "border-[#796AEF]/40 bg-[#796AEF]/5"
               : "border-[#EFF1F5] bg-[#F6F7FB] hover:bg-white"
           }`}
         >
@@ -90,14 +90,14 @@ export const BattleSyllabusSourcePicker: React.FC<BattleSyllabusSourcePickerProp
           {uploadedFile ? (
             <div className="flex items-center justify-between gap-2 text-left">
               <div className="flex items-center gap-2 min-w-0">
-                <div className="p-2 rounded-xl bg-emerald-500 text-white shrink-0">
+                <div className="p-2 rounded-xl bg-[#796AEF] text-white shrink-0 shadow-2xs">
                   <CheckCircle2 className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="text-[11px] font-bold text-emerald-950 truncate">
+                  <div className="text-[11px] font-bold text-[#1E293B] truncate">
                     {uploadedFile.name}
                   </div>
-                  <div className="text-[9.5px] text-emerald-700 font-mono">
+                  <div className="text-[9.5px] text-[#796AEF] font-mono font-bold">
                     {(uploadedFile.size / (1024 * 1024)).toFixed(2)} MB • AI will extract questions from this file
                   </div>
                 </div>

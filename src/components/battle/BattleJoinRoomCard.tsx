@@ -22,7 +22,7 @@ export const BattleJoinRoomCard: React.FC<BattleJoinRoomCardProps> = ({
       <div className="bg-[#FFFFFF] rounded-3xl border border-[#EFF1F5] p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex items-center justify-between border-b border-[#EFF1F5] pb-3">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-2xl bg-amber-50 text-amber-700 border border-amber-100">
+            <div className="p-2 rounded-2xl bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20">
               <Radio className="w-4 h-4 font-black" />
             </div>
             <div>
@@ -34,7 +34,7 @@ export const BattleJoinRoomCard: React.FC<BattleJoinRoomCardProps> = ({
               </p>
             </div>
           </div>
-          <span className="text-[9px] font-mono font-bold bg-amber-500 text-white px-2 py-0.5 rounded-full">
+          <span className="text-[9px] font-mono font-bold bg-[#796AEF] text-white px-2 py-0.5 rounded-full">
             {t("playerModeBadge") || "Player Mode"}
           </span>
         </div>
@@ -60,7 +60,7 @@ export const BattleJoinRoomCard: React.FC<BattleJoinRoomCardProps> = ({
             type="button"
             onClick={onJoinRoom}
             disabled={isJoining}
-            className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white py-3 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-50"
+            className="w-full bg-[#796AEF] hover:bg-[#6857DE] text-white py-3 px-4 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer active:scale-[0.99] disabled:opacity-50"
           >
             {isJoining ? (
               <span className="flex items-center gap-2">
@@ -77,7 +77,7 @@ export const BattleJoinRoomCard: React.FC<BattleJoinRoomCardProps> = ({
 
           {/* Quick Friend Tip */}
           <div className="bg-[#F6F7FB] rounded-2xl p-3 border border-[#EFF1F5] flex items-start gap-2.5 text-[10.5px] text-[#4A4E5A]">
-            <Sparkles className="w-4 h-4 text-amber-500 shrink-0 mt-0.5" />
+            <Sparkles className="w-4 h-4 text-[#796AEF] shrink-0 mt-0.5" />
             <p className="leading-snug">
               Ask your friend or study group host for the 6-digit code. Both will see questions at the exact same time.
             </p>
@@ -86,10 +86,10 @@ export const BattleJoinRoomCard: React.FC<BattleJoinRoomCardProps> = ({
       </div>
 
       {/* Quick Stats / Info Widget */}
-      <div className="bg-gradient-to-r from-[#796AEF] via-[#6858E0] to-[#1E293B] text-white rounded-3xl p-4 border border-[#796AEF]/20 shadow-xs space-y-2 text-left">
+      <div className="bg-gradient-to-r from-[#796AEF] via-[#6857DE] to-[#1E1B4B] text-white rounded-3xl p-4 border border-[#796AEF]/20 shadow-xs space-y-2 text-left">
         <div className="flex items-center justify-between">
-          <span className="text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1">
-            <Trophy className="w-3.5 h-3.5" /> {t("battleArenaPerks") || "Battle Arena Perks"}
+          <span className="text-[10px] font-mono font-bold text-white uppercase tracking-wider flex items-center gap-1.5">
+            <Trophy className="w-3.5 h-3.5 text-amber-300" /> {t("battleArenaPerks") || "Battle Arena Perks"}
           </span>
           <span className="text-[9px] bg-white/10 px-2 py-0.5 rounded-full text-indigo-100">
             Peer Review
