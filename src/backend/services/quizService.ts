@@ -19,6 +19,8 @@ export interface GenerateQuizParams {
   sessionId?: string;
   uploadedMarkdown?: string;
   uploadedChapterName?: string;
+  trapBreakerConcepts?: string[];
+  trapTags?: string[];
 }
 
 export interface OptionDistractorLogic {
@@ -116,9 +118,18 @@ export async function generateDynamicQuiz(params: GenerateQuizParams): Promise<Q
     blackboardText = sessionState.activeSessionBackup.whiteboardNotes;
   }
 
+  const trapBreakerConcepts: string[] = Array.isArray(params.trapBreakerConcepts)
+    ? params.trapBreakerConcepts.filter(Boolean)
+    : [];
+  const trapTags: string[] = Array.isArray(params.trapTags)
+    ? params.trapTags.filter(Boolean)
+    : [];
+
   const chosenTopicsList: string[] = Array.isArray(selectedTopics) && selectedTopics.length > 0
     ? selectedTopics
-    : (activeTopicText ? [activeTopicText.split('\n')[0].replace(/#/g, '').trim()] : []);
+    : (trapBreakerConcepts.length > 0
+      ? trapBreakerConcepts
+      : (activeTopicText ? [activeTopicText.split('\n')[0].replace(/#/g, '').trim()] : []));
 
   let accumulatedBoardNotes = "";
   if (discussedContent && discussedContent.notesMap && typeof discussedContent.notesMap === "object") {
@@ -229,6 +240,19 @@ export async function generateDynamicQuiz(params: GenerateQuizParams): Promise<Q
     `   - "isCorrect": boolean (true for correctAnswer, false for wrong options)\n` +
     `   - "logic": If correct, explain why. If WRONG, explicitly explain the exact student misconception or mistake that leads a student to choose this option (e.g. "Student forgot negative sign in transposition", "Student used sin instead of cos", "Student forgot to invert reciprocal").\n`;
 
+  let trapBreakerInstruction = "";
+  if (trapBreakerConcepts.length > 0 || trapTags.length > 0) {
+    trapBreakerInstruction = `\n\n🎯 TARGETED TRAP-BREAKER & REMEDIAL MODE ACTIVATED:\n` +
+      `The student previously struggled with specific concepts and fell into common traps:\n` +
+      (trapBreakerConcepts.length > 0 ? `- Targeted Weak Concepts: ${trapBreakerConcepts.join(", ")}\n` : "") +
+      (trapTags.length > 0 ? `- Specific Trap Archetypes Encountered: ${trapTags.join(", ")}\n` : "") +
+      `Mandatory Requirements for Trap-Breaker Questions:\n` +
+      `1. Questions MUST directly diagnose whether the student STILL suffers from these specific conceptual misconceptions.\n` +
+      `2. Distractor options must specifically bait the student with the traps they previously fell into (${trapTags.join(", ") || "common student misconceptions"}).\n` +
+      `3. Explanations must clearly call out the trap, clarify the intuition, and show how to never get tricked again.\n`;
+  }
+
+  prompt += trapBreakerInstruction;
   prompt += sevenLayerPromptSpec;
 
   let questions: QuizQuestion[] = [];

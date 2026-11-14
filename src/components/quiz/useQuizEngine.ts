@@ -60,7 +60,11 @@ export function useQuizEngine(props: UseQuizEngineProps) {
     }
   }, [activeBattleRoom?.roomId, activeBattleRoom?.questions]);
 
-  const loadQuiz = async (chosenCount: number) => {
+  const loadQuiz = async (
+    chosenCount: number,
+    targetedConcepts?: string[],
+    trapTags?: string[]
+  ) => {
     setLoading(true);
     setAnswersHistory([]);
     setDbStatus("idle");
@@ -105,7 +109,9 @@ export function useQuizEngine(props: UseQuizEngineProps) {
           difficulty,
           sessionId,
           uploadedMarkdown,
-          uploadedChapterName
+          uploadedChapterName,
+          trapBreakerConcepts: targetedConcepts || [],
+          trapTags: trapTags || []
         })
       });
       clearTimeout(timeoutId);
@@ -124,8 +130,11 @@ export function useQuizEngine(props: UseQuizEngineProps) {
         setQuestions(enriched);
         setQuizSource(data.source);
         setDocName(data.documentName || uploadedChapterName || "");
+        const isTrapBreaker = (targetedConcepts && targetedConcepts.length > 0) || (trapTags && trapTags.length > 0);
         onToast(
-          data.source === "document" || uploadedChapterName
+          isTrapBreaker
+            ? `Generated Trap-Breaker Quiz (${chosenCount} Qs) targeting ${targetedConcepts?.slice(0, 2).join(", ") || 'weak areas'}! 🎯🧠`
+            : data.source === "document" || uploadedChapterName
             ? `Generated quiz (${chosenCount} Qs) grounded in "${data.documentName || uploadedChapterName || 'uploaded notes'}"! 📖✨`
             : data.source === "present_topic"
             ? `Generated Live Quiz (${chosenCount} Qs) from selected chalkboard topics! ⚡📝`

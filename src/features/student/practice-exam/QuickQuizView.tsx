@@ -196,7 +196,9 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
       if (payload.autoStart) {
         setIsConfiguring(false);
         setIsWeakSyncedToPlan(false);
-        loadQuiz(numQuestions);
+        const targeted = payload.topic ? [payload.topic] : [];
+        const traps = payload.trapTag ? [payload.trapTag] : [];
+        loadQuiz(numQuestions, targeted, traps);
       }
     };
 
@@ -307,9 +309,11 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
       return;
     }
     setIsWeakSyncedToPlan(false);
-    const weakConcepts = Array.from(new Set(weakItems.map(w => w.conceptTested).filter(Boolean)));
-    onToast(`Starting 5-Question Trap-Breaker Re-Test for: ${weakConcepts.slice(0, 2).join(", ")}! ⚡🎯`, "success");
-    await loadQuiz(Math.min(5, Math.max(3, weakItems.length)));
+    const weakConcepts = Array.from(new Set(weakItems.map(w => w.conceptTested).filter(Boolean))) as string[];
+    const traps = Array.from(new Set(weakItems.map(w => w.trapTag).filter(Boolean))) as string[];
+    const count = Math.min(5, Math.max(3, weakItems.length));
+    onToast(`Starting ${count}-Question Trap-Breaker Re-Test for: ${weakConcepts.slice(0, 2).join(", ")}! ⚡🎯`, "success");
+    await loadQuiz(count, weakConcepts, traps);
   };
 
   const handleAskCherryQuestion = (q: any, idx: number) => {
