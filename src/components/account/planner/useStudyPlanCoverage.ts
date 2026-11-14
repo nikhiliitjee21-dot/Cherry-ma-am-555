@@ -557,6 +557,7 @@ export function useStudyPlanCoverage({
   // 4. Action Handlers for Student Custom Tasks & AI Adoption
   const addCustomTask = useCallback(
     (taskData: {
+      subject?: string;
       chapter: string;
       topic: string;
       targetDay: number;
@@ -566,9 +567,10 @@ export function useStudyPlanCoverage({
       formula?: string;
       contextPayload?: any;
     }) => {
+      const taskSubject = taskData.subject || subject;
       const newTask: StudentCustomTask = {
         id: `custom-task-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
-        subject,
+        subject: taskSubject,
         chapter: taskData.chapter,
         topic: taskData.topic,
         targetDay: taskData.targetDay,
@@ -585,6 +587,15 @@ export function useStudyPlanCoverage({
       setCustomTasks((prev) => {
         const updated = [newTask, ...prev];
         saveStudentCustomTasks(subject, numericGrade, updated);
+        // If subject differs from active workspace, also cross-persist into that subject's store
+        if (taskSubject && taskSubject.trim().toLowerCase() !== subject.trim().toLowerCase()) {
+          try {
+            const foreignExisting = loadStudentCustomTasks(taskSubject, numericGrade);
+            if (!foreignExisting.some((t) => t.id === newTask.id)) {
+              saveStudentCustomTasks(taskSubject, numericGrade, [newTask, ...foreignExisting]);
+            }
+          } catch (_) {}
+        }
         return updated;
       });
       return newTask;
