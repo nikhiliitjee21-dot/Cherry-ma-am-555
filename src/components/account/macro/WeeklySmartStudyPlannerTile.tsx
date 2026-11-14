@@ -4,7 +4,7 @@
  * Fully Modular and Touch-Ergonomic (< 200 LOC).
  */
 import React, { useState, useMemo } from "react";
-import { Sparkles, Lightbulb } from "lucide-react";
+import { Sparkles, Lightbulb, Plus, Trash2, Check, Target } from "lucide-react";
 import { getStudyDaysPlan } from "./plannerData";
 import { PlannerDaySelector } from "../planner/PlannerDaySelector";
 import { PlannerTaskItem } from "../planner/PlannerTaskItem";
@@ -13,6 +13,7 @@ import {
   loadPlannerTasks,
   savePlannerTasks,
 } from "../planner/plannerUtils";
+import { StudentCustomTask } from "../planner/plannerCoverageTypes";
 
 export interface WeeklySmartStudyPlannerTileProps {
   subject: string;
@@ -27,7 +28,12 @@ export interface WeeklySmartStudyPlannerTileProps {
   completedTasksMap?: Record<string, boolean>;
   onToggleTask?: (taskId: string) => void;
   hideHeader?: boolean;
+  customTasks?: StudentCustomTask[];
+  onToggleCustomTask?: (taskId: string) => void;
+  onRemoveCustomTask?: (taskId: string) => void;
+  onOpenAddGoalModal?: () => void;
 }
+
 
 export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTileProps> = ({
   subject,
@@ -42,6 +48,10 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
   completedTasksMap,
   onToggleTask,
   hideHeader = false,
+  customTasks = [],
+  onToggleCustomTask,
+  onRemoveCustomTask,
+  onOpenAddGoalModal,
 }) => {
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
   const [internalDayIndex, setInternalDayIndex] = useState<number>(todayIdx);
@@ -51,6 +61,12 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
 
   const activeDayIndex = controlledActiveDay !== undefined ? controlledActiveDay : internalDayIndex;
   const completedTasks = completedTasksMap || internalCompletedTasks;
+
+  const customTasksForDay = useMemo(
+    () => (customTasks || []).filter((t) => t.targetDay === activeDayIndex),
+    [customTasks, activeDayIndex]
+  );
+
 
   const handleSelectDay = (idx: number) => {
     if (onSelectDay) {
@@ -213,6 +229,124 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
             />
           ))}
         </div>
+
+        {/* Student Custom Goals Section */}
+        {customTasksForDay.length > 0 && (
+          <div className="space-y-2 pt-2 border-t border-slate-200/60">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <Target className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{isEnglish ? "My Custom Goals for Today" : "आज के मेरे व्यक्तिगत लक्ष्य"}</span>
+              </span>
+              <span className="text-[10px] font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/80">
+                {customTasksForDay.filter((t) => t.isDone).length} / {customTasksForDay.length} {isEnglish ? "done" : "पूर्ण"}
+              </span>
+            </div>
+
+            <div className="space-y-2">
+              {customTasksForDay.map((ct) => (
+                <div
+                  key={ct.id}
+                  onClick={() => onToggleCustomTask && onToggleCustomTask(ct.id)}
+                  className={`p-3 rounded-xl border transition-all flex items-center justify-between gap-2.5 cursor-pointer shadow-2xs ${
+                    ct.isDone
+                      ? "bg-emerald-50/70 border-emerald-200 text-emerald-950"
+                      : "bg-white border-slate-200/90 hover:border-emerald-300 text-slate-900"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (onToggleCustomTask) onToggleCustomTask(ct.id);
+                      }}
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center transition-all shrink-0 cursor-pointer ${
+                        ct.isDone
+                          ? "bg-[#067A5B] text-white"
+                          : "border-2 border-slate-300 bg-white hover:border-[#067A5B]"
+                      }`}
+                    >
+                      {ct.isDone && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+                    </button>
+
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-indigo-50 text-[#796AEF] border border-indigo-100">
+                          {ct.goalType}
+                        </span>
+                        <span className="text-[10px] font-mono text-slate-500 font-semibold truncate">
+                          • {ct.chapter}
+                        </span>
+                      </div>
+                      <h6
+                        className={`text-xs font-bold leading-snug truncate ${
+                          ct.isDone ? "line-through text-emerald-800/70" : "text-slate-800"
+                        }`}
+                      >
+                        {ct.topic}
+                      </h6>
+                      {ct.notes && (
+                        <p className="text-[10.5px] text-slate-500 truncate font-sans">
+                          {ct.notes}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1 shrink-0">
+                    {onDiscussWithCherry && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onDiscussWithCherry({
+                            topic: ct.topic,
+                            subject: ct.subject,
+                            question: `Cherry Ma'am, please explain "${ct.topic}" from ${ct.chapter} on the chalkboard for my daily study plan.`,
+                            hint: ct.notes,
+                          });
+                        }}
+                        className="p-1.5 text-xs text-indigo-600 hover:bg-indigo-50 rounded-lg transition-colors cursor-pointer"
+                        title={isEnglish ? "Ask Cherry Ma'am on Chalkboard" : "ब्लैकबोर्ड पर मैम से समझें"}
+                      >
+                        <Sparkles className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+
+                    {onRemoveCustomTask && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onRemoveCustomTask(ct.id);
+                        }}
+                        className="p-1.5 text-xs text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer"
+                        title={isEnglish ? "Delete Goal" : "हटाएं"}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Add Goal CTA Button */}
+        {onOpenAddGoalModal && (
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={onOpenAddGoalModal}
+              className="w-full py-2.5 px-3 rounded-xl border border-dashed border-emerald-300 hover:border-emerald-500 bg-emerald-50/40 hover:bg-emerald-50 text-[#067A5B] text-xs font-bold font-mono transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.99] shadow-2xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>{isEnglish ? "+ Add Custom Goal for this Day" : "+ इस दिन के लिए नया लक्ष्य जोड़ें"}</span>
+            </button>
+          </div>
+        )}
 
         {/* Socratic Study Advice & Strategy */}
         <div className="pt-2 flex items-start gap-2.5 text-slate-600 text-[11px] font-medium leading-relaxed bg-white/80 border border-slate-200/80 rounded-2xl p-3 shadow-2xs">

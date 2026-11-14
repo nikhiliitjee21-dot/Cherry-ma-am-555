@@ -4,7 +4,7 @@
  * Features Motivational HUD, active streak tracking, touch ergonomics, and safe mobile padding.
  */
 import React, { useState, useMemo, useEffect } from "react";
-import { Calendar, Sparkles, BookOpen } from "lucide-react";
+import { Calendar, Sparkles, BookOpen, Plus } from "lucide-react";
 import { WeeklySmartStudyPlannerTile } from "./macro/WeeklySmartStudyPlannerTile";
 import { PlannerMotivationalHud } from "./planner/PlannerMotivationalHud";
 import {
@@ -22,6 +22,8 @@ import {
 import { getStudyDaysPlan } from "./macro/plannerData";
 import { useStudyPlanCoverage } from "./planner/useStudyPlanCoverage";
 import { SyllabusCoverageDashboard } from "./planner/SyllabusCoverageDashboard";
+import { AddCustomGoalModal } from "./planner/AddCustomGoalModal";
+
 
 export interface StudyPlannerWorkspaceViewProps {
   subject: string;
@@ -78,7 +80,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
 
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(todayIdx);
-
+  const [isAddGoalModalOpen, setIsAddGoalModalOpen] = useState<boolean>(false);
 
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>(() =>
     loadPlannerTasks(subject)
@@ -181,17 +183,28 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
             </p>
           </div>
 
-          {/* Quick Classroom Reconnect CTA */}
-          {onEnterClassroom && (
+          {/* Quick Action CTAs */}
+          <div className="flex items-center gap-2 flex-wrap self-start sm:self-auto shrink-0">
             <button
               type="button"
-              onClick={onEnterClassroom}
-              className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] bg-[#067A5B] hover:bg-[#056E52] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer self-start sm:self-auto shrink-0"
+              onClick={() => setIsAddGoalModalOpen(true)}
+              className="inline-flex items-center justify-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[44px] bg-emerald-50 hover:bg-emerald-100 text-[#067A5B] border border-emerald-300 text-xs font-bold font-mono rounded-xl shadow-2xs transition-all cursor-pointer active:scale-95"
             >
-              <BookOpen className="w-4 h-4" />
-              <span>{isEnglish ? "Open Classroom" : "क्लासरूम खोलें"}</span>
+              <Plus className="w-3.5 h-3.5" />
+              <span>{isEnglish ? "+ Custom Goal" : "+ नया लक्ष्य"}</span>
             </button>
-          )}
+
+            {onEnterClassroom && (
+              <button
+                type="button"
+                onClick={onEnterClassroom}
+                className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 min-h-[44px] bg-[#067A5B] hover:bg-[#056E52] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer"
+              >
+                <BookOpen className="w-4 h-4" />
+                <span>{isEnglish ? "Open Classroom" : "क्लासरूम खोलें"}</span>
+              </button>
+            )}
+          </div>
         </div>
       </div>
 
@@ -231,9 +244,26 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         completedTasksMap={completedTasks}
         onToggleTask={handleToggleTask}
         hideHeader={true}
+        customTasks={customTasks}
+        onToggleCustomTask={toggleCustomTask}
+        onRemoveCustomTask={removeCustomTask}
+        onOpenAddGoalModal={() => setIsAddGoalModalOpen(true)}
+      />
+
+      {/* 4. Student Custom Goal Creator Modal */}
+      <AddCustomGoalModal
+        isOpen={isAddGoalModalOpen}
+        onClose={() => setIsAddGoalModalOpen(false)}
+        subject={subject}
+        defaultDayIndex={activeDayIndex}
+        isEnglish={isEnglish}
+        onAddGoal={(goal) => {
+          addCustomTask(goal);
+        }}
       />
     </div>
   );
 };
+
 
 export default StudyPlannerWorkspaceView;
