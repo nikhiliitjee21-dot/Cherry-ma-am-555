@@ -4,7 +4,7 @@
  * Features Motivational HUD, active streak tracking, touch ergonomics, and safe mobile padding.
  */
 import React, { useState, useMemo, useEffect } from "react";
-import { Calendar, Sparkles, BookOpen, Plus } from "lucide-react";
+import { Calendar, Sparkles, BookOpen, Plus, BarChart3, Brain, ArrowRight } from "lucide-react";
 import { WeeklySmartStudyPlannerTile } from "./macro/WeeklySmartStudyPlannerTile";
 import { PlannerMotivationalHud } from "./planner/PlannerMotivationalHud";
 import {
@@ -83,6 +83,7 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(todayIdx);
   const [isAddGoalModalOpen, setIsAddGoalModalOpen] = useState<boolean>(false);
+  const [plannerSubTab, setPlannerSubTab] = useState<"timetable" | "ai_insights" | "syllabus">("timetable");
 
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>(() =>
     loadPlannerTasks(subject)
@@ -222,47 +223,180 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         subject={subject}
       />
 
-      {/* 2.5 Syllabus Mastery & Coverage Matrix (4-Bucket Status Overview) */}
-      <SyllabusCoverageDashboard
-        coverageSummary={coverageSummary}
-        subject={subject}
-        isEnglish={isEnglish}
-        onDiscussWithCherry={onDiscussWithCherry}
-        onEnterClassroom={onEnterClassroom}
-        onOpenSpeedSprint={onOpenSpeedSprint}
-      />
+      {/* 2.3 Mobile-First Smart Viewport Segmented Control */}
+      <div className="bg-slate-100/90 p-1 sm:p-1.5 rounded-2xl border border-slate-200/90 flex items-center gap-1">
+        <button
+          type="button"
+          onClick={() => setPlannerSubTab("timetable")}
+          className={`flex-1 min-h-[44px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            plannerSubTab === "timetable"
+              ? "bg-white text-slate-900 shadow-xs border border-slate-200/60 font-extrabold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+          }`}
+        >
+          <Calendar className={`w-4 h-4 shrink-0 ${plannerSubTab === "timetable" ? "text-emerald-600" : "text-slate-500"}`} />
+          <span className="truncate">{isEnglish ? "7-Day Timetable" : "7-दिन टाइमटेबल"}</span>
+        </button>
 
-      {/* 2.7 AI Smart Recommendations Feed (Synthesized from Solo Quiz Telemetry & Spaced Retention) */}
-      <AiRecommendationsFeed
-        aiRecommendations={aiRecommendations}
-        customTasks={customTasks}
-        onAdopt={adoptAiRecommendation}
-        onDiscussWithCherry={onDiscussWithCherry}
-        onOpenSpeedSprint={onOpenSpeedSprint}
-        onEnterClassroom={onEnterClassroom}
-        activeDayIndex={activeDayIndex}
-        isEnglish={isEnglish}
-      />
+        <button
+          type="button"
+          onClick={() => setPlannerSubTab("ai_insights")}
+          className={`flex-1 min-h-[44px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer relative ${
+            plannerSubTab === "ai_insights"
+              ? "bg-white text-slate-900 shadow-xs border border-slate-200/60 font-extrabold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+          }`}
+        >
+          <Brain className={`w-4 h-4 shrink-0 ${plannerSubTab === "ai_insights" ? "text-emerald-600" : "text-slate-500"}`} />
+          <span className="truncate">{isEnglish ? "AI Diagnostics" : "AI सुझाव"}</span>
+          {aiRecommendations.length > 0 && (
+            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black rounded-full bg-emerald-600 text-white leading-none shrink-0">
+              {aiRecommendations.length}
+            </span>
+          )}
+        </button>
 
-      {/* 3. Interactive Weekly 7-Day Study Planner Tile (Clean & Mobile-First) */}
-      <WeeklySmartStudyPlannerTile
-        subject={subject}
-        isEnglish={isEnglish}
-        lowestMetric={lowestMetric}
-        onEnterClassroom={onEnterClassroom}
-        onDiscussWithCherry={onDiscussWithCherry}
-        onOpenKiaraVoice={onOpenKiaraVoice}
-        onOpenSpeedSprint={onOpenSpeedSprint}
-        controlledActiveDay={activeDayIndex}
-        onSelectDay={setActiveDayIndex}
-        completedTasksMap={completedTasks}
-        onToggleTask={handleToggleTask}
-        hideHeader={true}
-        customTasks={customTasks}
-        onToggleCustomTask={toggleCustomTask}
-        onRemoveCustomTask={removeCustomTask}
-        onOpenAddGoalModal={() => setIsAddGoalModalOpen(true)}
-      />
+        <button
+          type="button"
+          onClick={() => setPlannerSubTab("syllabus")}
+          className={`flex-1 min-h-[44px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+            plannerSubTab === "syllabus"
+              ? "bg-white text-slate-900 shadow-xs border border-slate-200/60 font-extrabold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+          }`}
+        >
+          <BarChart3 className={`w-4 h-4 shrink-0 ${plannerSubTab === "syllabus" ? "text-emerald-600" : "text-slate-500"}`} />
+          <span className="truncate">{isEnglish ? "Syllabus Matrix" : "पाठ्यक्रम स्थिति"}</span>
+          <span className="hidden sm:inline-flex text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
+            {coverageSummary.masteryPercent}%
+          </span>
+        </button>
+      </div>
+
+      {/* 3. Tab Content Viewport */}
+      {plannerSubTab === "timetable" && (
+        <div className="space-y-4">
+          {aiRecommendations.length > 0 && (
+            <div className="bg-gradient-to-r from-emerald-500/10 via-teal-500/5 to-transparent border border-emerald-200/80 rounded-xl p-3 flex items-center justify-between gap-3 shadow-2xs">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-2xs">
+                  <Brain className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-900 truncate">
+                    {isEnglish
+                      ? `${aiRecommendations.length} AI Diagnostic Action${aiRecommendations.length > 1 ? "s" : ""} Available`
+                      : `${aiRecommendations.length} AI उपचारात्मक सुझाव उपलब्ध हैं`}
+                  </p>
+                  <p className="text-[11px] text-slate-600 truncate">
+                    {isEnglish
+                      ? "Targeted study tasks recommended from your quiz & retention telemetry."
+                      : "क्विज़ व मेमोरी परफॉर्मेंस के आधार पर सुझाई गई गतिविधियाँ।"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setPlannerSubTab("ai_insights")}
+                className="shrink-0 min-h-[38px] px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-300 text-xs font-bold rounded-lg flex items-center gap-1 shadow-2xs transition-all cursor-pointer active:scale-95"
+              >
+                <span>{isEnglish ? "Review" : "देखें"}</span>
+                <ArrowRight className="w-3.5 h-3.5 text-emerald-700" />
+              </button>
+            </div>
+          )}
+
+          {/* Interactive Weekly 7-Day Study Planner Tile (Clean & Mobile-First) */}
+          <WeeklySmartStudyPlannerTile
+            subject={subject}
+            isEnglish={isEnglish}
+            lowestMetric={lowestMetric}
+            onEnterClassroom={onEnterClassroom}
+            onDiscussWithCherry={onDiscussWithCherry}
+            onOpenKiaraVoice={onOpenKiaraVoice}
+            onOpenSpeedSprint={onOpenSpeedSprint}
+            controlledActiveDay={activeDayIndex}
+            onSelectDay={setActiveDayIndex}
+            completedTasksMap={completedTasks}
+            onToggleTask={handleToggleTask}
+            hideHeader={true}
+            customTasks={customTasks}
+            onToggleCustomTask={toggleCustomTask}
+            onRemoveCustomTask={removeCustomTask}
+            onOpenAddGoalModal={() => setIsAddGoalModalOpen(true)}
+          />
+        </div>
+      )}
+
+      {plannerSubTab === "ai_insights" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <Brain className="w-4 h-4 text-emerald-600" />
+                <span>{isEnglish ? "Diagnostic Recommendations" : "AI उपचारात्मक अध्ययन सुझाव"}</span>
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                {isEnglish
+                  ? "Generated from your recent solo quiz radar, accuracy telemetry, and retention curves."
+                  : "आपके क्विज़ और स्मरण शक्ति डेटा से तैयार किए गए व्यक्तिगत सुझाव।"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPlannerSubTab("timetable")}
+              className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer flex items-center gap-1 shrink-0"
+            >
+              <span>{isEnglish ? "Back to Timetable" : "टाइमटेबल पर लौटें"}</span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+          <AiRecommendationsFeed
+            aiRecommendations={aiRecommendations}
+            customTasks={customTasks}
+            onAdopt={adoptAiRecommendation}
+            onDiscussWithCherry={onDiscussWithCherry}
+            onOpenSpeedSprint={onOpenSpeedSprint}
+            onEnterClassroom={onEnterClassroom}
+            activeDayIndex={activeDayIndex}
+            isEnglish={isEnglish}
+          />
+        </div>
+      )}
+
+      {plannerSubTab === "syllabus" && (
+        <div className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <div>
+              <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
+                <BarChart3 className="w-4 h-4 text-emerald-600" />
+                <span>{isEnglish ? "Syllabus Coverage & Mastery Matrix" : "पाठ्यक्रम कवरेज एवं महारत मैट्रिक्स"}</span>
+              </h3>
+              <p className="text-[11px] text-slate-500">
+                {isEnglish
+                  ? "Real-time 4-bucket breakdown across all chapters and topics."
+                  : "सभी अध्यायों और टॉपिकों का 4-श्रेणी विश्लेषण।"}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setPlannerSubTab("timetable")}
+              className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer flex items-center gap-1 shrink-0"
+            >
+              <span>{isEnglish ? "Back to Timetable" : "टाइमटेबल पर लौटें"}</span>
+              <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+          <SyllabusCoverageDashboard
+            coverageSummary={coverageSummary}
+            subject={subject}
+            isEnglish={isEnglish}
+            onDiscussWithCherry={onDiscussWithCherry}
+            onEnterClassroom={onEnterClassroom}
+            onOpenSpeedSprint={onOpenSpeedSprint}
+          />
+        </div>
+      )}
 
       {/* 4. Student Custom Goal Creator Modal */}
       <AddCustomGoalModal
