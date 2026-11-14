@@ -35,9 +35,17 @@ export const EbbinghausCurveVisualizer: React.FC<EbbinghausCurveVisualizerProps>
               : "बिना रिवीज़न 7 दिनों में 70% तक विस्मृति हो जाती है। समय पर 3-मिनट फ्लैशकार्ड रिवीज़न से याददाश्त 100% पर रीसेट हो जाती है।"}
           </p>
         </div>
-        <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shrink-0 self-start sm:self-auto shadow-2xs">
-          🧠 Leitner Spacing Active
-        </span>
+        <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
+          {retentionEngineData.isRealTelemetry && (
+            <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80 flex items-center gap-1.5 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span>Live Solo Quiz Telemetry</span>
+            </span>
+          )}
+          <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shadow-2xs">
+            🧠 Leitner Spacing Active
+          </span>
+        </div>
       </div>
 
       {/* SVG Interactive Forgetting Curve Comparison Graphic */}

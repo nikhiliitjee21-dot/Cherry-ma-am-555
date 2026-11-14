@@ -3,7 +3,7 @@
  * Spaced Repetition engine hero banner with Leitner algorithm indicators and 4 summary metrics.
  */
 import React from "react";
-import { Brain } from "lucide-react";
+import { Brain, Activity } from "lucide-react";
 import { RetentionEngineData } from "./retentionTypes";
 
 interface RetentionHeroHeaderProps {
@@ -21,16 +21,35 @@ export const RetentionHeroHeader: React.FC<RetentionHeroHeaderProps> = ({
     <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 text-slate-900 shadow-xs relative overflow-hidden space-y-4 text-left">
       {/* Top Info Header - Unboxed Typographic Hierarchy */}
       <div className="space-y-1">
-        <div className="flex items-center gap-2 flex-wrap text-xs text-slate-500 font-medium">
-          <span className="flex items-center gap-1.5 font-bold text-[#796AEF]">
-            <Brain className="w-3.5 h-3.5" />
-            <span>Spaced Repetition Engine</span>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>Ebbinghaus Curve R = e^(-t/S)</span>
-          <span aria-hidden="true">·</span>
-          <span>5-Interval Schedule</span>
+        <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-slate-500 font-medium">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="flex items-center gap-1.5 font-bold text-[#796AEF]">
+              <Brain className="w-3.5 h-3.5" />
+              <span>Spaced Repetition Engine</span>
+            </span>
+            <span aria-hidden="true">·</span>
+            <span>Ebbinghaus Curve R = e^(-t/S)</span>
+            <span aria-hidden="true">·</span>
+            <span>5-Interval Schedule</span>
+          </div>
+
+          {retentionEngineData.isRealTelemetry ? (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/80 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <Activity className="w-3 h-3 text-emerald-600" />
+              <span>
+                {isEnglish
+                  ? `Live Telemetry • ${retentionEngineData.trackedQuestionsCount || 0} Questions Tracked`
+                  : `लाइव टेलीमेट्री • ${retentionEngineData.trackedQuestionsCount || 0} प्रश्न ट्रैक किए गए`}
+              </span>
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-medium bg-slate-100 text-slate-600 border border-slate-200">
+              <span>{isEnglish ? "Curriculum Baseline Mode" : "पाठ्यक्रम बेसलाइन मोड"}</span>
+            </span>
+          )}
         </div>
+
         <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight font-sans">
           {studentName
             ? `${studentName}'s Memory Decay & Revision Radar`

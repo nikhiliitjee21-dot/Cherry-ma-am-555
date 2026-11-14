@@ -45,15 +45,21 @@ export const RetentionCardItem: React.FC<RetentionCardItemProps> = ({
       }`}
     >
       {/* Header */}
-      <div className="space-y-1">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 min-w-0">
+      <div className="space-y-1.5">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
             <span className="text-[10px] font-mono font-black uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200/70 shrink-0">
               {item.subject}
             </span>
             <span className="text-[10.5px] font-mono text-slate-500 font-bold truncate">
               • {item.chapter}
             </span>
+            {item.isTelemetryCard && (
+              <span className="text-[9.5px] font-mono font-bold bg-indigo-50 text-[#796AEF] border border-indigo-200/80 px-1.5 py-0.5 rounded flex items-center gap-1 shrink-0">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#796AEF] animate-pulse" />
+                <span>Quiz Telemetry</span>
+              </span>
+            )}
           </div>
 
           {/* Urgency Badge */}
@@ -73,6 +79,12 @@ export const RetentionCardItem: React.FC<RetentionCardItemProps> = ({
         <h5 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight leading-snug">
           {item.topicName}
         </h5>
+
+        {item.trapTag && (
+          <div className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-700 bg-amber-50/90 border border-amber-200/80 px-2 py-0.5 rounded-md">
+            <span>⚠️ Trap: {item.trapTag}</span>
+          </div>
+        )}
       </div>
 
       {/* Retention Meter & Spaced Intervals */}
