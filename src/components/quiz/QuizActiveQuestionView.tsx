@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { BattleRoomData } from "../../services/battleRoomService";
 import { QuizQuestion, RankedBattleParticipant } from "./quizTypes";
+import { QuizTaskContext } from "./QuizResultView";
 import { auth } from "../../lib/firebase";
 
 interface QuizActiveQuestionViewProps {
@@ -45,6 +46,7 @@ interface QuizActiveQuestionViewProps {
   setConfidence?: (c: "sure" | "guess") => void;
   numericalAnswer?: string;
   setNumericalAnswer?: (val: string) => void;
+  activeTaskContext?: QuizTaskContext | null;
 }
 
 export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
@@ -64,6 +66,7 @@ export const QuizActiveQuestionView: React.FC<QuizActiveQuestionViewProps> = ({
   setConfidence,
   numericalAnswer = "",
   setNumericalAnswer,
+  activeTaskContext,
 }) => {
   const idealTime =
     currentQuestion.idealTimeSeconds ||

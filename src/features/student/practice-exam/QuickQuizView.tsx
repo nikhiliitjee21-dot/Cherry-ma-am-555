@@ -441,6 +441,7 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             setConfidence={setConfidence}
             numericalAnswer={numericalAnswer}
             setNumericalAnswer={setNumericalAnswer}
+            activeTaskContext={activeTaskContext}
           />
         ) : (
           <QuizResultView
