@@ -42,36 +42,36 @@ export const QuizSubjectSelector: React.FC<QuizSubjectSelectorProps> = ({
   return (
     <div className="space-y-3.5 text-left select-none">
       {/* 1. Step Header & Context Card */}
-      <div className="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-2">
+      <div className="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200/80 shadow-2xs space-y-1.5 sm:space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#796AEF] shrink-0">
-              <Sparkles className="w-4 h-4 text-[#796AEF]" />
+          <div className="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-[#796AEF] shrink-0">
+              <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#796AEF]" />
             </div>
             <div className="min-w-0">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#796AEF] block">
                 Step 1 of 3 · Subject Choice
               </span>
-              <h4 className="text-sm font-bold text-slate-900 tracking-tight truncate">
+              <h4 className="text-xs sm:text-sm font-extrabold text-slate-900 tracking-tight truncate">
                 Select Your Target Subject
               </h4>
             </div>
           </div>
 
           {/* Grade Badge */}
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 text-[11px] font-bold shrink-0">
+          <div className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-700 text-[10.5px] sm:text-[11px] font-bold shrink-0">
             <GraduationCap className="w-3.5 h-3.5 text-[#796AEF]" />
             <span>{grade || "Class 10"}</span>
           </div>
         </div>
 
-        <p className="text-xs text-slate-500 font-medium leading-relaxed">
+        <p className="text-[11px] sm:text-xs text-slate-500 font-medium leading-relaxed">
           Choose which subject syllabus you want to test. In Step 2, you can select specific topics or formulas.
         </p>
       </div>
 
       {/* 2. Interactive Subject Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-2.5">
         {SUBJECT_LIST.map((subj) => {
           const isSelected = selectedSubject.toLowerCase() === subj.name.toLowerCase();
 
@@ -82,16 +82,16 @@ export const QuizSubjectSelector: React.FC<QuizSubjectSelectorProps> = ({
               onClick={() => {
                 setSelectedSubject(subj.name);
               }}
-              className={`min-h-[64px] p-3.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer active:scale-[0.99] flex items-center justify-between gap-3 ${
+              className={`min-h-[60px] sm:min-h-[64px] p-3 sm:p-3.5 rounded-2xl border text-left transition-all duration-150 cursor-pointer active:scale-[0.98] flex items-center justify-between gap-2.5 sm:gap-3 ${
                 isSelected
                   ? "border-[#796AEF] bg-indigo-50/70 shadow-xs ring-1 ring-[#796AEF]/30"
-                  : "border-slate-200/80 bg-white hover:bg-slate-50/80 text-slate-800"
+                  : "border-slate-200/80 bg-white hover:bg-slate-50/80 text-slate-800 shadow-2xs"
               }`}
             >
-              <div className="flex items-center gap-3 min-w-0">
+              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
                 {/* Icon Container */}
                 <div
-                  className={`w-10 h-10 rounded-xl flex items-center justify-center text-lg shrink-0 transition-colors ${
+                  className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-base sm:text-lg shrink-0 transition-colors ${
                     isSelected ? "bg-white shadow-xs" : "bg-slate-100"
                   }`}
                 >
@@ -100,15 +100,15 @@ export const QuizSubjectSelector: React.FC<QuizSubjectSelectorProps> = ({
 
                 {/* Subject Details */}
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5">
-                    <h5 className={`text-xs sm:text-[13px] font-bold truncate ${isSelected ? "text-[#796AEF]" : "text-slate-900"}`}>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h5 className={`text-xs sm:text-[13.5px] font-extrabold truncate ${isSelected ? "text-[#796AEF]" : "text-slate-900"}`}>
                       {subj.name}
                     </h5>
-                    <span className="text-[9.5px] font-mono font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">
+                    <span className="text-[9px] sm:text-[9.5px] font-mono font-semibold text-slate-400 bg-slate-100 px-1.5 py-0.2 rounded">
                       {subj.tag}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-500 font-medium truncate mt-0.5">
+                  <p className="text-[10.5px] sm:text-[11px] text-slate-500 font-medium truncate mt-0.5">
                     {subj.desc}
                   </p>
                 </div>
@@ -128,9 +128,9 @@ export const QuizSubjectSelector: React.FC<QuizSubjectSelectorProps> = ({
       </div>
 
       {/* 3. Syllabus Status Summary */}
-      <div className="bg-slate-50 border border-slate-200/70 rounded-xl px-3.5 py-2 flex items-center justify-between text-[11px] font-mono text-slate-600">
-        <span>Selected Subject: <strong className="text-[#796AEF]">{selectedSubject}</strong></span>
-        <span>{totalTopics} Syllabus Topics Available</span>
+      <div className="bg-slate-50 border border-slate-200/70 rounded-xl px-3 py-2 flex items-center justify-between text-[10.5px] sm:text-[11px] font-mono text-slate-600">
+        <span>Selected: <strong className="text-[#796AEF]">{selectedSubject}</strong></span>
+        <span>{totalTopics} Topics Available</span>
       </div>
     </div>
   );

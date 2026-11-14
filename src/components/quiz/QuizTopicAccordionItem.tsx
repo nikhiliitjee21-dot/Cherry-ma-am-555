@@ -33,28 +33,30 @@ export const QuizTopicAccordionItem: React.FC<QuizTopicAccordionItemProps> = ({
       }`}
     >
       {/* Main Clickable Header Row */}
-      <div className="p-3 sm:p-3.5 flex items-center justify-between gap-3">
+      <div className="p-2.5 sm:p-3.5 flex items-center justify-between gap-2 sm:gap-3">
         {/* Selection Checkbox & Topic Info */}
         <div
           onClick={onToggleSelect}
-          className="flex items-center gap-2.5 min-w-0 flex-1 cursor-pointer select-none"
+          className="flex items-center gap-2 sm:gap-2.5 min-w-0 flex-1 cursor-pointer select-none active:scale-[0.99]"
         >
-          {/* Custom Checkbox */}
-          <div
-            className={`w-5 h-5 rounded-lg flex items-center justify-center shrink-0 transition-all ${
-              isSelected
-                ? "bg-[#796AEF] text-white shadow-xs"
-                : "border-2 border-slate-300 bg-white hover:border-slate-400"
-            }`}
-          >
-            {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+          {/* Custom Checkbox Touch Target */}
+          <div className="min-w-[36px] min-h-[36px] -ml-1 rounded-xl flex items-center justify-center shrink-0 cursor-pointer active:scale-90">
+            <div
+              className={`w-5 h-5 rounded-lg flex items-center justify-center transition-all ${
+                isSelected
+                  ? "bg-[#796AEF] text-white shadow-xs"
+                  : "border-2 border-slate-300 bg-white hover:border-slate-400"
+              }`}
+            >
+              {isSelected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
+            </div>
           </div>
 
           {/* Topic Title & Context Badges */}
           <div className="min-w-0 flex-1 space-y-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
-                className={`text-xs sm:text-[13px] font-bold truncate ${
+                className={`text-xs sm:text-[13.5px] font-extrabold truncate ${
                   isSelected ? "text-slate-900" : "text-slate-700"
                 }`}
               >
@@ -65,7 +67,7 @@ export const QuizTopicAccordionItem: React.FC<QuizTopicAccordionItemProps> = ({
             <div className="flex items-center gap-1.5 text-[10px] text-slate-500 font-mono">
               {topic.isCurrent && (
                 <span className="bg-amber-100/80 text-amber-900 font-bold px-1.5 py-0.2 rounded-md">
-                  Live Classroom
+                  Live
                 </span>
               )}
               {topic.hasBoardNotes && (
@@ -91,7 +93,7 @@ export const QuizTopicAccordionItem: React.FC<QuizTopicAccordionItemProps> = ({
               e.stopPropagation();
               onToggleExpand();
             }}
-            className="p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer shrink-0 flex items-center gap-1 text-[11px] font-mono font-bold"
+            className="min-w-[36px] min-h-[36px] p-1.5 text-slate-500 hover:text-slate-800 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer shrink-0 flex items-center justify-center gap-1 text-[11px] font-mono font-bold active:scale-90"
             title={isExpanded ? "Hide formulas" : "View formulas"}
           >
             <Sigma className="w-3.5 h-3.5 text-[#796AEF]" />

@@ -295,12 +295,12 @@ export const QuizConfigTopicSelector: React.FC<QuizConfigTopicSelectorProps> = (
                   value={customInputText}
                   onChange={(e) => setCustomInputText(e.target.value)}
                   placeholder="e.g. Rotational Motion, Moment of Inertia..."
-                  className="flex-1 min-h-[38px] px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#796AEF]"
+                  className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-[#796AEF] shadow-2xs"
                 />
                 <button
                   type="submit"
                   disabled={!customInputText.trim()}
-                  className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[#796AEF] hover:bg-[#6858E0] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition-all active:scale-95"
+                  className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#796AEF] hover:bg-[#6858E0] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold flex items-center gap-1 cursor-pointer transition-all active:scale-95 shrink-0 shadow-2xs"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Add Chip</span>
@@ -360,13 +360,13 @@ export const QuizConfigTopicSelector: React.FC<QuizConfigTopicSelectorProps> = (
             </div>
           )}
 
-          {/* Quick Action Filter Bar */}
+          {/* Quick Action Filter Bar (Horizontal scrollable on mobile) */}
           {extractedTopics.length > 0 && (
-            <div className="flex items-center gap-1.5 flex-wrap">
+            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 pt-0.5 touch-pan-x">
               <button
                 type="button"
                 onClick={handleSelectAllTopics}
-                className={`min-h-[30px] px-2.5 py-1 text-[11px] font-bold rounded-xl border transition-all cursor-pointer active:scale-95 ${
+                className={`min-h-[34px] px-3 py-1 text-[11px] font-bold rounded-xl border transition-all cursor-pointer active:scale-95 shrink-0 ${
                   isAllSelected
                     ? "bg-[#796AEF] text-white border-[#796AEF] shadow-xs"
                     : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
@@ -379,7 +379,7 @@ export const QuizConfigTopicSelector: React.FC<QuizConfigTopicSelectorProps> = (
                 <button
                   type="button"
                   onClick={handleSelectDiscussedOnly}
-                  className="min-h-[30px] px-2.5 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1 active:scale-95"
+                  className="min-h-[34px] px-3 py-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-[11px] font-bold rounded-xl transition-all cursor-pointer flex items-center gap-1 active:scale-95 shrink-0"
                 >
                   <FileText className="w-3 h-3 text-emerald-600" />
                   <span>Chalk Notes Only</span>
@@ -389,7 +389,7 @@ export const QuizConfigTopicSelector: React.FC<QuizConfigTopicSelectorProps> = (
               <button
                 type="button"
                 onClick={handleSelectActiveTopicOnly}
-                className="min-h-[30px] px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold rounded-xl transition-all cursor-pointer active:scale-95"
+                className="min-h-[34px] px-3 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold rounded-xl transition-all cursor-pointer active:scale-95 shrink-0"
               >
                 Live Topic Only
               </button>
@@ -421,13 +421,13 @@ export const QuizConfigTopicSelector: React.FC<QuizConfigTopicSelectorProps> = (
 
       {/* 5. Selection Feedback & Counter */}
       {extractedTopics.length > 0 && (
-        <div className="flex items-center justify-between pt-1 border-t border-slate-100 text-[11px] font-mono">
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] sm:text-xs font-mono">
           <div className="flex items-center gap-1.5 text-slate-600">
             <Layers className="w-3.5 h-3.5 text-[#796AEF]" />
             <span>Active Selection:</span>
           </div>
           <span
-            className={`font-bold px-2 py-0.5 rounded-lg ${
+            className={`font-bold px-2.5 py-1 rounded-xl ${
               selectedTopicIndices.length > 0
                 ? "bg-indigo-50 text-[#796AEF] border border-indigo-100"
                 : "bg-rose-50 text-rose-600 border border-rose-100"

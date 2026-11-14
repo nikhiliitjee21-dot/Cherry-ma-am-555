@@ -26,8 +26,8 @@ export const QuizStepIndicator: React.FC<QuizStepIndicatorProps> = ({
   canNavigateToStep,
 }) => {
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-2.5 shadow-2xs select-none">
-      <div className="grid grid-cols-3 gap-1.5 items-center">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-1.5 sm:p-2.5 shadow-2xs select-none">
+      <div className="grid grid-cols-3 gap-1 sm:gap-1.5 items-center">
         {STEPS.map((step) => {
           const isActive = currentStep === step.id;
           const isPassed = currentStep > step.id;
@@ -39,9 +39,9 @@ export const QuizStepIndicator: React.FC<QuizStepIndicatorProps> = ({
               type="button"
               disabled={!isClickable}
               onClick={() => isClickable && onSelectStep(step.id)}
-              className={`min-h-[44px] px-2 py-1.5 rounded-xl flex items-center justify-center gap-1.5 transition-all text-xs font-bold ${
+              className={`min-h-[42px] sm:min-h-[44px] px-1.5 sm:px-2 py-1.5 rounded-xl flex items-center justify-center gap-1 sm:gap-1.5 transition-all text-[11px] sm:text-xs font-bold active:scale-95 ${
                 isActive
-                  ? "bg-[#796AEF] text-white shadow-xs"
+                  ? "bg-[#796AEF] text-white shadow-xs font-extrabold ring-1 ring-indigo-200"
                   : isPassed
                   ? "bg-emerald-50 text-emerald-800 border border-emerald-200/70 hover:bg-emerald-100/70 cursor-pointer"
                   : "bg-slate-50 text-slate-400 border border-slate-200/50 cursor-not-allowed opacity-75"
@@ -49,7 +49,7 @@ export const QuizStepIndicator: React.FC<QuizStepIndicatorProps> = ({
             >
               {/* Step number badge or check icon */}
               <div
-                className={`w-5 h-5 rounded-full flex items-center justify-center text-[11px] font-mono font-black shrink-0 ${
+                className={`w-5 h-5 rounded-full flex items-center justify-center text-[10.5px] sm:text-[11px] font-mono font-black shrink-0 ${
                   isActive
                     ? "bg-white text-[#796AEF]"
                     : isPassed
@@ -68,7 +68,7 @@ export const QuizStepIndicator: React.FC<QuizStepIndicatorProps> = ({
       </div>
 
       {/* Micro progress line */}
-      <div className="w-full bg-slate-100 h-1 rounded-full mt-2 overflow-hidden">
+      <div className="w-full bg-slate-100 h-1 rounded-full mt-1.5 sm:mt-2 overflow-hidden">
         <div
           className="h-full bg-[#796AEF] rounded-full transition-all duration-300 ease-out"
           style={{
