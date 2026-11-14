@@ -78,59 +78,117 @@ export function computeDashboardStats(
 
   let strengths: StrengthItem[] = [];
   let growths: GrowthItem[] = [];
+  let totalQuestionsAnalyzed = 0;
+  let totalConfidenceSure = 0;
+  let totalConfidenceCount = 0;
 
   if (subjectAttempts.length > 0) {
-    let conceptCorrect = 0, conceptTotal = 0;
-    let theoryCorrect = 0, theoryTotal = 0;
-    let calcCorrect = 0, calcTotal = 0;
-    let formulaCorrect = 0, formulaTotal = 0;
+    let conceptWeightedCorrect = 0, conceptWeightTotal = 0;
+    let theoryWeightedCorrect = 0, theoryWeightTotal = 0;
+    let calcWeightedCorrect = 0, calcWeightTotal = 0;
+    let formulaWeightedCorrect = 0, formulaWeightTotal = 0;
 
     subjectAttempts.forEach((attempt) => {
       const history = attempt.history || [];
       history.forEach((h: any) => {
+        totalQuestionsAnalyzed++;
+
         const category = (h.cognitiveCategory || "").toLowerCase();
+        const skill = (h.cognitiveSkill || "").toLowerCase();
         const isCorrect = !!h.isCorrect;
 
-        if (category.includes("concept") || category.includes("clarity")) {
-          conceptTotal++;
-          if (isCorrect) conceptCorrect++;
-        } else if (
+        // Difficulty Weight (Level 1: 1.0, Level 2: 1.25, Level 3: 1.5)
+        const diffStr = (h.difficulty || "").toLowerCase();
+        const diffWeight = diffStr.includes("3") || diffStr.includes("challenging") || diffStr.includes("hard")
+          ? 1.5
+          : diffStr.includes("2") || diffStr.includes("standard") || diffStr.includes("medium")
+          ? 1.25
+          : 1.0;
+
+        // Confidence Meter Factor (sure: 1.0, guess: 0.7)
+        let confMultiplier = 1.0;
+        if (h.confidence) {
+          totalConfidenceCount++;
+          if (h.confidence === "sure") {
+            totalConfidenceSure++;
+          } else if (h.confidence === "guess") {
+            confMultiplier = 0.7;
+          }
+        }
+
+        const effectiveScore = isCorrect ? diffWeight * confMultiplier : 0;
+        const maxScore = diffWeight;
+
+        // 1. Concept Clarity Axis
+        if (
+          skill.includes("concept") ||
+          skill.includes("fbd") ||
+          skill.includes("graph") ||
+          category.includes("concept") ||
+          category.includes("clarity")
+        ) {
+          conceptWeightTotal += maxScore;
+          conceptWeightedCorrect += effectiveScore;
+        }
+
+        // 2. Theoretical Core Axis
+        if (
           category.includes("theory") ||
           category.includes("theoretical") ||
-          category.includes("core")
+          category.includes("core") ||
+          skill.includes("theory") ||
+          skill.includes("principle")
         ) {
-          theoryTotal++;
-          if (isCorrect) theoryCorrect++;
-        } else if (
+          theoryWeightTotal += maxScore;
+          theoryWeightedCorrect += effectiveScore;
+        }
+
+        // 3. Calculation Precision Axis
+        if (
+          skill.includes("calculation") ||
+          skill.includes("solving") ||
           category.includes("calculation") ||
           category.includes("solving") ||
           category.includes("precision")
         ) {
-          calcTotal++;
-          if (isCorrect) calcCorrect++;
-        } else if (
+          calcWeightTotal += maxScore;
+          calcWeightedCorrect += effectiveScore;
+        }
+
+        // 4. Formula Recall Axis
+        if (
+          skill.includes("formula") ||
           category.includes("formula") ||
           category.includes("retention") ||
           category.includes("recall")
         ) {
-          formulaTotal++;
-          if (isCorrect) formulaCorrect++;
+          formulaWeightTotal += maxScore;
+          formulaWeightedCorrect += effectiveScore;
+        }
+
+        // Quadrant penalty/boost:
+        // Roadblock/concept_gap heavily penalizes concept clarity
+        if (h.quadrant === "concept_gap" || h.quadrant === "roadblock") {
+          conceptWeightTotal += 0.5;
         }
 
         if (isCorrect) {
           if (h.conceptTested && !strengths.some((s) => s.concept === h.conceptTested)) {
             strengths.push({
               concept: h.conceptTested,
-              category: h.cognitiveCategory || "Topic Mastery",
+              category: h.cognitiveCategory || (h.cognitiveSkill ? h.cognitiveSkill.replace(/_/g, " ") : "Topic Mastery"),
             });
           }
         } else {
           if (h.conceptTested && !growths.some((g) => g.concept === h.conceptTested)) {
+            const trapNote = h.trapTag ? ` [Trap: ${h.trapTag}]` : "";
+            const distractorNote = h.chosenDistractorReason ? ` - ${h.chosenDistractorReason}` : "";
             growths.push({
               concept: h.conceptTested,
-              category: h.cognitiveCategory || "Topic Mastery",
+              category: h.cognitiveCategory || (h.cognitiveSkill ? h.cognitiveSkill.replace(/_/g, " ") : "Topic Mastery"),
               explanation:
                 h.explanation ||
+                (trapNote + distractorNote) ||
                 h.theoryTested ||
                 "A quick chalkboard review will help solidify this concept!",
             });
@@ -139,10 +197,10 @@ export function computeDashboardStats(
       });
     });
 
-    if (conceptTotal > 0) conceptClarity = Math.round((conceptCorrect / conceptTotal) * 100);
-    if (theoryTotal > 0) theoreticalCore = Math.round((theoryCorrect / theoryTotal) * 100);
-    if (calcTotal > 0) calculationPrecision = Math.round((calcCorrect / calcTotal) * 100);
-    if (formulaTotal > 0) formulaRecall = Math.round((formulaCorrect / formulaTotal) * 100);
+    if (conceptWeightTotal > 0) conceptClarity = Math.min(100, Math.max(15, Math.round((conceptWeightedCorrect / conceptWeightTotal) * 100)));
+    if (theoryWeightTotal > 0) theoreticalCore = Math.min(100, Math.max(15, Math.round((theoryWeightedCorrect / theoryWeightTotal) * 100)));
+    if (calcWeightTotal > 0) calculationPrecision = Math.min(100, Math.max(15, Math.round((calcWeightedCorrect / calcWeightTotal) * 100)));
+    if (formulaWeightTotal > 0) formulaRecall = Math.min(100, Math.max(15, Math.round((formulaWeightedCorrect / formulaWeightTotal) * 100)));
   }
 
   const socraticStamina = calculateSocraticStamina(
@@ -159,6 +217,8 @@ export function computeDashboardStats(
     growths = [...DEFAULT_GROWTHS];
   }
 
+  const confidenceScore = totalConfidenceCount > 0 ? Math.round((totalConfidenceSure / totalConfidenceCount) * 100) : 85;
+
   return {
     conceptClarity,
     theoreticalCore,
@@ -168,5 +228,8 @@ export function computeDashboardStats(
     strengths,
     growths,
     subjectAttempts,
+    totalQuestionsAnalyzed,
+    isRealTelemetry: totalQuestionsAnalyzed > 0,
+    confidenceScore,
   };
 }

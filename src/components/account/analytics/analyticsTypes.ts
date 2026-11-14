@@ -33,6 +33,9 @@ export interface StudentDashboardStats {
   strengths: StrengthItem[];
   growths: GrowthItem[];
   subjectAttempts: any[];
+  totalQuestionsAnalyzed?: number;
+  isRealTelemetry?: boolean;
+  confidenceScore?: number;
 }
 
 export interface CognitiveMetric {
