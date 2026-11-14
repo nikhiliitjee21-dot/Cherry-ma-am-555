@@ -49,6 +49,8 @@ export interface StaminaAnalyticsData {
   confidenceMargin: number;
   agilityScore: number;
   optimalFocusMinutes: number;
+  isRealTelemetry?: boolean;
+  totalQuestionsAnalyzed?: number;
 }
 
 export interface CognitiveAgilityViewProps {

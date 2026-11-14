@@ -35,6 +35,7 @@ export function useCognitiveAgility(
     const hasRealAttempts = Array.isArray(quizAttempts) && quizAttempts.some((a) => Array.isArray(a.history) && a.history.length > 0);
 
     let classifiedTopics: ClassifiedAgilityTopic[] = [];
+    let totalQuestionsAnalyzed = 0;
 
     if (hasRealAttempts) {
       // Group telemetry by conceptTested or chapter
@@ -59,6 +60,7 @@ export function useCognitiveAgility(
 
         if (Array.isArray(attempt.history)) {
           attempt.history.forEach((h: any, idx: number) => {
+            totalQuestionsAnalyzed += 1;
             const concept = h.conceptTested || h.theoryTested || `Topic ${idx + 1}`;
             const key = `${attemptSubject}::${concept}`;
 
@@ -278,6 +280,8 @@ export function useCognitiveAgility(
       confidenceMargin,
       agilityScore,
       optimalFocusMinutes: 25,
+      isRealTelemetry: hasRealAttempts,
+      totalQuestionsAnalyzed,
     };
   }, [quizAttempts, staminaQuadrantFilter, staminaActiveSubject]);
 

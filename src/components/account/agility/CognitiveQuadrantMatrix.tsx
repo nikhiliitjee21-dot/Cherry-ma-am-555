@@ -43,9 +43,23 @@ export const CognitiveQuadrantMatrix: React.FC<CognitiveQuadrantMatrixProps> = (
               : "बोर्ड व प्रतियोगी परीक्षाओं में उच्च सटीकता के साथ उचित गति अनिवार्य है। पहचानें कि आप कहाँ संकोच करते हैं या जल्दबाज़ी।"}
           </p>
         </div>
-        <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shrink-0 self-start sm:self-auto shadow-2xs">
-          {isEnglish ? "🎯 Target: 45s per Question" : "🎯 मानक: 45s प्रति प्रश्न"}
-        </span>
+        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap">
+          {staminaAnalyticsData.isRealTelemetry ? (
+            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/90 shadow-2xs">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              {isEnglish
+                ? `Live Telemetry • ${staminaAnalyticsData.totalQuestionsAnalyzed || 0} Questions`
+                : `लाइव टेलीमेट्री • ${staminaAnalyticsData.totalQuestionsAnalyzed || 0} प्रश्न`}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 text-[10.5px] font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
+              {isEnglish ? "📊 Standard Benchmark Data" : "📊 मानक बेंचमार्क डेटा"}
+            </span>
+          )}
+          <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shadow-2xs">
+            {isEnglish ? "🎯 Target: 45s / Q" : "🎯 मानक: 45s / Q"}
+          </span>
+        </div>
       </div>
 
       {/* Visual 4-Quadrant Layout - Horizontal Swipe Deck on Mobile */}
