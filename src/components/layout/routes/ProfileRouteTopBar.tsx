@@ -156,7 +156,7 @@ export const ProfileRouteTopBar: React.FC<ProfileRouteTopBarProps> = ({
           </span>
         )}
         {viewMode === "stats" && (
-          <span className="text-[9.5px] font-mono font-bold bg-amber-50 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200/80 shrink-0">
+          <span className="text-[9.5px] font-mono font-bold bg-[#796AEF]/10 text-[#796AEF] px-2 py-0.5 rounded-full border border-[#796AEF]/20 shrink-0">
             Radar
           </span>
         )}
@@ -166,7 +166,7 @@ export const ProfileRouteTopBar: React.FC<ProfileRouteTopBarProps> = ({
           </span>
         )}
         {viewMode === "profile" && (
-          <span className="text-[9.5px] font-mono font-bold bg-indigo-50 text-indigo-700 px-2 py-0.5 rounded-full border border-indigo-200/80 shrink-0">
+          <span className="text-[9.5px] font-mono font-bold bg-[#796AEF]/10 text-[#796AEF] px-2 py-0.5 rounded-full border border-[#796AEF]/20 shrink-0">
             Settings
           </span>
         )}

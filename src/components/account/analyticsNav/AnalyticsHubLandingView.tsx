@@ -34,7 +34,7 @@ export const AnalyticsHubLandingView: React.FC<AnalyticsHubLandingViewProps> = (
           </span>
         </div>
 
-        <span className="text-[10px] font-mono font-bold bg-indigo-50 text-[#796AEF] border border-indigo-200/60 px-2 py-0.5 rounded-full shrink-0 shadow-2xs">
+        <span className="text-[10px] font-mono font-bold bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
           7 Modules
         </span>
       </div>
@@ -51,16 +51,18 @@ export const AnalyticsHubLandingView: React.FC<AnalyticsHubLandingViewProps> = (
                 key={tab.id}
                 type="button"
                 onClick={() => onSelectModule(tab.id)}
-                className={`min-h-[72px] sm:min-h-[80px] p-3 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between cursor-pointer select-none group bg-[#F8FAFC] hover:bg-indigo-50/50 hover:border-[#796AEF]/60 border-slate-200/80 active:scale-[0.98] shadow-2xs hover:shadow-xs ${
+                className={`min-h-[76px] sm:min-h-[84px] p-3 rounded-2xl border text-left transition-all duration-200 flex flex-col justify-between cursor-pointer select-none group bg-white hover:bg-[#796AEF]/[0.02] hover:border-[#796AEF]/50 border-slate-200/90 active:scale-[0.98] shadow-2xs hover:shadow-xs ${
                   isSeventh ? "col-span-2" : ""
                 }`}
               >
                 {/* Top Row: Number Badge and Icon */}
                 <div className="flex items-center justify-between w-full">
-                  <span className="w-6 h-6 rounded-lg bg-slate-200/80 group-hover:bg-[#796AEF] group-hover:text-white text-slate-700 flex items-center justify-center text-xs font-mono font-bold transition-colors shrink-0">
+                  <span className="w-6 h-6 rounded-lg bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] group-hover:bg-[#796AEF] group-hover:border-[#796AEF] group-hover:text-white flex items-center justify-center text-xs font-mono font-bold transition-all shrink-0 shadow-2xs">
                     {tab.num}
                   </span>
-                  <Icon className="w-4 h-4 text-[#796AEF] group-hover:scale-110 transition-transform shrink-0" />
+                  <div className="w-7 h-7 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/15 flex items-center justify-center group-hover:scale-105 group-hover:bg-[#796AEF]/15 transition-all shrink-0">
+                    <Icon className="w-3.5 h-3.5 text-[#796AEF]" />
+                  </div>
                 </div>
 
                 {/* Bottom Row: Title and Subtitle */}
@@ -78,8 +80,8 @@ export const AnalyticsHubLandingView: React.FC<AnalyticsHubLandingViewProps> = (
         </div>
 
         {/* 3. Quiet 1-Line Footer Guidance Banner */}
-        <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-1.5 text-center text-[11px] text-slate-500 font-medium">
-          <Sparkles className="w-3.5 h-3.5 text-[#796AEF]" />
+        <div className="py-2.5 px-3 rounded-xl bg-[#796AEF]/5 border border-[#796AEF]/15 flex items-center justify-center gap-2 text-center text-[11px] text-slate-600 font-medium">
+          <Sparkles className="w-3.5 h-3.5 text-[#796AEF] shrink-0" />
           <span>
             {isEnglish
               ? "Tap any module above to open its dedicated fresh page."
