@@ -3,8 +3,8 @@
  * Student Custom Study Goal Creator Modal.
  * Allows the student to select Subject -> Chapter -> Topic -> Target Day -> Goal Type.
  */
-import React, { useState, useMemo } from "react";
-import { X, Sparkles, Plus, BookOpen, Target, Calendar } from "lucide-react";
+import React, { useState, useMemo, useEffect } from "react";
+import { X, Sparkles, Plus, BookOpen, Target, Calendar, GraduationCap } from "lucide-react";
 import { CURRICULUM_DATABASE } from "../../curriculum/curriculumData";
 import { PlannerGoalType } from "./plannerCoverageTypes";
 
@@ -15,6 +15,7 @@ interface AddCustomGoalModalProps {
   defaultDayIndex?: number;
   isEnglish?: boolean;
   onAddGoal: (goal: {
+    subject?: string;
     chapter: string;
     topic: string;
     targetDay: number;
@@ -22,6 +23,21 @@ interface AddCustomGoalModalProps {
     notes?: string;
   }) => void;
 }
+
+export interface SubjectOption {
+  id: string;
+  name: string;
+  nameHi: string;
+  icon: string;
+}
+
+const PRESET_SUBJECTS: SubjectOption[] = [
+  { id: "mathematics", name: "Mathematics", nameHi: "गणित", icon: "📐" },
+  { id: "science", name: "Science (Class 10)", nameHi: "विज्ञान (कक्षा 10)", icon: "🔬" },
+  { id: "physics", name: "Physics", nameHi: "भौतिक विज्ञान", icon: "⚡" },
+  { id: "chemistry", name: "Chemistry", nameHi: "रसायन विज्ञान", icon: "🧪" },
+  { id: "biology", name: "Biology", nameHi: "जीव विज्ञान", icon: "🧬" },
+];
 
 const DAY_NAMES_EN = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
 const DAY_NAMES_HI = ["सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार"];
@@ -34,31 +50,60 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
   isEnglish = false,
   onAddGoal,
 }) => {
-  // Curriculum chapters matching subject
+  // Determine matching preset from subject prop or default to Mathematics
+  const initialPreset = useMemo(() => {
+    const sNorm = (subject || "").toLowerCase();
+    const found = PRESET_SUBJECTS.find((p) => p.name.toLowerCase() === sNorm || p.id === sNorm);
+    return found ? found.name : subject || "Mathematics";
+  }, [subject]);
+
+  const [selectedSubject, setSelectedSubject] = useState<string>(initialPreset);
+  const [customSubjectInput, setCustomSubjectInput] = useState<string>("");
+  const [isCustomSubjectMode, setIsCustomSubjectMode] = useState<boolean>(false);
+
+  // Sync selectedSubject whenever subject prop changes
+  useEffect(() => {
+    setSelectedSubject(initialPreset);
+  }, [initialPreset]);
+
+  const effectiveSubject = isCustomSubjectMode
+    ? customSubjectInput.trim() || (isEnglish ? "General Studies" : "सामान्य विषय")
+    : selectedSubject;
+
+  // Curriculum chapters dynamically matching the chosen subject
   const availableChapters = useMemo(() => {
-    const subjNorm = subject.toLowerCase();
+    const subjNorm = effectiveSubject.toLowerCase();
     const isMath =
       subjNorm.includes("math") ||
       subjNorm.includes("गणित") ||
       subjNorm.includes("algebra") ||
       subjNorm.includes("geometry");
-    const isScience =
-      subjNorm.includes("sci") ||
+    const isScienceClass10 =
+      subjNorm.includes("science") ||
       subjNorm.includes("विज्ञान") ||
-      subjNorm.includes("phys") ||
-      subjNorm.includes("chem") ||
-      subjNorm.includes("bio");
+      subjNorm.includes("class 10");
+    const isPhys = subjNorm.includes("phys") || subjNorm.includes("भौतिक");
+    const isChem = subjNorm.includes("chem") || subjNorm.includes("रसायन");
+    const isBio = subjNorm.includes("bio") || subjNorm.includes("जीव");
 
     let matches = CURRICULUM_DATABASE.filter((ch) => {
       const chSubj = ch.subject.toLowerCase();
       if (isMath) return chSubj === "mathematics";
-      if (isScience) return chSubj === "physics" || chSubj === "chemistry" || chSubj === "biology";
+      if (isPhys) return chSubj === "physics";
+      if (isChem) return chSubj === "chemistry";
+      if (isBio) return chSubj === "biology";
+      if (isScienceClass10) {
+        return (
+          ch.grade === 10 &&
+          (chSubj === "physics" || chSubj === "chemistry" || chSubj === "biology" || chSubj === "science")
+        );
+      }
       return chSubj.includes(subjNorm);
     });
 
     if (matches.length === 0) matches = CURRICULUM_DATABASE;
     return matches;
-  }, [subject]);
+  }, [effectiveSubject]);
 
   const [selectedChapterTitle, setSelectedChapterTitle] = useState<string>(
     availableChapters[0]?.title || "Quadratic Equations"
@@ -78,6 +123,18 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
   const [customTopicInput, setCustomTopicInput] = useState<string>("");
   const [isCustomTopicMode, setIsCustomTopicMode] = useState<boolean>(false);
 
+  // When availableChapters updates due to subject change, automatically reset chapter and topic
+  useEffect(() => {
+    if (availableChapters.length > 0) {
+      setSelectedChapterTitle(availableChapters[0].title);
+      if (availableChapters[0].subtopics?.[0]) {
+        setSelectedTopicTitle(availableChapters[0].subtopics[0].title);
+      } else {
+        setSelectedTopicTitle("");
+      }
+    }
+  }, [availableChapters]);
+
   const [targetDay, setTargetDay] = useState<number>(defaultDayIndex);
   const [goalType, setGoalType] = useState<PlannerGoalType>("practice");
   const [notes, setNotes] = useState<string>("");
@@ -87,13 +144,14 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const finalChapter = isCustomChapterMode
-      ? customChapterInput.trim() || "Custom Chapter"
+      ? customChapterInput.trim() || (isEnglish ? "Custom Chapter" : "कस्टम अध्याय")
       : selectedChapterTitle;
     const finalTopic = isCustomTopicMode
-      ? customTopicInput.trim() || "Custom Topic Goal"
-      : selectedTopicTitle || customTopicInput.trim() || "Target Concept";
+      ? customTopicInput.trim() || (isEnglish ? "Custom Topic Goal" : "कस्टम लक्ष्य")
+      : selectedTopicTitle || customTopicInput.trim() || (isEnglish ? "Target Concept" : "लक्ष्य कॉन्सेप्ट");
 
     onAddGoal({
+      subject: effectiveSubject,
       chapter: finalChapter,
       topic: finalTopic,
       targetDay,
@@ -119,7 +177,7 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
           <div className="space-y-0.5 min-w-0 pr-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-mono font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200 px-2 py-0.5 rounded-md">
-                {subject} • {isEnglish ? "Custom Plan" : "कस्टम योजना"}
+                {effectiveSubject} • {isEnglish ? "Custom Plan" : "कस्टम योजना"}
               </span>
               <span className="text-[11px] font-mono text-slate-500 font-bold">
                 {dayNames[targetDay]}
@@ -143,12 +201,65 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
 
         {/* Form Body with Smooth Overscroll Containment */}
         <form onSubmit={handleSubmit} className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 overscroll-contain">
-          {/* Step 1: Select Chapter */}
+          {/* Step 1: Select Subject */}
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+              <label className="flex items-center gap-1">
+                <GraduationCap className="w-3.5 h-3.5 text-emerald-600" />
+                <span>{isEnglish ? "1. Select Subject" : "1. विषय चुनें"}</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  const nextMode = !isCustomSubjectMode;
+                  setIsCustomSubjectMode(nextMode);
+                  if (nextMode) {
+                    setIsCustomChapterMode(true);
+                    setIsCustomTopicMode(true);
+                  }
+                }}
+                className="text-[10.5px] font-mono font-bold text-indigo-600 hover:underline cursor-pointer py-1"
+              >
+                {isCustomSubjectMode
+                  ? (isEnglish ? "Select from Presets" : "सामान्य विषयों से चुनें")
+                  : (isEnglish ? "+ Other Subject" : "+ अन्य विषय")}
+              </button>
+            </div>
+
+            {isCustomSubjectMode ? (
+              <input
+                type="text"
+                value={customSubjectInput}
+                onChange={(e) => setCustomSubjectInput(e.target.value)}
+                placeholder={isEnglish ? "Enter subject name (e.g. English, Social Science)..." : "विषय का नाम लिखें (उदा. English, सामाजिक विज्ञान)..."}
+                required
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 shadow-2xs font-medium"
+              />
+            ) : (
+              <select
+                value={selectedSubject}
+                onChange={(e) => {
+                  setSelectedSubject(e.target.value);
+                  setIsCustomChapterMode(false);
+                  setIsCustomTopicMode(false);
+                }}
+                className="w-full min-h-[44px] px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-hidden focus:border-emerald-500 font-sans shadow-2xs font-semibold"
+              >
+                {PRESET_SUBJECTS.map((s) => (
+                  <option key={s.id} value={s.name}>
+                    {s.icon} {isEnglish ? s.name : s.nameHi}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
+
+          {/* Step 2: Select Chapter */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
               <label className="flex items-center gap-1">
                 <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{isEnglish ? "1. Select Chapter" : "1. अध्याय चुनें"}</span>
+                <span>{isEnglish ? "2. Select Chapter" : "2. अध्याय चुनें"}</span>
               </label>
               <button
                 type="button"
@@ -191,12 +302,12 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
             )}
           </div>
 
-          {/* Step 2: Select Topic */}
+          {/* Step 3: Select Topic */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs font-bold text-slate-700">
               <label className="flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-[#796AEF]" />
-                <span>{isEnglish ? "2. Select Topic / Concept" : "2. विषय / कॉन्सेप्ट चुनें"}</span>
+                <span>{isEnglish ? "3. Select Topic / Concept" : "3. विषय / कॉन्सेप्ट चुनें"}</span>
               </label>
               <button
                 type="button"
@@ -233,11 +344,11 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
             )}
           </div>
 
-          {/* Step 3: Target Day Selection */}
+          {/* Step 4: Target Day Selection */}
           <div className="space-y-1.5">
             <label className="flex items-center gap-1 text-xs font-bold text-slate-700">
               <Calendar className="w-3.5 h-3.5 text-emerald-600" />
-              <span>{isEnglish ? "3. Target Day of the Week" : "3. अध्ययन का दिन"}</span>
+              <span>{isEnglish ? "4. Target Day of the Week" : "4. अध्ययन का दिन"}</span>
             </label>
             <div className="grid grid-cols-7 gap-1 sm:gap-1.5">
               {dayNames.map((dName, idx) => (
@@ -257,10 +368,10 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
             </div>
           </div>
 
-          {/* Step 4: Goal Type */}
+          {/* Step 5: Goal Type */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 block">
-              {isEnglish ? "4. Type of Goal" : "4. लक्ष्य का प्रकार"}
+              {isEnglish ? "5. Type of Goal" : "5. लक्ष्य का प्रकार"}
             </label>
             <div className="grid grid-cols-2 gap-2">
               <button
@@ -325,10 +436,10 @@ export const AddCustomGoalModal: React.FC<AddCustomGoalModalProps> = ({
             </div>
           </div>
 
-          {/* Step 5: Optional Notes */}
+          {/* Step 6: Optional Notes */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold text-slate-700 block">
-              {isEnglish ? "5. Notes / Specific Target (Optional)" : "5. नोट्स / विशिष्ट लक्ष्य (वैकल्पिक)"}
+              {isEnglish ? "6. Notes / Specific Target (Optional)" : "6. नोट्स / विशिष्ट लक्ष्य (वैकल्पिक)"}
             </label>
             <input
               type="text"
