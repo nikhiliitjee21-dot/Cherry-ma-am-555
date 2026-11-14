@@ -31,7 +31,7 @@ export const ArenaHubLandingView: React.FC<ArenaHubLandingViewProps> = ({
         <h3 className="text-base font-black text-slate-900 tracking-tight">
           Choose Your Arena Mode
         </h3>
-        <span className="text-xs font-bold text-[#5540E8] bg-[#EEF0FE] border border-indigo-100/80 px-3 py-1 rounded-full shrink-0">
+        <span className="text-xs font-bold text-[#796AEF] bg-[#796AEF]/10 border border-[#796AEF]/20 px-3 py-1 rounded-full shrink-0">
           {grade}
         </span>
       </div>
@@ -44,15 +44,15 @@ export const ArenaHubLandingView: React.FC<ArenaHubLandingViewProps> = ({
         {/* Card 1: Solo Practice (Adaptive AI Test) */}
         <div
           onClick={() => onSelectMode("solo-setup")}
-          className="group relative bg-white border border-slate-200/90 hover:border-indigo-300 rounded-3xl p-4 sm:p-4.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all duration-200 cursor-pointer active:scale-[0.97] min-h-[160px] overflow-hidden"
+          className="group relative bg-white border border-slate-200/90 hover:border-[#796AEF]/40 rounded-3xl p-4 sm:p-4.5 flex flex-col justify-between shadow-2xs hover:shadow-xs transition-all duration-200 cursor-pointer active:scale-[0.97] min-h-[160px] overflow-hidden"
         >
           {/* Top Row: Squircle Icon + Circular Action Arrow */}
           <div className="flex items-center justify-between gap-2">
-            <div className="w-11 h-11 rounded-2xl bg-indigo-50 border border-indigo-100/90 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-              <BookOpen className="w-5 h-5 text-[#5540E8]" />
+            <div className="w-11 h-11 rounded-2xl bg-[#796AEF]/10 border border-[#796AEF]/20 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+              <BookOpen className="w-5 h-5 text-[#796AEF]" />
             </div>
 
-            <div className="w-9.5 h-9.5 rounded-full bg-[#4F3BE0] hover:bg-[#432FD0] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+            <div className="w-9.5 h-9.5 rounded-full bg-[#796AEF] hover:bg-[#6857DE] text-white flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
               <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -60,7 +60,7 @@ export const ArenaHubLandingView: React.FC<ArenaHubLandingViewProps> = ({
           {/* Bottom Content: Bold Title + Activity Subtitle */}
           <div className="mt-3.5 space-y-1">
             <div className="flex items-center gap-1.5">
-              <h4 className="text-sm sm:text-[14.5px] font-black text-slate-900 tracking-tight leading-snug group-hover:text-[#5540E8] transition-colors line-clamp-1">
+              <h4 className="text-sm sm:text-[14.5px] font-black text-slate-900 tracking-tight leading-snug group-hover:text-[#796AEF] transition-colors line-clamp-1">
                 Solo Practice
               </h4>
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />

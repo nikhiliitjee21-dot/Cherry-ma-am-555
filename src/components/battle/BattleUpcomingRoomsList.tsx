@@ -116,10 +116,10 @@ export const BattleUpcomingRoomsList: React.FC<BattleUpcomingRoomsListProps> = (
                       if (onEnterLobby) onEnterLobby(room);
                       onToast(`Entering Lobby for ${room.title}... 🚀`, "info");
                     }}
-                    className="px-3 py-1.5 rounded-xl bg-[#796AEF] hover:bg-[#6858E0] text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
+                    className="px-3 py-1.5 rounded-xl bg-[#796AEF] hover:bg-[#6857DE] text-white text-[10px] font-black uppercase tracking-wider flex items-center gap-1 transition-all cursor-pointer"
                   >
                     <span>View Lobby</span>
-                    <ArrowRight className="w-3 h-3 text-amber-300" />
+                    <ArrowRight className="w-3 h-3 text-white" />
                   </button>
                 </div>
               </div>

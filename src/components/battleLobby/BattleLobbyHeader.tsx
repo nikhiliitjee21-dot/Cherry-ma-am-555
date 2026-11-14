@@ -15,15 +15,15 @@ export const BattleLobbyHeader: React.FC<BattleLobbyHeaderProps> = ({
   const { t } = useLanguage();
 
   return (
-    <div className="bg-gradient-to-r from-[#796AEF] via-[#6858E0] to-[#1E293B] text-white px-5 py-3.5 flex items-center justify-between shadow-xs">
+    <div className="bg-gradient-to-r from-[#796AEF] via-[#6857DE] to-[#1E1B4B] text-white px-5 py-3.5 flex items-center justify-between shadow-xs">
       <div className="flex items-center gap-2.5 min-w-0">
-        <div className="p-2 rounded-xl bg-amber-400 text-[#1E293B] shrink-0 font-black shadow-xs">
-          <Swords className="w-5 h-5" />
+        <div className="p-2 rounded-xl bg-white text-[#796AEF] shrink-0 font-black shadow-xs">
+          <Swords className="w-5 h-5 text-[#796AEF]" />
         </div>
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-[9px] font-mono font-black bg-emerald-500/20 border border-emerald-400/40 text-amber-300 px-2 py-0.5 rounded-full flex items-center gap-1 animate-pulse">
-              <Radio className="w-2.5 h-2.5 text-emerald-400" />
+            <span className="text-[9px] font-mono font-black bg-white/20 border border-white/30 text-white px-2 py-0.5 rounded-full flex items-center gap-1">
+              <Radio className="w-2.5 h-2.5 text-white animate-pulse" />
               {t("liveSynchronizedQuiz") || "PRE-QUIZ LOBBY LIVE"}
             </span>
             <span className="text-[10px] text-indigo-100 font-mono">

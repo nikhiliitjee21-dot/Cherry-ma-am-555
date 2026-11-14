@@ -14,7 +14,7 @@ export const BattleHeroCard: React.FC<BattleHeroCardProps> = ({ onSelect }) => {
   return (
     <div
       onClick={onSelect}
-      className="group relative bg-gradient-to-br from-[#5B3BE8] via-[#4F2BE3] to-[#3C1BA8] rounded-3xl p-5 text-white shadow-md shadow-indigo-500/20 transition-all duration-200 cursor-pointer active:scale-[0.98] overflow-hidden"
+      className="group relative bg-gradient-to-br from-[#796AEF] via-[#6857DE] to-[#5545D6] rounded-3xl p-5 text-white shadow-md shadow-[#796AEF]/20 transition-all duration-200 cursor-pointer active:scale-[0.98] overflow-hidden"
     >
       {/* Subtle Ambient Decorative Glow */}
       <div className="absolute -top-12 -right-12 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />
@@ -23,8 +23,8 @@ export const BattleHeroCard: React.FC<BattleHeroCardProps> = ({ onSelect }) => {
         {/* Top Row: Icon + Title/Subtitle + Live 1v1 Pill */}
         <div className="flex items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-11 h-11 xs:w-12 xs:h-12 rounded-2xl bg-white text-[#5540E8] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
-              <Swords className="w-5.5 h-5.5 xs:w-6 xs:h-6 text-[#5540E8]" />
+            <div className="w-11 h-11 xs:w-12 xs:h-12 rounded-2xl bg-white text-[#796AEF] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+              <Swords className="w-5.5 h-5.5 xs:w-6 xs:h-6 text-[#796AEF]" />
             </div>
             <div className="min-w-0">
               <h4 className="text-sm xs:text-base sm:text-lg font-black tracking-tight text-white whitespace-nowrap">
@@ -53,10 +53,10 @@ export const BattleHeroCard: React.FC<BattleHeroCardProps> = ({ onSelect }) => {
             e.stopPropagation();
             onSelect();
           }}
-          className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-[#5540E8] font-black text-xs sm:text-sm tracking-wide shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 group-hover:shadow-md"
+          className="w-full py-3.5 px-4 rounded-2xl bg-white hover:bg-slate-50 text-[#796AEF] font-black text-xs sm:text-sm tracking-wide shadow-sm flex items-center justify-center gap-2 cursor-pointer transition-all duration-200 group-hover:shadow-md"
         >
           <span>Enter Battle Arena</span>
-          <ArrowRight className="w-4 h-4 text-[#5540E8] group-hover:translate-x-0.5 transition-transform" />
+          <ArrowRight className="w-4 h-4 text-[#796AEF] group-hover:translate-x-0.5 transition-transform" />
         </button>
       </div>
     </div>

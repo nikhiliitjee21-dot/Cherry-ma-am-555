@@ -26,16 +26,16 @@ export const BattleLaunchButton: React.FC<BattleLaunchButtonProps> = ({
           type="button"
           disabled={isStarting}
           onClick={onStartLive}
-          className="w-full bg-[#796AEF] hover:bg-[#6858E0] active:scale-[0.99] text-white py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#796AEF]/25 transition-all cursor-pointer group disabled:opacity-50 disabled:cursor-not-allowed"
+          className="w-full bg-[#796AEF] hover:bg-[#6857DE] active:scale-[0.99] text-white py-3.5 rounded-2xl font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-[#796AEF]/25 transition-all cursor-pointer group disabled:opacity-50 disabled:cursor-not-allowed"
         >
           {isStarting ? (
             <span className="flex items-center gap-2">
-              <Loader2 className="w-4 h-4 animate-spin text-amber-300" />
+              <Loader2 className="w-4 h-4 animate-spin text-white" />
               {t("connectingToLobby") || "Synchronizing Arena for All Players..."}
             </span>
           ) : (
             <>
-              <Play className="w-4 h-4 text-amber-300 fill-amber-300 group-hover:scale-110 transition-transform" />
+              <Play className="w-4 h-4 text-white fill-white group-hover:scale-110 transition-transform" />
               <span>{t("enterBattleLobbyBtn") || "Launch Battle Quiz for All"}</span>
             </>
           )}

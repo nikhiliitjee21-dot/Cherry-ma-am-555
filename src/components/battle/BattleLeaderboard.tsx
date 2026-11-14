@@ -39,16 +39,16 @@ export const BattleLeaderboard: React.FC<BattleLeaderboardProps> = ({
       {/* Header with Title & Room Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-amber-50 border border-amber-200/80 flex items-center justify-center shrink-0">
-            <Trophy className="w-4 h-4 text-amber-500" />
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 flex items-center justify-center shrink-0">
+            <Trophy className="w-4 h-4 text-[#796AEF]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
               <h4 className="text-xs sm:text-sm font-black text-slate-900 uppercase tracking-wide">
                 {t("liveBattleLeaderboard") || "Live Battle Leaderboard"}
               </h4>
-              <span className="flex items-center gap-1 bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-[9px] font-bold px-1.5 py-0.5 rounded-full">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="flex items-center gap-1 bg-[#796AEF]/10 border border-[#796AEF]/25 text-[#796AEF] text-[9px] font-bold px-1.5 py-0.5 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#796AEF] animate-pulse" />
                 {t("realTimeBadge") || "Real-Time"}
               </span>
             </div>
@@ -109,7 +109,7 @@ export const BattleLeaderboard: React.FC<BattleLeaderboardProps> = ({
                 key={p.uid || `participant_${idx}`}
                 className={`flex items-center justify-between p-2.5 sm:p-3 rounded-2xl border transition-all text-left ${
                   isMe
-                    ? "bg-indigo-50/70 border-[#796AEF]/40 shadow-xs"
+                    ? "bg-[#796AEF]/10 border-[#796AEF]/30 shadow-xs"
                     : isTop3
                     ? "bg-white hover:bg-slate-50/80 border-slate-200"
                     : "bg-slate-50/60 hover:bg-white border-slate-100"

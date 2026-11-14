@@ -21,7 +21,7 @@ export const BattleRoomCodeCard: React.FC<BattleRoomCodeCardProps> = ({
   return (
     <div className="bg-[#796AEF]/10 border border-[#796AEF]/20 rounded-2xl p-3.5 text-center space-y-2">
       <div className="flex items-center justify-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-[#1E293B]">
-        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+        <Sparkles className="w-3.5 h-3.5 text-[#796AEF]" />
         <span>{t("enterRoomCodeLabel") || "Share 6-Digit Join Code with Friends"}</span>
       </div>
 
