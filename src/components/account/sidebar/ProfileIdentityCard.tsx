@@ -137,7 +137,7 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
             <button
               type="submit"
               disabled={savingProfile}
-              className="flex-1 bg-[#796AEF] hover:bg-[#6858e0] text-white text-xs font-bold tracking-wider uppercase py-2.5 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
+              className="flex-1 bg-[#796AEF] hover:bg-[#6857DE] text-white text-xs font-bold tracking-wider uppercase py-2.5 rounded-xl transition-all cursor-pointer shadow-xs active:scale-95 disabled:opacity-50"
             >
               {savingProfile ? (t("savingBtn") || "Saving...") : (t("saveUpdatesBtn") || "Save updates")}
             </button>
@@ -184,7 +184,7 @@ export const ProfileIdentityCard: React.FC<ProfileIdentityCardProps> = ({
             <button
               type="button"
               onClick={() => setEditingProfile(true)}
-              className="shrink-0 px-2.5 py-1.5 bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-[#796AEF] border border-slate-200/80 hover:border-indigo-200 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-xs font-bold shadow-2xs group active:scale-95"
+              className="shrink-0 px-2.5 py-1.5 bg-slate-50 hover:bg-[#796AEF]/10 text-slate-700 hover:text-[#796AEF] border border-slate-200/80 hover:border-[#796AEF]/30 rounded-xl transition-all cursor-pointer flex items-center gap-1 text-xs font-bold shadow-2xs group active:scale-95"
               title="Edit Profile Particulars"
             >
               <Edit3 className="w-3 h-3 text-slate-400 group-hover:text-[#796AEF] transition-colors" />

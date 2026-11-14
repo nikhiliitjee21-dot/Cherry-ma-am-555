@@ -73,7 +73,7 @@ export const StudentProfileDashboardView: React.FC<StudentProfileDashboardViewPr
 
           {/* Quick Badges */}
           <div className="flex items-center gap-2 flex-wrap shrink-0">
-            <span className="px-3 py-1 bg-indigo-50 text-[#796AEF] border border-indigo-100 rounded-xl text-xs font-bold font-mono">
+            <span className="px-3 py-1 bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 rounded-xl text-xs font-bold font-mono">
               {localizedGrade}
             </span>
             <span className="px-3 py-1 bg-slate-50 text-slate-700 border border-slate-200 rounded-xl text-xs font-bold">
@@ -167,7 +167,7 @@ export const StudentProfileDashboardView: React.FC<StudentProfileDashboardViewPr
             className="bg-white p-4 rounded-2xl border border-[#EFF1F5] hover:border-[#796AEF]/40 transition-all text-left flex items-center justify-between gap-3 shadow-2xs group cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-200/60 text-[#796AEF] flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
                 <Award className="w-5 h-5 text-[#796AEF]" />
               </div>
               <div className="min-w-0">
@@ -205,8 +205,8 @@ export const StudentProfileDashboardView: React.FC<StudentProfileDashboardViewPr
             className="bg-white p-4 rounded-2xl border border-[#EFF1F5] hover:border-[#796AEF]/40 transition-all text-left flex items-center justify-between gap-3 shadow-2xs group cursor-pointer"
           >
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 border border-purple-200/60 text-purple-600 flex items-center justify-center shrink-0">
-                <Key className="w-5 h-5 text-purple-500" />
+              <div className="w-10 h-10 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+                <Key className="w-5 h-5 text-[#796AEF]" />
               </div>
               <div className="min-w-0">
                 <p className="text-xs font-bold text-slate-900 truncate">{t("apiKeyCardTitle") || "Gemini API Key"}</p>

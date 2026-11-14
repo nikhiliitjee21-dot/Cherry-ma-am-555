@@ -28,7 +28,7 @@ export const AcademicProgressCard: React.FC<AcademicProgressCardProps> = ({
       <div className="bg-white border border-slate-200/90 rounded-2xl p-2.5 sm:p-3 shadow-2xs flex items-center justify-between gap-1.5">
         {/* Classes Attended */}
         <div className="flex items-center gap-2 flex-1 min-w-0">
-          <div className="w-8 h-8 rounded-xl bg-indigo-50 border border-indigo-100/80 text-[#796AEF] flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
             <GraduationCap className="w-4 h-4" />
           </div>
           <div className="min-w-0">

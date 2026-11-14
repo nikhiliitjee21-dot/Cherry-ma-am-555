@@ -45,7 +45,7 @@ export const ProfileQuickActionCards: React.FC<ProfileQuickActionCardsProps> = (
               </span>
             </div>
           </div>
-          <span className="shrink-0 px-2 py-0.5 rounded-full bg-indigo-50 text-[#796AEF] border border-indigo-200/60 text-[10px] font-extrabold uppercase tracking-wide">
+          <span className="shrink-0 px-2 py-0.5 rounded-full bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 text-[10px] font-extrabold uppercase tracking-wide">
             Up to 30% + 10%
           </span>
         </div>
@@ -55,7 +55,7 @@ export const ProfileQuickActionCards: React.FC<ProfileQuickActionCardsProps> = (
         <button
           type="button"
           onClick={onOpenReferral}
-          className="w-full bg-[#796AEF] hover:bg-[#6858e0] text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98]"
+          className="w-full bg-[#796AEF] hover:bg-[#6857DE] text-white text-xs font-bold py-2.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98]"
         >
           <Gift className="w-3.5 h-3.5" />
           <span>{t("openReferHub") || "Open Refer & Earn Hub 🚀"}</span>
@@ -66,7 +66,7 @@ export const ProfileQuickActionCards: React.FC<ProfileQuickActionCardsProps> = (
       <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-4 text-left space-y-3 shadow-2xs relative overflow-hidden">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 border border-indigo-100/80 text-[#796AEF] flex items-center justify-center shrink-0 shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0 shadow-2xs">
               <Sparkles className="w-4 h-4" />
             </div>
             <div className="min-w-0">
@@ -94,15 +94,15 @@ export const ProfileQuickActionCards: React.FC<ProfileQuickActionCardsProps> = (
           <button
             type="button"
             onClick={onOpenKiaraChat}
-            className="bg-[#796AEF] hover:bg-[#6858e0] text-white text-xs font-bold py-2.5 px-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98]"
+            className="bg-[#796AEF] hover:bg-[#6857DE] text-white text-xs font-bold py-2.5 px-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98]"
           >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+            <Sparkles className="w-3.5 h-3.5 text-white" />
             <span className="truncate">{t("chatFullBtn") || "Chat (Full)"}</span>
           </button>
           <button
             type="button"
             onClick={onOpenKiaraVoice}
-            className="bg-slate-50 hover:bg-indigo-50 text-slate-800 hover:text-[#796AEF] border border-slate-200/80 hover:border-indigo-200 text-xs font-bold py-2.5 px-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs active:scale-[0.98]"
+            className="bg-slate-50 hover:bg-[#796AEF]/10 text-slate-800 hover:text-[#796AEF] border border-slate-200/80 hover:border-[#796AEF]/30 text-xs font-bold py-2.5 px-2 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-2xs active:scale-[0.98]"
           >
             <Radio className="w-3.5 h-3.5 text-[#796AEF] animate-pulse" />
             <span className="truncate">{t("liveVoiceBtn") || "Live Voice 🎙️"}</span>
@@ -118,7 +118,7 @@ export const ProfileQuickActionCards: React.FC<ProfileQuickActionCardsProps> = (
               className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-2xs border ${
                 hasCustomKey
                   ? "bg-emerald-50 border-emerald-200/80 text-emerald-600"
-                  : "bg-indigo-50 border-indigo-200/80 text-[#796AEF]"
+                  : "bg-[#796AEF]/10 border-[#796AEF]/20 text-[#796AEF]"
               }`}
             >
               <Key className="w-4 h-4" />
@@ -157,7 +157,7 @@ export const ProfileQuickActionCards: React.FC<ProfileQuickActionCardsProps> = (
           className={`w-full text-xs font-bold py-2.5 px-3 rounded-xl transition-all cursor-pointer flex items-center justify-center gap-1.5 shadow-xs active:scale-[0.98] ${
             hasCustomKey
               ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-              : "bg-[#796AEF] hover:bg-[#6858e0] text-white"
+              : "bg-[#796AEF] hover:bg-[#6857DE] text-white"
           }`}
         >
           <Key className="w-3.5 h-3.5" />
