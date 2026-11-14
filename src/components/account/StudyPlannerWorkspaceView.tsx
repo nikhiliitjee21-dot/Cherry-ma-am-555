@@ -20,6 +20,7 @@ import {
   recordPlannerActivityDate,
 } from "./planner/plannerUtils";
 import { getStudyDaysPlan } from "./macro/plannerData";
+import { useStudyPlanCoverage } from "./planner/useStudyPlanCoverage";
 
 export interface StudyPlannerWorkspaceViewProps {
   subject: string;
@@ -29,6 +30,10 @@ export interface StudyPlannerWorkspaceViewProps {
   isEnglish?: boolean;
   lowestMetric?: any;
   pastSessions?: any[];
+  quizAttempts?: any[];
+  dashboardStats?: any;
+  snapshots?: any[];
+  masteredCards?: Record<string, boolean>;
   onEnterClassroom?: () => void;
   onDiscussWithCherry?: (topic: any) => void;
   onOpenKiaraVoice?: () => void;
@@ -43,13 +48,36 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   isEnglish = false,
   lowestMetric,
   pastSessions,
+  quizAttempts = [],
+  dashboardStats,
+  snapshots = [],
+  masteredCards = {},
   onEnterClassroom,
   onDiscussWithCherry,
   onOpenKiaraVoice,
   onOpenSpeedSprint,
 }) => {
+  const {
+    coverageSummary,
+    aiRecommendations,
+    customTasks,
+    addCustomTask,
+    adoptAiRecommendation,
+    removeCustomTask,
+    toggleCustomTask,
+  } = useStudyPlanCoverage({
+    subject,
+    grade,
+    quizAttempts,
+    pastSessions,
+    snapshots,
+    masteredCards,
+    isEnglish,
+  });
+
   const todayIdx = useMemo(() => getTodayDayIndex(), []);
   const [activeDayIndex, setActiveDayIndex] = useState<number>(todayIdx);
+
 
   const [completedTasks, setCompletedTasks] = useState<Record<string, boolean>>(() =>
     loadPlannerTasks(subject)

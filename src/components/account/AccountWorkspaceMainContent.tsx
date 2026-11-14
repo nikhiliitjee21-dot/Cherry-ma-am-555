@@ -150,6 +150,10 @@ export const AccountWorkspaceMainContent: React.FC<AccountWorkspaceMainContentPr
         isEnglish={isEnglish}
         lowestMetric={lowestMetric}
         pastSessions={pastSessions}
+        quizAttempts={quizAttempts}
+        dashboardStats={dashboardStats}
+        snapshots={snapshots}
+        masteredCards={masteredCards}
         onEnterClassroom={onEnterClassroom}
         onDiscussWithCherry={onDiscussWithCherry}
         onOpenKiaraVoice={onOpenKiaraVoice}

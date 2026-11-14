@@ -1,0 +1,494 @@
+/**
+ * useStudyPlanCoverage.ts
+ * Core analytical hook for 4-Bucket Syllabus Coverage & Dual-Engine Study Planning.
+ * Combines Curriculum syllabus topics with 7-Layer Solo Quiz telemetry,
+ * Ebbinghaus decay signals, and student-customized schedule items.
+ */
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { CURRICULUM_DATABASE } from "../../curriculum/curriculumData";
+import {
+  PlannerCoverageStatus,
+  PlannerCoverageTopic,
+  PlannerCoverageSummary,
+  ChapterCoverageItem,
+  StudentCustomTask,
+  AiPlanRecommendation,
+  PlannerGoalType,
+} from "./plannerCoverageTypes";
+
+interface UseStudyPlanCoverageParams {
+  subject: string;
+  grade?: string | number;
+  quizAttempts?: any[];
+  pastSessions?: any[];
+  snapshots?: any[];
+  masteredCards?: Record<string, boolean>;
+  isEnglish?: boolean;
+}
+
+export function useStudyPlanCoverage({
+  subject = "Mathematics",
+  grade = 10,
+  quizAttempts = [],
+  pastSessions = [],
+  snapshots = [],
+  masteredCards = {},
+  isEnglish = false,
+}: UseStudyPlanCoverageParams) {
+  const numericGrade = typeof grade === "number" ? grade : parseInt(String(grade).replace(/\D/g, ""), 10) || 10;
+  const storageKey = `cherry_custom_tasks_${subject.toLowerCase()}_g${numericGrade}`;
+
+  // 1. Student Custom Tasks state loaded from localStorage
+  const [customTasks, setCustomTasks] = useState<StudentCustomTask[]>(() => {
+    if (typeof window === "undefined") return [];
+    try {
+      const saved = localStorage.getItem(storageKey);
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  // Keep tasks synced with localStorage
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(customTasks));
+      } catch (_) {}
+    }
+  }, [customTasks, storageKey]);
+
+  // Sync custom tasks when subject/grade changes
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        setCustomTasks(saved ? JSON.parse(saved) : []);
+      } catch {
+        setCustomTasks([]);
+      }
+    }
+  }, [storageKey]);
+
+  // 2. Compute 4-Bucket Syllabus Coverage
+  const coverageSummary: PlannerCoverageSummary = useMemo(() => {
+    const subjNorm = subject.toLowerCase();
+    const isMath = subjNorm.includes("math") || subjNorm.includes("गणित") || subjNorm.includes("algebra") || subjNorm.includes("geometry");
+    const isScience = subjNorm.includes("sci") || subjNorm.includes("विज्ञान") || subjNorm.includes("phys") || subjNorm.includes("chem") || subjNorm.includes("bio");
+
+    // Filter chapters matching current subject
+    let relevantChapters = CURRICULUM_DATABASE.filter((ch) => {
+      const chSubj = ch.subject.toLowerCase();
+      if (isMath) return chSubj === "mathematics";
+      if (isScience) return chSubj === "physics" || chSubj === "chemistry" || chSubj === "biology";
+      return chSubj.includes(subjNorm);
+    });
+
+    if (relevantChapters.length === 0) {
+      relevantChapters = CURRICULUM_DATABASE; // Fallback to all curriculum
+    }
+
+    // Ingest Solo Quiz Telemetry
+    const telemetryByTopic: Record<
+      string,
+      {
+        total: number;
+        correct: number;
+        traps: string[];
+        lastSeenDaysAgo: number;
+        hasMistake: boolean;
+        samplePrompt?: string;
+        sampleAnswer?: string;
+      }
+    > = {};
+
+    let totalQuestionsAnalyzed = 0;
+    const hasRealTelemetry = Array.isArray(quizAttempts) && quizAttempts.some((a) => Array.isArray(a.history) && a.history.length > 0);
+
+    if (Array.isArray(quizAttempts)) {
+      quizAttempts.forEach((attempt) => {
+        let daysAgo = 1;
+        if (attempt.createdAt || attempt.timestamp || attempt.date) {
+          const parsed = new Date(attempt.createdAt || attempt.timestamp || attempt.date).getTime();
+          if (!isNaN(parsed)) {
+            daysAgo = Math.max(0, Math.floor((Date.now() - parsed) / (1000 * 60 * 60 * 24)));
+          }
+        }
+
+        if (Array.isArray(attempt.history)) {
+          attempt.history.forEach((h: any) => {
+            totalQuestionsAnalyzed++;
+            const topicKey = (h.conceptTested || h.theoryTested || attempt.topic || attempt.chapter || "").toLowerCase().trim();
+            if (!topicKey) return;
+
+            if (!telemetryByTopic[topicKey]) {
+              telemetryByTopic[topicKey] = {
+                total: 0,
+                correct: 0,
+                traps: [],
+                lastSeenDaysAgo: daysAgo,
+                hasMistake: false,
+                samplePrompt: h.question || h.questionText,
+                sampleAnswer: h.distractorFeedback || h.explanation || h.correctAnswer,
+              };
+            }
+
+            telemetryByTopic[topicKey].total += 1;
+            if (h.isCorrect) {
+              telemetryByTopic[topicKey].correct += 1;
+            } else {
+              telemetryByTopic[topicKey].hasMistake = true;
+            }
+
+            if (h.trapTag && !telemetryByTopic[topicKey].traps.includes(h.trapTag)) {
+              telemetryByTopic[topicKey].traps.push(h.trapTag);
+            }
+          });
+        }
+      });
+    }
+
+    // Ingest past sessions
+    const sessionsByTopic = new Set<string>();
+    pastSessions.forEach((s) => {
+      if (s.topic) sessionsByTopic.add(s.topic.toLowerCase().trim());
+      if (s.subject) sessionsByTopic.add(s.subject.toLowerCase().trim());
+    });
+
+    const topicsByStatus: Record<PlannerCoverageStatus, PlannerCoverageTopic[]> = {
+      mastered: [],
+      revision_due: [],
+      active_gap: [],
+      untouched: [],
+    };
+
+    const chaptersMap: Record<string, ChapterCoverageItem> = {};
+
+    relevantChapters.forEach((ch) => {
+      const chName = ch.title;
+      if (!chaptersMap[chName]) {
+        chaptersMap[chName] = {
+          chapter: chName,
+          subject: ch.subject,
+          total: 0,
+          mastered: 0,
+          revisionDue: 0,
+          activeGap: 0,
+          untouched: 0,
+          completionPercent: 0,
+        };
+      }
+
+      ch.subtopics.forEach((sub) => {
+        chaptersMap[chName].total += 1;
+
+        const subTitleNorm = sub.title.toLowerCase().trim();
+        const chTitleNorm = ch.title.toLowerCase().trim();
+
+        // Match with telemetry
+        let matchedTelem: any = null;
+        for (const [key, data] of Object.entries(telemetryByTopic)) {
+          if (
+            subTitleNorm.includes(key) ||
+            key.includes(subTitleNorm) ||
+            chTitleNorm.includes(key) ||
+            key.includes(chTitleNorm)
+          ) {
+            matchedTelem = data;
+            break;
+          }
+        }
+
+        const isStudiedInSession =
+          sessionsByTopic.has(subTitleNorm) || sessionsByTopic.has(chTitleNorm);
+
+        let status: PlannerCoverageStatus = "untouched";
+        let statusLabel = isEnglish ? "Untouched (New Syllabus)" : "अछूता (नया पाठ्यक्रम)";
+        let statusColor = "text-slate-600 bg-slate-100 border-slate-200";
+        let reason = isEnglish ? "Not yet started in sessions or solo quizzes." : "अभी तक किसी सत्र या क्विज़ में शुरू नहीं किया गया।";
+        let recommendedAction: PlannerCoverageTopic["recommendedAction"] = "read_chapter";
+        let recommendedActionLabel = isEnglish ? "Start Chapter 📖" : "शुरुआत करें 📖";
+        let accuracy: number | undefined;
+        let retentionPercent: number | undefined;
+        let daysAgo: number | undefined;
+        let trapTags: string[] | undefined;
+
+        if (matchedTelem) {
+          accuracy = Math.round((matchedTelem.correct / Math.max(1, matchedTelem.total)) * 100);
+          daysAgo = matchedTelem.lastSeenDaysAgo;
+          trapTags = matchedTelem.traps;
+
+          // Ebbinghaus decay estimation: R = accuracy * exp(-t / S)
+          const halfLife = matchedTelem.hasMistake ? 2.5 : 8.0;
+          retentionPercent = Math.max(15, Math.min(100, Math.round(accuracy * Math.exp(-daysAgo / halfLife))));
+
+          if (matchedTelem.hasMistake || matchedTelem.traps.length > 0 || accuracy < 60) {
+            status = "active_gap";
+            statusLabel = isEnglish ? "Active Blindspot / Trap" : "सक्रिय कमज़ोरी / ट्रैप";
+            statusColor = "text-rose-700 bg-rose-50 border-rose-200";
+            reason = matchedTelem.traps.length > 0
+              ? (isEnglish ? `Stumbled on ${matchedTelem.traps[0]}` : `${matchedTelem.traps[0]} ट्रैप में फंसे`)
+              : (isEnglish ? `Recent quiz accuracy low (${accuracy}%)` : `क्विज़ में कम एक्यूरेसी (${accuracy}%)`);
+            recommendedAction = "cherry_board";
+            recommendedActionLabel = isEnglish ? "Clear on Chalkboard 🚀" : "ब्लैकबोर्ड पर समझें 🚀";
+          } else if (retentionPercent < 72 || daysAgo >= 5) {
+            status = "revision_due";
+            statusLabel = isEnglish ? "Revision Due (Memory Decay)" : "रिवीज़न ज़रूरी (विस्मृति)";
+            statusColor = "text-amber-700 bg-amber-50 border-amber-200";
+            reason = isEnglish
+              ? `Studied ${daysAgo}d ago. Retention dropped to ${retentionPercent}%.`
+              : `${daysAgo} दिन पहले पढ़ा। याददाश्त स्तर गिरकर ${retentionPercent}% रह गया।`;
+            recommendedAction = "flashcard";
+            recommendedActionLabel = isEnglish ? "3-Min Memory Recall 🧠" : "3-मिनट त्वरित दोहराव 🧠";
+          } else {
+            status = "mastered";
+            statusLabel = isEnglish ? "Mastered & Solid" : "पक्की पकड़ (Mastered)";
+            statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
+            reason = isEnglish ? `High accuracy (${accuracy}%) with strong retention.` : `उच्च एक्यूरेसी (${accuracy}%) व सुरक्षित याददाश्त।`;
+            recommendedAction = "speed_sprint";
+            recommendedActionLabel = isEnglish ? "Speed Sprint Drill ⚡" : "स्पीड स्प्रिंट अभ्यास ⚡";
+          }
+        } else if (isStudiedInSession) {
+          status = "revision_due";
+          statusLabel = isEnglish ? "Needs Active Quiz Test" : "सक्रिय क्विज़ अभ्यास शेष";
+          statusColor = "text-amber-700 bg-amber-50 border-amber-200";
+          reason = isEnglish ? "Covered in lecture session, verify via flashcard." : "व्याख्यान में पढ़ा गया, फ्लैशकार्ड से दोहराएं।";
+          recommendedAction = "flashcard";
+          recommendedActionLabel = isEnglish ? "Practice Flashcard 🧠" : "फ्लैशकार्ड दोहराएं 🧠";
+        }
+
+        // Update chapter stats
+        if (status === "mastered") chaptersMap[chName].mastered += 1;
+        else if (status === "revision_due") chaptersMap[chName].revisionDue += 1;
+        else if (status === "active_gap") chaptersMap[chName].activeGap += 1;
+        else chaptersMap[chName].untouched += 1;
+
+        topicsByStatus[status].push({
+          id: sub.id,
+          name: isEnglish ? sub.title : (sub.hindiTitle || sub.title),
+          chapter: ch.title,
+          subject: ch.subject,
+          grade: ch.grade,
+          status,
+          statusLabel,
+          statusColor,
+          accuracy,
+          retentionPercent,
+          daysSinceStudied: daysAgo,
+          trapTags,
+          reason,
+          recommendedAction,
+          recommendedActionLabel,
+          coreFormula: sub.keyFormula,
+          keyTakeaway: isEnglish ? sub.coreTakeaway : (sub.hindiCoreTakeaway || sub.coreTakeaway),
+        });
+      });
+    });
+
+    const chaptersList = Object.values(chaptersMap).map((ch) => {
+      const covered = ch.mastered + ch.revisionDue + ch.activeGap;
+      const completionPercent = Math.round((covered / Math.max(1, ch.total)) * 100);
+      return { ...ch, completionPercent };
+    });
+
+    const masteredCount = topicsByStatus.mastered.length;
+    const revisionDueCount = topicsByStatus.revision_due.length;
+    const activeGapCount = topicsByStatus.active_gap.length;
+    const untouchedCount = topicsByStatus.untouched.length;
+    const totalTopics = masteredCount + revisionDueCount + activeGapCount + untouchedCount;
+
+    const coveragePercent = Math.round(
+      ((masteredCount + revisionDueCount + activeGapCount) / Math.max(1, totalTopics)) * 100
+    );
+    const masteryPercent = Math.round((masteredCount / Math.max(1, totalTopics)) * 100);
+
+    return {
+      masteredCount,
+      revisionDueCount,
+      activeGapCount,
+      untouchedCount,
+      totalTopics,
+      coveragePercent,
+      masteryPercent,
+      topicsByStatus,
+      chaptersList,
+      isRealTelemetry: hasRealTelemetry,
+      totalQuestionsAnalyzed,
+    };
+  }, [subject, quizAttempts, pastSessions, isEnglish]);
+
+  // 3. AI Generated Recommendations based on actual gaps & decay
+  const aiRecommendations: AiPlanRecommendation[] = useMemo(() => {
+    const recs: AiPlanRecommendation[] = [];
+
+    // Rec 1: High-priority Blindspot from Active Gaps
+    const topGaps = coverageSummary.topicsByStatus.active_gap;
+    if (topGaps.length > 0) {
+      const gap = topGaps[0];
+      recs.push({
+        id: `ai-rec-gap-${gap.id}`,
+        topicName: gap.name,
+        chapter: gap.chapter,
+        subject: gap.subject,
+        urgency: "critical",
+        category: "blindspot_remedy",
+        reason: gap.reason,
+        suggestedDay: 0, // Today
+        trapTag: gap.trapTags?.[0],
+        goalType: "practice",
+        actionPayload: {
+          topic: gap.name,
+          subject: gap.subject,
+          question: `Cherry Ma'am, please explain "${gap.name}" on the chalkboard. I stumbled on trap "${gap.trapTags?.[0] || 'concept gap'}".`,
+          hint: gap.keyTakeaway,
+        },
+      });
+    }
+
+    // Rec 2: Memory Decay Revision Due
+    const topDecays = coverageSummary.topicsByStatus.revision_due;
+    if (topDecays.length > 0) {
+      const decay = topDecays[0];
+      recs.push({
+        id: `ai-rec-decay-${decay.id}`,
+        topicName: decay.name,
+        chapter: decay.chapter,
+        subject: decay.subject,
+        urgency: "high",
+        category: "ebbinghaus_revision",
+        reason: decay.reason,
+        suggestedDay: 1, // Tomorrow
+        retentionScore: decay.retentionPercent,
+        goalType: "revision",
+        actionPayload: {
+          topic: decay.name,
+          subject: decay.subject,
+          hint: decay.keyTakeaway,
+          question: `Cherry Ma'am, give me a quick 3-minute spaced retention booster on ${decay.name}.`,
+        },
+      });
+    }
+
+    // Rec 3: Next Untouched Syllabus Topic
+    const topUntouched = coverageSummary.topicsByStatus.untouched;
+    if (topUntouched.length > 0) {
+      const nextTopic = topUntouched[0];
+      recs.push({
+        id: `ai-rec-new-${nextTopic.id}`,
+        topicName: nextTopic.name,
+        chapter: nextTopic.chapter,
+        subject: nextTopic.subject,
+        urgency: "moderate",
+        category: "prerequisite_fix",
+        reason: isEnglish
+          ? "Next foundational chapter in board exam syllabus queue."
+          : "बोर्ड परीक्षा पाठ्यक्रम में अगला महत्वपूर्ण अध्याय।",
+        suggestedDay: 2,
+        goalType: "learn",
+        actionPayload: {
+          topic: nextTopic.name,
+          subject: nextTopic.subject,
+          hint: nextTopic.keyTakeaway,
+          question: `Cherry Ma'am, let's start studying "${nextTopic.name}" from ${nextTopic.chapter}.`,
+        },
+      });
+    }
+
+    // Rec 4: Speed Sprint challenge for Mastered Topic
+    const topMastered = coverageSummary.topicsByStatus.mastered;
+    if (topMastered.length > 0) {
+      const sprintTopic = topMastered[0];
+      recs.push({
+        id: `ai-rec-sprint-${sprintTopic.id}`,
+        topicName: sprintTopic.name,
+        chapter: sprintTopic.chapter,
+        subject: sprintTopic.subject,
+        urgency: "moderate",
+        category: "speed_drill",
+        reason: isEnglish ? "Sharpen solving velocity & automaticity." : "हल करने की गति व दक्षता को 30s तेज़ करें।",
+        suggestedDay: 4,
+        goalType: "exam_prep",
+      });
+    }
+
+    return recs;
+  }, [coverageSummary, isEnglish]);
+
+  // 4. Action Handlers for Student Custom Tasks & AI Adoption
+  const addCustomTask = useCallback(
+    (taskData: {
+      chapter: string;
+      topic: string;
+      targetDay: number;
+      goalType: PlannerGoalType;
+      notes?: string;
+      trapTag?: string;
+      formula?: string;
+      contextPayload?: any;
+    }) => {
+      const newTask: StudentCustomTask = {
+        id: `custom-task-${Date.now()}-${Math.random().toString(36).substr(2, 4)}`,
+        subject,
+        chapter: taskData.chapter,
+        topic: taskData.topic,
+        targetDay: taskData.targetDay,
+        goalType: taskData.goalType,
+        isDone: false,
+        source: "student_custom",
+        createdAt: new Date().toISOString(),
+        notes: taskData.notes,
+        trapTag: taskData.trapTag,
+        formula: taskData.formula,
+        contextPayload: taskData.contextPayload,
+      };
+
+      setCustomTasks((prev) => [newTask, ...prev]);
+      return newTask;
+    },
+    [subject]
+  );
+
+  const adoptAiRecommendation = useCallback(
+    (rec: AiPlanRecommendation, targetDay?: number) => {
+      const day = targetDay !== undefined ? targetDay : rec.suggestedDay;
+      const newTask: StudentCustomTask = {
+        id: `adopted-rec-${Date.now()}-${rec.id}`,
+        subject: rec.subject,
+        chapter: rec.chapter,
+        topic: rec.topicName,
+        targetDay: day,
+        goalType: rec.goalType,
+        isDone: false,
+        source: "ai_suggested",
+        createdAt: new Date().toISOString(),
+        notes: rec.reason,
+        trapTag: rec.trapTag,
+        contextPayload: rec.actionPayload,
+      };
+
+      setCustomTasks((prev) => [newTask, ...prev]);
+      return newTask;
+    },
+    []
+  );
+
+  const removeCustomTask = useCallback((taskId: string) => {
+    setCustomTasks((prev) => prev.filter((t) => t.id !== taskId));
+  }, []);
+
+  const toggleCustomTask = useCallback((taskId: string) => {
+    setCustomTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, isDone: !t.isDone } : t))
+    );
+  }, []);
+
+  return {
+    coverageSummary,
+    aiRecommendations,
+    customTasks,
+    addCustomTask,
+    adoptAiRecommendation,
+    removeCustomTask,
+    toggleCustomTask,
+  };
+}
