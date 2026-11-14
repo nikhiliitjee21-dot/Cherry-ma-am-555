@@ -111,15 +111,42 @@ export function useStudentDataSync({ subject }: UseStudentDataSyncProps = {}) {
           setSnapshots(JSON.parse(cachedSnapsStr));
         } catch (_) {}
       }
-      const cachedQuizzes = localStorage.getItem(
-        `guest_quiz_attempts_${subject}`,
-      );
-      if (cachedQuizzes) {
-        try {
-          setQuizAttempts(JSON.parse(cachedQuizzes));
-        } catch (_) {}
-      }
-      return;
+      const loadGuestAttempts = () => {
+        const attempts: any[] = [];
+        if (subject) {
+          const direct = localStorage.getItem(`guest_quiz_attempts_${subject}`);
+          if (direct) {
+            try { attempts.push(...JSON.parse(direct)); } catch (_) {}
+          }
+          const lower = localStorage.getItem(`guest_quiz_attempts_${subject.toLowerCase()}`);
+          if (lower && lower !== direct) {
+            try { attempts.push(...JSON.parse(lower)); } catch (_) {}
+          }
+        }
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && k.startsWith("guest_quiz_attempts_") && k !== `guest_quiz_attempts_${subject}`) {
+            try {
+              const list = JSON.parse(localStorage.getItem(k) || "[]");
+              if (Array.isArray(list)) attempts.push(...list);
+            } catch (_) {}
+          }
+        }
+        const uniqueAttempts = attempts.filter((a, idx, arr) =>
+          arr.findIndex(o => (o.attemptId && o.attemptId === a.attemptId) || (o.timestamp && o.timestamp === a.timestamp && o.docName === a.docName)) === idx
+        );
+        setQuizAttempts(uniqueAttempts);
+      };
+
+      loadGuestAttempts();
+
+      const handleAttemptEvent = () => {
+        loadGuestAttempts();
+      };
+      window.addEventListener("cherry_quiz_attempt_saved", handleAttemptEvent);
+      return () => {
+        window.removeEventListener("cherry_quiz_attempt_saved", handleAttemptEvent);
+      };
     }
 
     // 1. Real-time board snapshots listener

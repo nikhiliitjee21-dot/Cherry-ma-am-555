@@ -99,6 +99,9 @@ export async function persistQuizAttempt(payload: any): Promise<boolean> {
       const guest = JSON.parse(localStorage.getItem(key) || "[]");
       guest.push(payload);
       localStorage.setItem(key, JSON.stringify(guest));
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("cherry_quiz_attempt_saved", { detail: payload }));
+      }
       return true;
     } catch {
       return false;
@@ -111,6 +114,9 @@ export async function persistQuizAttempt(payload: any): Promise<boolean> {
       aggregateStudentQuizMetrics(uid, { ...payload, attemptId }).catch((e) =>
         console.warn("[QuizAnalytics] Profile metrics aggregation deferred:", e)
       );
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("cherry_quiz_attempt_saved", { detail: payload }));
+      }
       return true;
     } catch {
       return false;
