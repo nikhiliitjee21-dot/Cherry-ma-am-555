@@ -16,6 +16,12 @@ import { QuizConfigBranch } from "../../../components/quiz/QuizConfigBranch";
 import { QuizActiveQuestionView } from "../../../components/quiz/QuizActiveQuestionView";
 import { QuizResultView } from "../../../components/quiz/QuizResultView";
 import { QuizLeaderboard } from "../../../components/quiz/QuizLeaderboard";
+import { StudentCustomTask } from "../../../components/account/planner/plannerCoverageTypes";
+import {
+  saveStudentCustomTasks,
+  loadStudentCustomTasks,
+  getTodayDayIndex,
+} from "../../../components/account/planner/plannerUtils";
 
 export { QuizLeaderboard } from "../../../components/quiz/QuizLeaderboard";
 
@@ -190,26 +196,50 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
   };
 
   const handleSyncWeakToStudyPlan = () => {
-    const weakItems = answersHistory.filter(a => !a.isCorrect);
+    const weakItems = answersHistory.filter((a) => !a.isCorrect);
     if (weakItems.length === 0) {
       onToast("No weak concepts found! You achieved 100% accuracy! 🌟", "info");
       return;
     }
     try {
-      const storageKey = `cherry_study_planner_custom_tasks_${selectedSubject.toLowerCase().replace(/[^a-z0-9]/g, "_")}`;
-      const existing = localStorage.getItem(storageKey);
-      const existingTasks = existing ? JSON.parse(existing) : [];
+      const existing = loadStudentCustomTasks(selectedSubject, grade);
+      const todayDay = getTodayDayIndex();
 
-      const newTasks = weakItems.map(item => ({
-        id: `remedial-${Date.now()}-${item.questionIndex}`,
-        label: `Re-practice concept & avoid trap: ${item.conceptTested} (${item.trapTag || 'Misconception'})`,
-        createdAt: new Date().toISOString(),
-        subject: selectedSubject,
-        done: false
-      }));
+      const newRemedialTasks: StudentCustomTask[] = weakItems.map((item, idx) => {
+        const topicName = item.conceptTested || "Tricky Concept Drill";
+        const chapterName = uploadedChapterName || `${selectedSubject} Core`;
 
-      localStorage.setItem(storageKey, JSON.stringify([...existingTasks, ...newTasks]));
-      onToast(`Added ${weakItems.length} weak topic revision tasks to your ${selectedSubject} Study Planner! 📅🎯`, "success");
+        return {
+          id: `remedial-quiz-${Date.now()}-${item.questionIndex || idx}`,
+          subject: selectedSubject,
+          chapter: chapterName,
+          topic: topicName,
+          targetDay: todayDay,
+          goalType: "practice",
+          isDone: false,
+          source: "quiz_remedial",
+          createdAt: new Date().toISOString(),
+          notes: item.chosenDistractorReason
+            ? `Quiz Trap: ${item.chosenDistractorReason}`
+            : `Remediate error in ${topicName} (Trap: ${item.trapTag || "Conceptual Trap"})`,
+          trapTag: item.trapTag,
+          contextPayload: {
+            topic: topicName,
+            subject: selectedSubject,
+            question: item.question,
+            answer: item.correctAnswerText || item.explanation,
+            hint: item.chosenDistractorReason || item.trapTag,
+          },
+        };
+      });
+
+      saveStudentCustomTasks(selectedSubject, grade, [...newRemedialTasks, ...existing]);
+      onToast(
+        `Added ${weakItems.length} remedial task${
+          weakItems.length > 1 ? "s" : ""
+        } to today's ${selectedSubject} Study Plan! 📅🎯`,
+        "success"
+      );
     } catch (_) {
       onToast("Synced weak concepts to your study plan! 📅", "success");
     }

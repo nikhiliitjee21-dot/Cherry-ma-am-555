@@ -277,9 +277,16 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-indigo-50 text-[#796AEF] border border-indigo-100">
-                          {ct.goalType}
-                        </span>
+                        {ct.source === "quiz_remedial" ? (
+                          <span className="text-[9px] font-mono font-black uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 flex items-center gap-0.5">
+                            <span>⚡</span>
+                            <span>Quiz Trap Remedial</span>
+                          </span>
+                        ) : (
+                          <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.2 rounded bg-indigo-50 text-[#796AEF] border border-indigo-100">
+                            {ct.goalType}
+                          </span>
+                        )}
                         <span className="text-[10px] font-mono text-slate-500 font-semibold truncate">
                           • {ct.chapter}
                         </span>

@@ -72,7 +72,7 @@ export interface StudentCustomTask {
   targetDay: number; // 0 = Monday, ..., 6 = Sunday
   goalType: PlannerGoalType;
   isDone: boolean;
-  source: "student_custom" | "ai_suggested" | "curriculum_default";
+  source: "student_custom" | "ai_suggested" | "curriculum_default" | "quiz_remedial";
   createdAt: string;
   notes?: string;
   trapTag?: string;

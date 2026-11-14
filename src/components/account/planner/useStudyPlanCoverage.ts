@@ -15,6 +15,11 @@ import {
   AiPlanRecommendation,
   PlannerGoalType,
 } from "./plannerCoverageTypes";
+import {
+  loadStudentCustomTasks,
+  saveStudentCustomTasks,
+  STUDY_PLAN_CUSTOM_TASKS_EVENT,
+} from "./plannerUtils";
 
 interface UseStudyPlanCoverageParams {
   subject: string;
@@ -36,39 +41,32 @@ export function useStudyPlanCoverage({
   isEnglish = false,
 }: UseStudyPlanCoverageParams) {
   const numericGrade = typeof grade === "number" ? grade : parseInt(String(grade).replace(/\D/g, ""), 10) || 10;
-  const storageKey = `cherry_custom_tasks_${subject.toLowerCase()}_g${numericGrade}`;
 
-  // 1. Student Custom Tasks state loaded from localStorage
-  const [customTasks, setCustomTasks] = useState<StudentCustomTask[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const saved = localStorage.getItem(storageKey);
-      return saved ? JSON.parse(saved) : [];
-    } catch {
-      return [];
-    }
-  });
-
-  // Keep tasks synced with localStorage
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(customTasks));
-      } catch (_) {}
-    }
-  }, [customTasks, storageKey]);
+  // 1. Student Custom Tasks state loaded from unified localStorage
+  const [customTasks, setCustomTasks] = useState<StudentCustomTask[]>(() =>
+    loadStudentCustomTasks(subject, numericGrade)
+  );
 
   // Sync custom tasks when subject/grade changes
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      try {
-        const saved = localStorage.getItem(storageKey);
-        setCustomTasks(saved ? JSON.parse(saved) : []);
-      } catch {
-        setCustomTasks([]);
-      }
-    }
-  }, [storageKey]);
+    setCustomTasks(loadStudentCustomTasks(subject, numericGrade));
+  }, [subject, numericGrade]);
+
+  // Real-time synchronization when custom/remedial tasks are modified (e.g. from Solo Quiz or modals)
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const handleSync = () => {
+      setCustomTasks(loadStudentCustomTasks(subject, numericGrade));
+    };
+
+    window.addEventListener(STUDY_PLAN_CUSTOM_TASKS_EVENT, handleSync);
+    window.addEventListener("storage", handleSync);
+    return () => {
+      window.removeEventListener(STUDY_PLAN_CUSTOM_TASKS_EVENT, handleSync);
+      window.removeEventListener("storage", handleSync);
+    };
+  }, [subject, numericGrade]);
 
   // 2. Compute 4-Bucket Syllabus Coverage
   const coverageSummary: PlannerCoverageSummary = useMemo(() => {
@@ -442,10 +440,14 @@ export function useStudyPlanCoverage({
         contextPayload: taskData.contextPayload,
       };
 
-      setCustomTasks((prev) => [newTask, ...prev]);
+      setCustomTasks((prev) => {
+        const updated = [newTask, ...prev];
+        saveStudentCustomTasks(subject, numericGrade, updated);
+        return updated;
+      });
       return newTask;
     },
-    [subject]
+    [subject, numericGrade]
   );
 
   const adoptAiRecommendation = useCallback(
@@ -466,21 +468,37 @@ export function useStudyPlanCoverage({
         contextPayload: rec.actionPayload,
       };
 
-      setCustomTasks((prev) => [newTask, ...prev]);
+      setCustomTasks((prev) => {
+        const updated = [newTask, ...prev];
+        saveStudentCustomTasks(rec.subject || subject, numericGrade, updated);
+        return updated;
+      });
       return newTask;
     },
-    []
+    [subject, numericGrade]
   );
 
-  const removeCustomTask = useCallback((taskId: string) => {
-    setCustomTasks((prev) => prev.filter((t) => t.id !== taskId));
-  }, []);
+  const removeCustomTask = useCallback(
+    (taskId: string) => {
+      setCustomTasks((prev) => {
+        const updated = prev.filter((t) => t.id !== taskId);
+        saveStudentCustomTasks(subject, numericGrade, updated);
+        return updated;
+      });
+    },
+    [subject, numericGrade]
+  );
 
-  const toggleCustomTask = useCallback((taskId: string) => {
-    setCustomTasks((prev) =>
-      prev.map((t) => (t.id === taskId ? { ...t, isDone: !t.isDone } : t))
-    );
-  }, []);
+  const toggleCustomTask = useCallback(
+    (taskId: string) => {
+      setCustomTasks((prev) => {
+        const updated = prev.map((t) => (t.id === taskId ? { ...t, isDone: !t.isDone } : t));
+        saveStudentCustomTasks(subject, numericGrade, updated);
+        return updated;
+      });
+    },
+    [subject, numericGrade]
+  );
 
   return {
     coverageSummary,

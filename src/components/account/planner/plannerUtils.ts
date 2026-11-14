@@ -3,6 +3,7 @@
  * Helper utilities for Study Planner calculations, completion rates, and streak tracking.
  */
 import { PlannerDay } from "../macro/plannerData";
+import { StudentCustomTask } from "./plannerCoverageTypes";
 
 export interface PlannerWeeklyStats {
   totalTasks: number;
@@ -194,6 +195,93 @@ export function savePlannerTasks(
   try {
     const key = getPlannerStorageKey(subject);
     localStorage.setItem(key, JSON.stringify(tasks));
+  } catch (_) {}
+}
+
+/**
+ * Event name dispatched when student custom or remedial tasks are modified
+ */
+export const STUDY_PLAN_CUSTOM_TASKS_EVENT = "CHERRY_STUDY_PLAN_CUSTOM_TASKS_SYNC";
+
+/**
+ * Returns subject & grade scoped localStorage key for custom & remedial tasks
+ */
+export function getStudentCustomTasksStorageKey(
+  subject?: string,
+  grade?: string | number
+): string {
+  const normSubj = (subject || "mathematics")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "_");
+  const numGrade =
+    typeof grade === "number"
+      ? grade
+      : parseInt(String(grade || "10").replace(/\D/g, ""), 10) || 10;
+  return `cherry_custom_tasks_${normSubj}_g${numGrade}`;
+}
+
+/**
+ * Safely loads custom & remedial tasks for a subject and grade with legacy schema migration
+ */
+export function loadStudentCustomTasks(
+  subject?: string,
+  grade?: string | number
+): StudentCustomTask[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const key = getStudentCustomTasksStorageKey(subject, grade);
+    const saved = localStorage.getItem(key);
+    if (saved) return JSON.parse(saved);
+
+    // Fallback: check legacy un-graded key if exists (from earlier quick quiz sync)
+    const normSubj = (subject || "mathematics")
+      .trim()
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, "_");
+    const legacy = localStorage.getItem(`cherry_study_planner_custom_tasks_${normSubj}`);
+    if (legacy) {
+      const parsed = JSON.parse(legacy);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        const todayDay = getTodayDayIndex();
+        return parsed.map((item: any, idx: number) => ({
+          id: item.id || `migrated-${Date.now()}-${idx}`,
+          subject: item.subject || subject || "Mathematics",
+          chapter: item.chapter || "Remedial Topic",
+          topic: item.label || item.topic || "Practice Goal",
+          targetDay: typeof item.targetDay === "number" ? item.targetDay : todayDay,
+          goalType: "practice",
+          isDone: Boolean(item.done || item.isDone),
+          source: (item.source || "quiz_remedial") as any,
+          createdAt: item.createdAt || new Date().toISOString(),
+          notes: item.notes || item.label || "",
+          trapTag: item.trapTag,
+        }));
+      }
+    }
+    return [];
+  } catch (_) {
+    return [];
+  }
+}
+
+/**
+ * Safely saves student custom & remedial tasks and notifies active listeners
+ */
+export function saveStudentCustomTasks(
+  subject: string | undefined,
+  grade: string | number | undefined,
+  tasks: StudentCustomTask[]
+): void {
+  if (typeof window === "undefined") return;
+  try {
+    const key = getStudentCustomTasksStorageKey(subject, grade);
+    localStorage.setItem(key, JSON.stringify(tasks));
+    window.dispatchEvent(
+      new CustomEvent(STUDY_PLAN_CUSTOM_TASKS_EVENT, {
+        detail: { subject, grade, tasks },
+      })
+    );
   } catch (_) {}
 }
 
