@@ -300,33 +300,35 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
       />
 
       {/* 2.3 Mobile-First Smart Viewport Segmented Control */}
-      <div className="bg-slate-100/90 p-1 sm:p-1.5 rounded-2xl border border-slate-200/90 flex items-center gap-1">
+      <div className="bg-slate-100/90 p-1 sm:p-1.5 rounded-2xl border border-slate-200/80 flex items-center gap-1 select-none">
         <button
           type="button"
           onClick={() => setPlannerSubTab("timetable")}
-          className={`flex-1 min-h-[44px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+          className={`flex-1 min-h-[42px] sm:min-h-[46px] px-1.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all cursor-pointer ${
             plannerSubTab === "timetable"
-              ? "bg-white text-slate-900 shadow-xs border border-slate-200/60 font-extrabold"
-              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+              ? "bg-white text-slate-900 shadow-2xs border border-slate-200/70 font-extrabold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/40"
           }`}
         >
-          <Calendar className={`w-4 h-4 shrink-0 ${plannerSubTab === "timetable" ? "text-emerald-600" : "text-slate-500"}`} />
-          <span className="truncate">{isEnglish ? "7-Day Timetable" : "7-दिन टाइमटेबल"}</span>
+          <Calendar className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "timetable" ? "text-emerald-600" : "text-slate-500"}`} />
+          <span className="hidden xs:inline truncate">{isEnglish ? "7-Day Timetable" : "7-दिन टाइमटेबल"}</span>
+          <span className="xs:hidden truncate">{isEnglish ? "Timetable" : "टाइमटेबल"}</span>
         </button>
 
         <button
           type="button"
           onClick={() => setPlannerSubTab("ai_insights")}
-          className={`flex-1 min-h-[44px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer relative ${
+          className={`flex-1 min-h-[42px] sm:min-h-[46px] px-1.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all cursor-pointer relative ${
             plannerSubTab === "ai_insights"
-              ? "bg-white text-slate-900 shadow-xs border border-slate-200/60 font-extrabold"
-              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+              ? "bg-white text-slate-900 shadow-2xs border border-slate-200/70 font-extrabold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/40"
           }`}
         >
-          <Brain className={`w-4 h-4 shrink-0 ${plannerSubTab === "ai_insights" ? "text-emerald-600" : "text-slate-500"}`} />
-          <span className="truncate">{isEnglish ? "AI Diagnostics" : "AI सुझाव"}</span>
+          <Brain className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "ai_insights" ? "text-emerald-600" : "text-slate-500"}`} />
+          <span className="hidden xs:inline truncate">{isEnglish ? "AI Diagnostics" : "AI सुझाव"}</span>
+          <span className="xs:hidden truncate">{isEnglish ? "AI Insights" : "सुझाव"}</span>
           {aiRecommendations.length > 0 && (
-            <span className="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-black rounded-full bg-emerald-600 text-white leading-none shrink-0">
+            <span className="inline-flex items-center justify-center min-w-[16px] h-[16px] px-1 text-[9px] font-black rounded-full bg-emerald-600 text-white leading-none shrink-0 shadow-2xs">
               {aiRecommendations.length}
             </span>
           )}
@@ -335,14 +337,15 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
         <button
           type="button"
           onClick={() => setPlannerSubTab("syllabus")}
-          className={`flex-1 min-h-[44px] sm:min-h-[46px] px-2 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 sm:gap-2 transition-all cursor-pointer ${
+          className={`flex-1 min-h-[42px] sm:min-h-[46px] px-1.5 sm:px-3 py-1.5 rounded-xl text-[11.5px] sm:text-sm font-bold flex items-center justify-center gap-1 sm:gap-2 transition-all cursor-pointer ${
             plannerSubTab === "syllabus"
-              ? "bg-white text-slate-900 shadow-xs border border-slate-200/60 font-extrabold"
-              : "text-slate-600 hover:text-slate-900 hover:bg-white/50"
+              ? "bg-white text-slate-900 shadow-2xs border border-slate-200/70 font-extrabold"
+              : "text-slate-600 hover:text-slate-900 hover:bg-white/40"
           }`}
         >
-          <BarChart3 className={`w-4 h-4 shrink-0 ${plannerSubTab === "syllabus" ? "text-emerald-600" : "text-slate-500"}`} />
-          <span className="truncate">{isEnglish ? "Syllabus Matrix" : "पाठ्यक्रम स्थिति"}</span>
+          <BarChart3 className={`w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0 ${plannerSubTab === "syllabus" ? "text-emerald-600" : "text-slate-500"}`} />
+          <span className="hidden xs:inline truncate">{isEnglish ? "Syllabus Matrix" : "पाठ्यक्रम स्थिति"}</span>
+          <span className="xs:hidden truncate">{isEnglish ? "Syllabus" : "सिलेबस"}</span>
           <span className="hidden sm:inline-flex text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">
             {coverageSummary.masteryPercent}%
           </span>
