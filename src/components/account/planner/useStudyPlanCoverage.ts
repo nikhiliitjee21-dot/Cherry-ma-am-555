@@ -159,7 +159,13 @@ export function useStudyPlanCoverage({
     const hasRealTelemetry = Array.isArray(quizAttempts) && quizAttempts.some((a) => Array.isArray(a.history) && a.history.length > 0);
 
     if (Array.isArray(quizAttempts)) {
-      quizAttempts.forEach((attempt) => {
+      const sortedAttempts = [...quizAttempts].sort((a, b) => {
+        const tA = new Date(a.createdAt || a.timestamp || a.date || 0).getTime();
+        const tB = new Date(b.createdAt || b.timestamp || b.date || 0).getTime();
+        return tA - tB;
+      });
+
+      sortedAttempts.forEach((attempt) => {
         let daysAgo = 1;
         if (attempt.createdAt || attempt.timestamp || attempt.date) {
           const parsed = new Date(attempt.createdAt || attempt.timestamp || attempt.date).getTime();
@@ -169,6 +175,23 @@ export function useStudyPlanCoverage({
         }
 
         if (Array.isArray(attempt.history)) {
+          const attemptConceptMistakes: Record<string, boolean> = {};
+          const attemptConceptCorrect: Record<string, number> = {};
+          const attemptConceptTotal: Record<string, number> = {};
+
+          attempt.history.forEach((h: any) => {
+            const rawConcept = (h.conceptTested || h.theoryTested || attempt.topic || attempt.chapter || "").trim();
+            const topicKey = rawConcept.toLowerCase();
+            if (!topicKey) return;
+
+            attemptConceptTotal[topicKey] = (attemptConceptTotal[topicKey] || 0) + 1;
+            if (h.isCorrect) {
+              attemptConceptCorrect[topicKey] = (attemptConceptCorrect[topicKey] || 0) + 1;
+            } else {
+              attemptConceptMistakes[topicKey] = true;
+            }
+          });
+
           attempt.history.forEach((h: any) => {
             totalQuestionsAnalyzed++;
             const rawConcept = (h.conceptTested || h.theoryTested || attempt.topic || attempt.chapter || "").trim();
@@ -191,11 +214,18 @@ export function useStudyPlanCoverage({
             }
 
             telemetryByTopic[topicKey].total += 1;
+            telemetryByTopic[topicKey].lastSeenDaysAgo = daysAgo;
             if (h.isCorrect) {
               telemetryByTopic[topicKey].correct += 1;
             } else {
               telemetryByTopic[topicKey].hasMistake = true;
             }
+
+            // Record latest attempt performance
+            (telemetryByTopic[topicKey] as any).latestMistake = Boolean(attemptConceptMistakes[topicKey]);
+            const tot = attemptConceptTotal[topicKey] || 1;
+            const cor = attemptConceptCorrect[topicKey] || 0;
+            (telemetryByTopic[topicKey] as any).recentAttemptAccuracy = Math.round((cor / tot) * 100);
 
             if (h.trapTag && !telemetryByTopic[topicKey].traps.includes(h.trapTag)) {
               telemetryByTopic[topicKey].traps.push(h.trapTag);
@@ -278,10 +308,17 @@ export function useStudyPlanCoverage({
           trapTags = matchedTelem.traps;
 
           // Ebbinghaus decay estimation: R = accuracy * exp(-t / S)
-          const halfLife = matchedTelem.hasMistake ? 2.5 : 8.0;
+          const isLatestMistake = Boolean((matchedTelem as any).latestMistake);
+          const recentAccuracy = typeof (matchedTelem as any).recentAttemptAccuracy === "number"
+            ? (matchedTelem as any).recentAttemptAccuracy
+            : accuracy;
+          const halfLife = isLatestMistake ? 2.5 : 8.0;
           retentionPercent = Math.max(15, Math.min(100, Math.round(accuracy * Math.exp(-daysAgo / halfLife))));
 
-          if (matchedTelem.hasMistake || matchedTelem.traps.length > 0 || accuracy < 60) {
+          // Conquered check: latest attempt had zero mistakes and scored >= 70%
+          const isConquered = !isLatestMistake && (accuracy >= 70 || recentAccuracy >= 70);
+
+          if ((isLatestMistake || accuracy < 60) && !isConquered) {
             status = "active_gap";
             statusLabel = isEnglish ? "Active Blindspot / Trap" : "सक्रिय कमज़ोरी / ट्रैप";
             statusColor = "text-rose-700 bg-rose-50 border-rose-200";
@@ -303,7 +340,9 @@ export function useStudyPlanCoverage({
             status = "mastered";
             statusLabel = isEnglish ? "Mastered & Solid" : "पक्की पकड़ (Mastered)";
             statusColor = "text-emerald-700 bg-emerald-50 border-emerald-200";
-            reason = isEnglish ? `High accuracy (${accuracy}%) with strong retention.` : `उच्च एक्यूरेसी (${accuracy}%) व सुरक्षित याददाश्त।`;
+            reason = isConquered && matchedTelem.traps.length > 0
+              ? (isEnglish ? `Conquered trap with ${recentAccuracy}% in re-test!` : `पुनः टेस्ट में ${recentAccuracy}% के साथ ट्रैप जीता!`)
+              : (isEnglish ? `High accuracy (${accuracy}%) with strong retention.` : `उच्च एक्यूरेसी (${accuracy}%) व सुरक्षित याददाश्त।`);
             recommendedAction = "speed_sprint";
             recommendedActionLabel = isEnglish ? "Speed Sprint Drill ⚡" : "स्पीड स्प्रिंट अभ्यास ⚡";
           }

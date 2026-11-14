@@ -224,9 +224,24 @@ export function useStudentDataSync({ subject }: UseStudentDataSyncProps = {}) {
       },
     );
 
+    const handleAttemptSaved = (event: Event) => {
+      const customEvt = event as CustomEvent;
+      if (customEvt.detail) {
+        setQuizAttempts((prev) => {
+          const detail = customEvt.detail;
+          if (prev.some((a) => (a.attemptId && a.attemptId === detail.attemptId) || (a.timestamp && a.timestamp === detail.timestamp && a.docName === detail.docName))) {
+            return prev;
+          }
+          return [detail, ...prev];
+        });
+      }
+    };
+    window.addEventListener("cherry_quiz_attempt_saved", handleAttemptSaved);
+
     return () => {
       unsubSnaps();
       unsubQuizzes();
+      window.removeEventListener("cherry_quiz_attempt_saved", handleAttemptSaved);
     };
   }, [currentUser?.uid, subject]);
 
