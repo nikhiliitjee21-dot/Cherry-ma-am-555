@@ -447,6 +447,11 @@ export const QuickQuizView: React.FC<QuickQuizViewProps> = ({
             onStartTrapBreakerReTest={handleStartTrapBreakerReTest}
             onAskCherryQuestion={handleAskCherryQuestion}
             isWeakSyncedToPlan={isWeakSyncedToPlan}
+            onReturnToStudyPlan={() => {
+              if (typeof window !== "undefined") {
+                window.dispatchEvent(new CustomEvent("CHERRY_NAVIGATE_TO_STUDY_PLAN"));
+              }
+            }}
           />
         )}
       </div>

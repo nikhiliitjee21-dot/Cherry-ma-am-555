@@ -4,7 +4,7 @@
  */
 import React from "react";
 import { motion } from "motion/react";
-import { Award, Zap, Flame, Brain, CalendarPlus, RotateCcw, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Award, Zap, Flame, Brain, CalendarPlus, RotateCcw, ArrowRight, CheckCircle2, Sparkles } from "lucide-react";
 import { BattleRoomData } from "../../services/battleRoomService";
 import {
   QuizQuestion,
@@ -39,6 +39,7 @@ interface QuizResultViewProps {
   onStartTrapBreakerReTest?: () => void;
   onAskCherryQuestion?: (q: QuizQuestion, idx: number) => void;
   isWeakSyncedToPlan?: boolean;
+  onReturnToStudyPlan?: () => void;
 }
 
 export const QuizResultView: React.FC<QuizResultViewProps> = ({
@@ -61,7 +62,8 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
   onSyncWeakToStudyPlan,
   onStartTrapBreakerReTest,
   onAskCherryQuestion,
-  isWeakSyncedToPlan = false
+  isWeakSyncedToPlan = false,
+  onReturnToStudyPlan,
 }) => {
   const correctCount = answersHistory.filter(h => h.isCorrect).length;
   const accuracy = questions.length > 0 ? Math.round((correctCount / questions.length) * 100) : 0;
@@ -131,6 +133,43 @@ export const QuizResultView: React.FC<QuizResultViewProps> = ({
         totalQuestions={questions.length}
         subject={selectedSubject}
       />
+
+      {/* 2.6 STUDY PLAN TASK AUTO-COMPLETED CELEBRATION CARD */}
+      {accuracy >= 60 && (
+        <div className="bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-emerald-500/15 border border-emerald-400/60 p-4 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-left shadow-2xs relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-28 h-28 bg-gradient-to-bl from-emerald-200/30 via-transparent to-transparent pointer-events-none rounded-bl-full" />
+          <div className="flex items-center gap-3 min-w-0 relative">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shrink-0 shadow-sm shadow-emerald-600/30">
+              🎉
+            </div>
+            <div className="min-w-0 space-y-0.5">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h6 className="text-xs sm:text-sm font-black text-emerald-950 tracking-tight">
+                  Study Plan Task Auto-Completed!
+                </h6>
+                <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-mono font-black border border-emerald-200/90 flex items-center gap-1 shrink-0">
+                  <Sparkles className="w-3 h-3 text-emerald-600" />
+                  +35 XP Earned
+                </span>
+              </div>
+              <p className="text-[11.5px] text-emerald-900/80 font-medium">
+                Scored {accuracy}%! Task marked complete in your 7-Day Study Timetable.
+              </p>
+            </div>
+          </div>
+
+          {onReturnToStudyPlan && (
+            <button
+              type="button"
+              onClick={onReturnToStudyPlan}
+              className="w-full sm:w-auto min-h-[42px] px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-xl shadow-xs transition-all cursor-pointer active:scale-95 shrink-0 flex items-center justify-center gap-2 touch-manipulation relative"
+              title="Return to Study Plan Timetable"
+            >
+              <span>← Return to Study Plan</span>
+            </button>
+          )}
+        </div>
+      )}
 
       {/* 2.7 CLOSED-LOOP MASTERY & REMEDIAL ACTIONS */}
       {answersHistory.some((h) => !h.isCorrect) && (
