@@ -24,7 +24,7 @@ export interface WeeklySmartStudyPlannerTileProps {
   onDiscussWithCherry?: (topic: any) => void;
   onOpenKiaraVoice?: () => void;
   onOpenSpeedSprint?: () => void;
-  onLaunchQuiz?: (topic: string) => void;
+  onLaunchQuiz?: (topic: string, subject?: string) => void;
   controlledActiveDay?: number;
   onSelectDay?: (idx: number) => void;
   completedTasksMap?: Record<string, boolean>;
@@ -285,6 +285,13 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
 
                     <div className="min-w-0">
                       <div className="flex items-center gap-1.5 flex-wrap">
+                        {/* Subject Badge */}
+                        {ct.subject && (
+                          <span className="text-[9px] font-mono font-black uppercase px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200/90 shadow-2xs">
+                            {ct.subject}
+                          </span>
+                        )}
+
                         {ct.trapTag ? (
                           <span className="text-[9px] font-mono font-bold uppercase px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200/90 flex items-center gap-1">
                             <span>⚠️ Trap:</span>
@@ -333,7 +340,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
                       onClick={(e) => {
                         e.stopPropagation();
                         if (onLaunchQuiz) {
-                          onLaunchQuiz(ct.topic);
+                          onLaunchQuiz(ct.topic, ct.subject || subject);
                         } else {
                           dispatchStudyPlanLaunchQuiz({
                             subject: ct.subject || subject,
