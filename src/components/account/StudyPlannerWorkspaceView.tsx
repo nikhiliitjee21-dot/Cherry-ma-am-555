@@ -226,61 +226,72 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
   };
 
   return (
-    <div className="space-y-4 text-left select-none max-w-4xl mx-auto w-full pb-32 sm:pb-16">
-      {/* 1. Header Banner: Unified AI Study Plan Status & Academic Context (Ultra-Clean Mobile First) */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-3 sm:p-4.5 shadow-2xs relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-32 sm:w-44 h-32 sm:h-44 bg-gradient-to-bl from-emerald-100/35 via-teal-50/20 to-transparent pointer-events-none rounded-bl-full" />
-        
-        <div className="relative flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
-          <div className="space-y-1.5 min-w-0">
-            {/* Top Academic Context Badges */}
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-50 text-emerald-800 border border-emerald-200/80 shrink-0">
-                <Sparkles className="w-2.5 h-2.5 text-emerald-600" />
-                <span>{isEnglish ? "AI Adaptive Engine" : "AI शेड्यूलर"}</span>
-              </span>
-              <span className="text-[10px] font-mono font-bold text-slate-500 bg-slate-100/90 px-2 py-0.5 rounded-full border border-slate-200/60 shrink-0">
-                {grade} • {board}
-              </span>
-              {days[activeDayIndex] && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-50 text-slate-700 border border-slate-200/70 shrink-0 max-w-[180px] sm:max-w-none truncate">
-                  <span className="text-[11px]">{days[activeDayIndex].icon}</span>
-                  <span className="truncate">{days[activeDayIndex].theme}</span>
-                </span>
-              )}
+    <div className="space-y-3.5 py-1 animate-fade-in text-left select-none max-w-md sm:max-w-lg mx-auto w-full pb-32 sm:pb-20">
+      {/* 1. Signature Hero Bento Card: 7-Day AI Study Plan (Exact My Hub Aesthetic) */}
+      <div className="group relative bg-gradient-to-br from-[#0A8765] via-[#067A5B] to-[#045640] rounded-3xl p-5 text-white shadow-md shadow-emerald-700/20 transition-all duration-200 overflow-hidden">
+        {/* Subtle Ambient Decorative Glow */}
+        <div className="absolute -top-12 -right-12 w-32 h-32 bg-white/10 rounded-full blur-xl pointer-events-none" />
+
+        <div className="relative z-10 space-y-3.5">
+          {/* Top Row: Icon + Title/Subtitle + Academic Pill */}
+          <div className="flex items-start justify-between gap-2.5">
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="w-11 h-11 xs:w-12 xs:h-12 rounded-2xl bg-white text-[#067A5B] flex items-center justify-center shrink-0 shadow-xs group-hover:scale-105 transition-transform">
+                <Calendar className="w-5.5 h-5.5 xs:w-6 xs:h-6 text-[#067A5B]" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <h4 className="text-base sm:text-lg font-black tracking-tight text-white leading-tight">
+                  7–Day AI
+                  <span className="block font-black">Study Plan</span>
+                </h4>
+                <div className="text-[11px] xs:text-xs font-semibold text-emerald-100 tracking-tight mt-0.5 truncate">
+                  Smart Timetable · {subject}
+                </div>
+              </div>
             </div>
-            
-            <h2 className="text-base sm:text-lg font-sans font-extrabold text-slate-900 tracking-tight flex items-center gap-2">
-              <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 shrink-0" />
-              <span>{isEnglish ? "7-Day Smart Study Timetable" : "7-दिवसीय स्मार्ट स्टडी टाइमटेबल"}</span>
-            </h2>
-            
-            <p className="text-[11px] sm:text-xs text-slate-500 font-sans leading-relaxed line-clamp-2 sm:line-clamp-none">
-              {isEnglish
-                ? `Custom weekly study roadmap for ${subject} aligned with your Cognitive Radar.`
-                : `${subject} के लिए कस्टमाइज़्ड साप्ताहिक अभ्यास योजना (कॉग्निटिव रडार अनुसार)।`}
-            </p>
+
+            {/* Academic Board / Mode Badge */}
+            <span className="text-[10px] xs:text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/20 text-white border border-white/25 backdrop-blur-xs shrink-0 flex items-center gap-1.5 shadow-2xs mt-0.5">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse" />
+              <span>{grade} · {board}</span>
+            </span>
           </div>
 
-          {/* Quick Action CTAs: Full-width responsive 2-column grid on mobile, inline on desktop */}
-          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto shrink-0 pt-1 sm:pt-0 border-t border-slate-100 sm:border-0">
+          {/* Description */}
+          <p className="text-xs font-medium text-emerald-50/95 leading-relaxed">
+            {isEnglish
+              ? `Structured 7-day revision regimen aligned with your Cognitive Radar deficits in ${subject}.`
+              : `${subject} के कॉग्निटिव रडार कमजोरियों के अनुसार 7-दिवसीय वैयक्तिकृत रिवीजन प्लान।`}
+          </p>
+
+          {/* Action CTAs: Styled identically to My Hub White Pill Buttons */}
+          <div className="grid grid-cols-2 gap-2 pt-0.5">
             <button
               type="button"
               onClick={() => setIsAddGoalModalOpen(true)}
-              className="inline-flex items-center justify-center gap-1.5 px-3 py-2 min-h-[42px] bg-slate-50 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-xs font-bold rounded-xl shadow-2xs transition-all cursor-pointer active:scale-95"
+              className="py-3 px-3 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-black text-xs sm:text-sm tracking-wide shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
             >
-              <Plus className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-              <span className="truncate">{isEnglish ? "+ Goal" : "+ लक्ष्य"}</span>
+              <Plus className="w-4 h-4 text-white" />
+              <span className="truncate">{isEnglish ? "+ Custom Goal" : "+ नया लक्ष्य"}</span>
             </button>
 
-            {onEnterClassroom && (
+            {onEnterClassroom ? (
               <button
                 type="button"
                 onClick={onEnterClassroom}
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 min-h-[42px] bg-[#067A5B] hover:bg-[#056E52] active:scale-95 text-white text-xs font-extrabold rounded-xl shadow-xs transition-all cursor-pointer"
+                className="py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-[#067A5B] font-black text-xs sm:text-sm tracking-wide shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
               >
-                <BookOpen className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{isEnglish ? "Classroom" : "क्लासरूम"}</span>
+                <span className="truncate">{isEnglish ? "Open Classroom" : "क्लासरूम"}</span>
+                <ArrowRight className="w-4 h-4 text-[#067A5B]" />
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={handleJumpToToday}
+                className="py-3 px-3 rounded-2xl bg-white hover:bg-slate-50 text-[#067A5B] font-black text-xs sm:text-sm tracking-wide shadow-sm flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition-all"
+              >
+                <span className="truncate">{isEnglish ? "Today's Tasks" : "आज के टास्क"}</span>
+                <ArrowRight className="w-4 h-4 text-[#067A5B]" />
               </button>
             )}
           </div>
