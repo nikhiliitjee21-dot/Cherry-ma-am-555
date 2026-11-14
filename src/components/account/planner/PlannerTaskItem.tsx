@@ -104,10 +104,12 @@ export const PlannerTaskItem: React.FC<PlannerTaskItemProps> = ({
           type="button"
           onClick={(e) => {
             e.stopPropagation();
+            const cleanLabel = task.label.replace(/^Review |^Practice |^Take |^Run through |^Solve /i, "");
             onDiscussWithCherry({
-              topic: `${subject} Doubt Clearing & Weak Areas`,
+              topic: `${subject}: ${cleanLabel}`,
               subject: subject,
-              question: `Ma'am, please explain the difficult concepts and doubts for ${subject}.`,
+              question: `Cherry Ma'am, please explain "${cleanLabel}" on the chalkboard for my scheduled daily study goal.`,
+              hint: `Scheduled study goal: ${task.label}`,
             });
           }}
           className={`min-h-[38px] px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold shrink-0 flex items-center gap-1.5 shadow-2xs cursor-pointer transition-all active:scale-90 ${
