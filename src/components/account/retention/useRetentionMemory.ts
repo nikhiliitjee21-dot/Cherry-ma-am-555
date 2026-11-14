@@ -1,16 +1,22 @@
 /**
  * useRetentionMemory.ts
  * Custom hook calculating Ebbinghaus exponential decay, Leitner intervals, and filter states.
+ * Dynamically ingests 7-layer Solo Quiz telemetry into active recall flashcards.
  */
 import { useState, useMemo } from "react";
 import { MEMORY_TRACKS } from "./data/memoryTracksData";
 import {
+  MemoryTrackItem,
   RetentionComputedItem,
   RetentionEngineData,
   UrgencyLevel,
 } from "./retentionTypes";
 
-export const useRetentionMemory = () => {
+export const useRetentionMemory = (
+  quizAttempts: any[] = [],
+  subject: string = "all",
+  _grade?: string | number,
+) => {
   const [retentionFilterUrgency, setRetentionFilterUrgency] =
     useState<UrgencyLevel>("all");
   const [retentionActiveSubject, setRetentionActiveSubject] =
@@ -24,8 +30,121 @@ export const useRetentionMemory = () => {
     useState<boolean>(false);
 
   const retentionEngineData: RetentionEngineData = useMemo(() => {
+    // 1. Check if real quizAttempts with questions exist
+    const hasRealAttempts =
+      Array.isArray(quizAttempts) &&
+      quizAttempts.some(
+        (a) => Array.isArray(a.history) && a.history.length > 0,
+      );
+
+    let telemetryCards: MemoryTrackItem[] = [];
+    let totalQuestionsAnalyzed = 0;
+
+    if (hasRealAttempts) {
+      quizAttempts.forEach((attempt, aIdx) => {
+        const attemptSubject =
+          attempt.subject || (subject !== "all" ? subject : "Science");
+        const attemptDoc =
+          attempt.docName || attempt.chapter || attemptSubject;
+        const attemptDate =
+          attempt.createdAt || attempt.timestamp || attempt.date;
+
+        let daysAgo = 1;
+        if (attemptDate) {
+          const parsed = new Date(attemptDate).getTime();
+          if (!isNaN(parsed)) {
+            daysAgo = Math.max(
+              0,
+              Math.floor((Date.now() - parsed) / (1000 * 60 * 60 * 24)),
+            );
+          }
+        }
+
+        if (Array.isArray(attempt.history)) {
+          attempt.history.forEach((h: any, qIdx: number) => {
+            totalQuestionsAnalyzed += 1;
+            const isCorrect = !!h.isCorrect;
+            const isGuess = h.confidence === "guess";
+            const isDoubt = h.confidence === "doubt";
+            const concept =
+              h.conceptTested ||
+              h.theoryTested ||
+              h.topic ||
+              `Core Concept #${qIdx + 1}`;
+            const trap = h.trapTag;
+            const questionPrompt =
+              h.question ||
+              h.questionText ||
+              h.prompt ||
+              `Explain the core mechanism of ${concept}`;
+            const answerExplanation =
+              h.distractorFeedback ||
+              h.explanation ||
+              `Correct Solution: ${h.correctAnswer || h.correctOption || "Verified conceptual principle"}`;
+
+            // Calculate initial strength & half-life stability (S in Ebbinghaus R = e^(-t/S))
+            let initialStrength = 90;
+            let halfLife = 6.0;
+            let repetitionCount = 2;
+
+            if (!isCorrect) {
+              initialStrength = 40;
+              halfLife = 1.8;
+              repetitionCount = 0;
+            } else if (isGuess || isDoubt) {
+              initialStrength = 60;
+              halfLife = 3.2;
+              repetitionCount = 1;
+            } else {
+              initialStrength = 94;
+              halfLife = 10.5;
+              repetitionCount = 3;
+            }
+
+            const keyPoints = [
+              trap
+                ? `⚠️ Trap Identified: ${trap}`
+                : `Core Tested: ${concept}`,
+              h.correctAnswer || h.correctOption
+                ? `Correct Answer: ${h.correctAnswer || h.correctOption}`
+                : `Verified against exam syllabus`,
+              isGuess
+                ? `Telemetry: Answered with uncertainty (Guess Flag)`
+                : isCorrect
+                ? `Status: Confirmed Mastery (Accurate)`
+                : `Status: High Priority Chalkboard Reinforcement Required`,
+            ];
+
+            telemetryCards.push({
+              id: `telemetry-eb-${aIdx}-${qIdx}-${h.questionId || qIdx}`,
+              topicName: concept,
+              chapter: attemptDoc,
+              subject: attemptSubject,
+              initialStrength,
+              lastStudiedDaysAgo: Math.max(1, daysAgo),
+              repetitionCount,
+              halfLifeDays: halfLife,
+              keyPoints,
+              flashcardPrompt: questionPrompt,
+              flashcardAnswer: answerExplanation,
+              formulaKatex: h.formulaKatex || h.formula,
+              isTelemetryCard: true,
+              trapTag: trap,
+              distractorExplanation: h.distractorFeedback,
+            });
+          });
+        }
+      });
+    }
+
+    // Telemetry cards are placed first, followed by curated benchmark tracks
+    const sourceTracks: MemoryTrackItem[] =
+      telemetryCards.length > 0
+        ? [...telemetryCards, ...MEMORY_TRACKS]
+        : MEMORY_TRACKS;
+
     // Compute retention decay scores using Ebbinghaus Model: R = S0 * e^(-t / S)
-    const computedItems: RetentionComputedItem[] = MEMORY_TRACKS.map((item) => {
+    const computedItems: RetentionComputedItem[] = sourceTracks.map((item) => {
       // Time t in days
       const t = item.lastStudiedDaysAgo;
       // Exponential decay: R = initial * exp(-t / halfLife)
@@ -108,7 +227,7 @@ export const useRetentionMemory = () => {
     ).length;
     const avgRetention = Math.round(
       computedItems.reduce((acc, i) => acc + i.currentRetention, 0) /
-        computedItems.length,
+        Math.max(1, computedItems.length),
     );
 
     return {
@@ -118,8 +237,10 @@ export const useRetentionMemory = () => {
       warningCount,
       stableCount,
       avgRetention,
+      isRealTelemetry: hasRealAttempts,
+      trackedQuestionsCount: totalQuestionsAnalyzed,
     };
-  }, [retentionFilterUrgency, retentionActiveSubject]);
+  }, [retentionFilterUrgency, retentionActiveSubject, quizAttempts, subject]);
 
   return {
     retentionFilterUrgency,

@@ -18,6 +18,9 @@ export interface MemoryTrackItem {
   flashcardPrompt: string;
   flashcardAnswer: string;
   formulaKatex?: string;
+  isTelemetryCard?: boolean;
+  trapTag?: string;
+  distractorExplanation?: string;
 }
 
 export interface RetentionComputedItem extends MemoryTrackItem {
@@ -37,12 +40,15 @@ export interface RetentionEngineData {
   warningCount: number;
   stableCount: number;
   avgRetention: number;
+  isRealTelemetry?: boolean;
+  trackedQuestionsCount?: number;
 }
 
 export interface RetentionMemoryViewProps {
   subject: string;
   grade: string | number;
   studentName?: string;
+  quizAttempts?: any[];
   isEnglish?: boolean;
   onDiscussWithCherry?: (topicDetails: {
     topic: string;
@@ -54,3 +60,4 @@ export interface RetentionMemoryViewProps {
   }) => void;
   onEnterClassroom?: () => void;
 }
+

@@ -18,6 +18,7 @@ export const RetentionMemoryView: React.FC<RetentionMemoryViewProps> = ({
   subject,
   grade,
   studentName,
+  quizAttempts = [],
   isEnglish = false,
   onDiscussWithCherry,
   onEnterClassroom,
@@ -34,7 +35,8 @@ export const RetentionMemoryView: React.FC<RetentionMemoryViewProps> = ({
     activeFlashcardFlipped,
     setActiveFlashcardFlipped,
     retentionEngineData,
-  } = useRetentionMemory();
+  } = useRetentionMemory(quizAttempts, subject, grade);
+
 
   return (
     <div className="space-y-4 sm:space-y-5 animate-fade-in text-left">

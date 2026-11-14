@@ -120,6 +120,7 @@ export const PerformanceWorkspaceView: React.FC<PerformanceWorkspaceViewProps> =
                     subject={subject}
                     grade={grade}
                     studentName={studentName}
+                    quizAttempts={quizAttempts}
                     isEnglish={isEnglish}
                     onDiscussWithCherry={onDiscussWithCherry}
                     onEnterClassroom={onEnterClassroom}
