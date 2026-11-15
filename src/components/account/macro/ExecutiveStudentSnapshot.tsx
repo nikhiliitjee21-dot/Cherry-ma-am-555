@@ -84,132 +84,141 @@ export const ExecutiveStudentSnapshot: React.FC<ExecutiveStudentSnapshotProps> =
   ].sort((a, b) => a.score - b.score)[0];
 
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs text-left space-y-4">
-      {/* Header - Unboxed Typographic Hierarchy */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
-        <div>
-          <div className="flex items-center gap-2">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs text-left space-y-3.5">
+      {/* 1. Header - Ultra-Clean & Minimalist */}
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
             <TrendingUp className="w-4 h-4 text-[#796AEF]" />
-            <h4 className="text-sm sm:text-base font-bold text-slate-900 font-sans tracking-tight">
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-sm sm:text-base font-black text-slate-900 font-sans tracking-tight leading-tight truncate">
               {isEnglish ? "Academic Health Check" : "एकेडेमिक हेल्थ चेक"}
             </h4>
+            <p className="text-[10.5px] sm:text-[11px] text-slate-400 font-medium truncate">
+              {isEnglish ? "Real-time diagnostic summary" : "रीयल-टाइम डायग्नोस्टिक सारांश"}
+            </p>
           </div>
-          <p className="text-xs text-slate-500 font-medium mt-0.5">
-            {isEnglish
-              ? "Multi-dimensional readiness based on your recent chalkboard sessions"
-              : "हाल के लेक्चर्स व क्विज़ के आधार पर आपकी वास्तविक तैयारी"}
-          </p>
         </div>
 
-        {/* Status & Live Telemetry Badge */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {dashboardStats.isRealTelemetry ? (
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live Telemetry • {dashboardStats.totalQuestionsAnalyzed || 0} Questions
-            </span>
-          ) : (
-            <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 shadow-2xs">
-              📊 Benchmark Estimate
-            </span>
-          )}
-          <div className="text-xs text-slate-500 font-medium">
-            <span>Status: </span>
-            <span className="font-semibold text-slate-800">
-              {examReadinessScore >= 80
-                ? (isEnglish ? "High-Score Track" : "टॉप-स्कोर ट्रैक")
-                : (isEnglish ? "Needs Consistent Practice" : "नियमित अभ्यास आवश्यक")}
-            </span>
-          </div>
+        {/* Status Badge */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <span
+            className={`text-[10.5px] font-bold px-2.5 py-1 rounded-full border shadow-2xs ${
+              examReadinessScore >= 80
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-[#796AEF]/10 text-[#796AEF] border-[#796AEF]/20"
+            }`}
+          >
+            {examReadinessScore >= 80
+              ? (isEnglish ? "High-Score Track" : "टॉप स्कोर ट्रैक")
+              : (isEnglish ? "Needs Practice" : "अभ्यास आवश्यक")}
+          </span>
         </div>
       </div>
 
-      {/* 3 Clean Minimalist Metric Tiles (Hero Numbers) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {/* Tile 1: Board Readiness */}
-        <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3.5 space-y-2">
-          <div className="text-[11px] font-medium text-slate-500">
+      {/* 2. Hero Card: Board Readiness Index (Full Width on Mobile) */}
+      <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3.5 sm:p-4 space-y-2 shadow-2xs">
+        <div className="flex items-center justify-between">
+          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
             {isEnglish ? "Board Readiness Index" : "बोर्ड रेडीनेस इंडेक्स"}
-          </div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold tracking-tight text-slate-900 font-sans">
-              {examReadinessScore}
-            </span>
-            <span className="text-sm font-semibold text-slate-500">%</span>
-          </div>
-          <div className="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-[#796AEF] rounded-full transition-all duration-500"
-              style={{ width: `${examReadinessScore}%` }}
-            />
-          </div>
-          <p className="text-[11px] text-slate-500 font-medium">
+          </span>
+          <span
+            className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
+              examReadinessScore >= 80
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+                : "bg-[#796AEF]/10 text-[#796AEF] border-[#796AEF]/20"
+            }`}
+          >
             {examReadinessScore >= 80
-              ? (isEnglish ? "Ready for 90%+ target" : "90%+ स्कोर के अनुकूल")
-              : (isEnglish ? "Solid progress, keep pacing" : "संतोषजनक, निरंतर जारी रखें")}
-          </p>
+              ? (isEnglish ? "90%+ Target" : "90%+ लक्ष्य")
+              : (isEnglish ? "Solid Progress" : "संतोषजनक प्रगति")}
+          </span>
         </div>
+        <div className="flex items-baseline gap-1.5">
+          <span className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 font-sans">
+            {examReadinessScore}
+          </span>
+          <span className="text-base font-bold text-slate-400">%</span>
+        </div>
+        <div className="w-full bg-slate-200/80 h-2 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-[#796AEF] rounded-full transition-all duration-500"
+            style={{ width: `${examReadinessScore}%` }}
+          />
+        </div>
+      </div>
 
-        {/* Tile 2: Top Strength */}
-        <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3.5 space-y-2">
-          <div className="text-[11px] font-medium text-slate-500">
-            {isEnglish ? "Top Scoring Pillar" : "मजबूत स्तंभ"}
+      {/* 3. Focused 2-Pillar Grid: Zero Truncation on Any Mobile Screen */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+        {/* Top Strength */}
+        <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3 sm:p-3.5 space-y-1 shadow-2xs text-left">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-emerald-700 truncate">
+              {isEnglish ? "Top Strength" : "मजबूत स्तंभ"}
+            </span>
+            <span className="text-xs shrink-0">{topStrength.icon}</span>
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold tracking-tight text-emerald-600 font-sans">
+            <span className="text-2xl sm:text-3xl font-black tracking-tight text-emerald-600 font-sans">
               {topStrength.score}
             </span>
-            <span className="text-sm font-semibold text-emerald-600/70">%</span>
+            <span className="text-xs font-bold text-emerald-600/70">%</span>
           </div>
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 truncate">
-            <span>{topStrength.icon}</span>
-            <span className="truncate">{topStrength.name}</span>
+          <div className="text-xs font-bold text-slate-800 leading-snug line-clamp-1">
+            {topStrength.name}
           </div>
-          <p className="text-[11px] text-slate-500 font-medium">
-            {isEnglish ? "High accuracy & reliability" : "उच्च सटीकता व स्कोरिंग क्षमता"}
+          <p className="text-[10px] text-slate-400 font-medium truncate">
+            {isEnglish ? "High reliability" : "उच्च सटीकता"}
           </p>
         </div>
 
-        {/* Tile 3: Priority Area */}
-        <div className="bg-slate-50/70 border border-slate-200/70 rounded-xl p-3.5 space-y-2">
-          <div className="text-[11px] font-medium text-slate-500">
-            {isEnglish ? "Priority Improvement" : "प्राथमिक सुधार क्षेत्र"}
+        {/* Priority Focus */}
+        <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3 sm:p-3.5 space-y-1 shadow-2xs text-left">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[10.5px] font-bold uppercase tracking-wider text-amber-700 truncate">
+              {isEnglish ? "Priority Focus" : "सुधार क्षेत्र"}
+            </span>
+            <span className="text-xs shrink-0">{priorityFocus.icon}</span>
           </div>
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-bold tracking-tight text-amber-600 font-sans">
+            <span className="text-2xl sm:text-3xl font-black tracking-tight text-amber-600 font-sans">
               {priorityFocus.score}
             </span>
-            <span className="text-sm font-semibold text-amber-600/70">%</span>
+            <span className="text-xs font-bold text-amber-600/70">%</span>
           </div>
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-800 truncate">
-            <span>{priorityFocus.icon}</span>
-            <span className="truncate">{priorityFocus.name}</span>
+          <div className="text-xs font-bold text-slate-800 leading-snug line-clamp-1">
+            {priorityFocus.name}
           </div>
-          <p className="text-[11px] text-slate-500 font-medium truncate" title={priorityFocus.tip}>
-            {priorityFocus.tip}
+          <p className="text-[10px] text-slate-400 font-medium truncate">
+            {isEnglish ? "Score boost target" : "स्कोर बढ़ाने हेतु"}
           </p>
         </div>
       </div>
 
-      {/* High-Impact "Today's Recommended Action" Card */}
-      <div className="bg-gradient-to-r from-indigo-50/70 to-slate-50 border border-indigo-100 rounded-xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
-        <div className="space-y-1 min-w-0">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-[#796AEF]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{isEnglish ? "Today's Recommended Focus" : "आज का सबसे महत्वपूर्ण सुझाव"}</span>
+      {/* 4. Action Hub CTA Card (Ultra-Clean & Unified) */}
+      <div className="bg-[#796AEF]/5 border border-[#796AEF]/20 rounded-2xl p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-2xs">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+            <Sparkles className="w-4 h-4 text-[#796AEF]" />
           </div>
-          <p className="text-xs sm:text-sm text-slate-800 font-medium">
-            {priorityFocus.tip}
-          </p>
+          <div className="min-w-0">
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[#796AEF]">
+              {isEnglish ? "Recommended Focus" : "विशेष सुझाव"}
+            </div>
+            <p className="text-xs sm:text-sm font-bold text-slate-800 leading-tight truncate">
+              {priorityFocus.tip}
+            </p>
+          </div>
         </div>
 
         {onEnterClassroom && (
           <button
             type="button"
             onClick={onEnterClassroom}
-            className="shrink-0 min-h-[44px] px-4 py-2.5 rounded-xl bg-[#796AEF] hover:bg-[#6858e0] active:scale-[0.98] text-white text-xs font-bold font-sans flex items-center justify-center gap-2 transition-all cursor-pointer shadow-2xs"
+            className="w-full sm:w-auto shrink-0 min-h-[38px] px-3.5 py-2 rounded-xl bg-[#796AEF] hover:bg-[#6857DE] active:scale-[0.98] text-white text-xs font-bold font-sans flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-xs"
           >
-            <span>{isEnglish ? "Practice with Cherry Ma'am" : "चेरी मैम के साथ अभ्यास करें"}</span>
+            <span>{isEnglish ? "Practice with Cherry Ma'am" : "चेरी मैम के साथ अभ्यास"}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         )}
