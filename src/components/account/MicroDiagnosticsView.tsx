@@ -65,7 +65,7 @@ export const MicroDiagnosticsView: React.FC<MicroDiagnosticsViewProps> = ({
       />
 
       {/* SECTION 2: GRANULAR SUB-TOPIC MASTERY & DIRECT ACTION HUB */}
-      <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-4 text-left">
+      <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3.5 text-left">
         <SubtopicFilterBar
           microDiagnosticsData={microDiagnosticsData}
           microViewMode={microViewMode}
