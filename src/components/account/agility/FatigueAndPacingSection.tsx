@@ -40,29 +40,25 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
               </span>
               <span>
                 {isEnglish
-                  ? "Session Stamina & Fatigue • Cognitive Curve"
-                  : "Session Stamina & Fatigue • अध्ययन सहनशक्ति व मानसिक थकान वक्र"}
+                  ? "Session Stamina Curve"
+                  : "सत्र सहनशक्ति व थकान वक्र"}
               </span>
             </h4>
             <span className="text-[11px] text-slate-500 font-medium">
               {isEnglish
-                ? "Progression of concentration & precision across a 45-minute study session"
-                : "45-मिनट अभ्यास सत्र में आपकी एकाग्रता व सटीकता में आने वाले बदलाव"}
+                ? "45-min concentration & accuracy progression"
+                : "45-मिनट सत्र में एकाग्रता व सटीकता प्रगति"}
             </span>
           </div>
           <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shrink-0 self-start sm:self-auto shadow-2xs">
             {isEnglish
-              ? `🧠 Peak Focus: ${staminaAnalyticsData.optimalFocusMinutes || 25} Minutes`
-              : `🧠 सर्वश्रेष्ठ एकाग्रता: ${staminaAnalyticsData.optimalFocusMinutes || 25} मिनट`}
+              ? `🧠 Peak Focus: ${staminaAnalyticsData.optimalFocusMinutes || 25}m`
+              : `🧠 सर्वश्रेष्ठ एकाग्रता: ${staminaAnalyticsData.optimalFocusMinutes || 25}m`}
           </span>
         </div>
 
-        {/* Fatigue Timeline Cards - Horizontal Swipe Rail on Mobile */}
-        <div className="flex items-center justify-between sm:hidden text-[11px] font-mono text-slate-500 font-semibold pb-0.5">
-          <span>{isEnglish ? "← Swipe 45-Min Timeline →" : "← स्वाइप करें 45-मिनट टाइमलाइन →"}</span>
-          <span>{isEnglish ? "4 Phases" : "4 चरण"}</span>
-        </div>
-        <div className="flex sm:grid sm:grid-cols-2 overflow-x-auto sm:overflow-visible gap-3 pt-0.5 pb-2 sm:pb-0 snap-x snap-mandatory scrollbar-thin">
+        {/* Fatigue Timeline - Responsive 2x2 Grid (No Horizontal Swipe Rail) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
           {staminaAnalyticsData.sessionFatigueCurve.map((phase, pIdx) => {
             const isZoneOfGenius = pIdx === 1;
             const isDip = pIdx === 3;
@@ -70,7 +66,7 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
             return (
               <div
                 key={pIdx}
-                className={`p-3.5 rounded-xl border space-y-2 w-[76vw] sm:w-auto shrink-0 sm:shrink snap-center transition-all ${
+                className={`p-3 rounded-xl border space-y-2 transition-all ${
                   isZoneOfGenius
                     ? "bg-emerald-50/70 border-emerald-300/90 shadow-2xs"
                     : isDip
@@ -78,12 +74,12 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
                       : "bg-slate-50/90 border-slate-200/70"
                 }`}
               >
-                <div className="flex items-center justify-between text-xs font-black">
-                  <span className="text-slate-900 font-bold">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className="text-slate-900 truncate">
                     {phase.phase}
                   </span>
                   <span
-                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md ${
+                    className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md shrink-0 ${
                       isZoneOfGenius
                         ? "bg-emerald-200/80 text-emerald-900 border border-emerald-300/70"
                         : isDip
@@ -95,41 +91,41 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
                   </span>
                 </div>
 
-                <div className="space-y-1 text-[11px] font-mono text-slate-600">
-                  <div className="flex items-center justify-between">
-                    <span>{isEnglish ? "Accuracy:" : "सटीकता (Accuracy):"}</span>
+                <div className="grid grid-cols-3 gap-1 text-[10.5px] font-mono text-slate-600">
+                  <div className="bg-white/80 p-1.5 rounded-lg border border-slate-200/60 text-center">
+                    <span className="block text-[9.5px] text-slate-400 font-semibold">{isEnglish ? "Accuracy" : "सटीकता"}</span>
                     <strong
-                      className={
+                      className={`text-xs ${
                         phase.accuracy >= 80
                           ? "text-emerald-700 font-bold"
                           : "text-rose-700 font-bold"
-                      }
+                      }`}
                     >
                       {phase.accuracy}%
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span>{isEnglish ? "Average Latency:" : "औसत गति (Latency):"}</span>
-                    <strong className="text-slate-800">
-                      {phase.latencySec}s {isEnglish ? "/ question" : "/ प्रश्न"}
+                  <div className="bg-white/80 p-1.5 rounded-lg border border-slate-200/60 text-center">
+                    <span className="block text-[9.5px] text-slate-400 font-semibold">{isEnglish ? "Speed" : "गति"}</span>
+                    <strong className="text-slate-800 text-xs">
+                      {phase.latencySec}s
                     </strong>
                   </div>
-                  <div className="flex items-center justify-between">
-                    <span>{isEnglish ? "Cognitive Load:" : "मानसिक भार (Load):"}</span>
-                    <strong className="text-slate-800">
+                  <div className="bg-white/80 p-1.5 rounded-lg border border-slate-200/60 text-center">
+                    <span className="block text-[9.5px] text-slate-400 font-semibold">{isEnglish ? "Load" : "लोड"}</span>
+                    <strong className="text-slate-800 text-xs">
                       {phase.cognitiveLoad}%
                     </strong>
                   </div>
                 </div>
 
-                <div className="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden">
+                <div className="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
                   <div
                     className={`h-full rounded-full transition-all ${
                       isZoneOfGenius
                         ? "bg-emerald-500"
                         : isDip
                           ? "bg-rose-500"
-                          : "bg-indigo-500"
+                          : "bg-[#796AEF]"
                     }`}
                     style={{ width: `${phase.accuracy}%` }}
                   />
@@ -139,13 +135,14 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
           })}
         </div>
 
+        {/* Advice Banner */}
         <div className="bg-amber-50/70 p-3 rounded-xl border border-amber-200/80 flex items-start gap-2.5 text-[11.5px] text-amber-900">
           <Lightbulb className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <strong>{isEnglish ? "Cherry Ma'am's Advice:" : "परामर्श (Cherry Ma'am's Advice):"}</strong>{" "}
+            <strong className="font-bold">{isEnglish ? "Strategy Tip:" : "रणनीति सुझाव:"}</strong>{" "}
             {isEnglish
-              ? "Take a quick 3-minute break after 25 minutes of continuous problem solving. This resets your working memory and prevents late-session silly mistakes."
-              : "लगातार 25 मिनट प्रश्न हल करने के बाद 3 मिनट का संक्षेप विश्राम लें। इससे वर्किंग मेमोरी रीसेट होती है और 40वें मिनट में होने वाली गलतियों से बचाव होता है।"}
+              ? "Take a 3-minute break after 25 minutes of continuous problem solving to reset working memory and prevent late-session silly mistakes."
+              : "25 मिनट लगातार प्रश्न हल करने के बाद 3 मिनट का संक्षिप्त ब्रेक लें ताकि वर्किंग मेमोरी रीसेट हो और अंतिम चरण की गलतियों से बचाव हो सके।"}
           </p>
         </div>
       </div>
@@ -159,29 +156,29 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
             </span>
             <span>
               {isEnglish
-                ? "Exam Target Projector • Score Forecast"
-                : "Exam Target Projector • परीक्षा स्कोर अनुमान"}
+                ? "Exam Target Forecast"
+                : "परीक्षा स्कोर अनुमान"}
             </span>
           </h4>
           <span className="text-[11px] text-slate-500 font-medium">
             {isEnglish
-              ? "Projection based on current speed and precision metrics"
-              : "वर्तमान गति व सटीकता के आधार पर प्रक्षेपण"}
+              ? "Projection from speed & precision metrics"
+              : "गति व सटीकता पर आधारित अनुमान"}
           </span>
         </div>
 
         {/* Projected Big Score Dial */}
-        <div className="bg-slate-50/90 p-4 sm:p-5 rounded-xl text-center text-slate-900 border border-slate-200/70 space-y-1.5 shadow-2xs">
+        <div className="bg-slate-50/90 p-4 rounded-xl text-center text-slate-900 border border-slate-200/70 space-y-1 shadow-2xs">
           <span className="text-[10px] uppercase tracking-widest text-[#796AEF] font-bold block">
             {isEnglish
-              ? "Projected Exam Score • Projected Mastery"
-              : "अनुमानित परीक्षा स्कोर • Projected Mastery"}
+              ? "Projected Board Score"
+              : "अनुमानित बोर्ड स्कोर"}
           </span>
           <div className="text-3xl sm:text-4xl font-black text-[#796AEF] font-mono tracking-tight">
             {staminaAnalyticsData.projectedRawScore}%
           </div>
           <span className="text-[11px] font-mono text-slate-600 block">
-            {isEnglish ? "Confidence Interval: " : "विश्वास दायरा: "}
+            {isEnglish ? "Confidence Margin: " : "विश्वास दायरा: "}
             <strong className="text-slate-900 font-bold">
               {staminaAnalyticsData.projectedRawScore - staminaAnalyticsData.confidenceMargin}% –{" "}
               {staminaAnalyticsData.projectedRawScore + staminaAnalyticsData.confidenceMargin}%
@@ -191,31 +188,45 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
 
         {/* Time Allocation Breakdown */}
         <div className="space-y-2 text-[11px] font-mono">
-          <span className="text-slate-600 font-bold uppercase tracking-wider text-[10px] block">
-            {isEnglish
-              ? "Optimal 3-Hour Board Paper Time Allocation:"
-              : "3-घंटे के बोर्ड पेपर का आदर्श समय विभाजन:"}
-          </span>
-          <div className="space-y-1 bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/70">
+          <div className="flex items-center justify-between">
+            <span className="text-slate-600 font-bold uppercase tracking-wider text-[10px]">
+              {isEnglish ? "3-Hour Exam Allocation:" : "3-घंटे आदर्श समय विभाजन:"}
+            </span>
+            <span className="text-[10px] text-slate-400 font-semibold">180m Total</span>
+          </div>
+          <div className="space-y-1.5 bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/70">
             <div className="flex items-center justify-between text-slate-700">
-              <span>{isEnglish ? "Section A (MCQ / Quick):" : "खण्ड अ (MCQ / त्वरित प्रश्न):"}</span>
-              <strong className="text-slate-900">{isEnglish ? "35 mins (1.5m / Q)" : "35 मिनट (1.5m / Q)"}</strong>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+                <span>{isEnglish ? "Sec A (MCQ / Quick)" : "खण्ड अ (MCQ / त्वरित)"}</span>
+              </span>
+              <strong className="text-slate-900">35m <span className="text-slate-400 font-normal text-[10px]">(1.5m/q)</span></strong>
             </div>
             <div className="flex items-center justify-between text-slate-700">
-              <span>{isEnglish ? "Section B (Short Answer):" : "खण्ड ब (लघु उत्तरीय प्रश्न):"}</span>
-              <strong className="text-slate-900">{isEnglish ? "55 mins (3.5m / Q)" : "55 मिनट (3.5m / Q)"}</strong>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-sky-500 shrink-0" />
+                <span>{isEnglish ? "Sec B (Short Answer)" : "खण्ड ब (लघु उत्तरीय)"}</span>
+              </span>
+              <strong className="text-slate-900">55m <span className="text-slate-400 font-normal text-[10px]">(3.5m/q)</span></strong>
             </div>
             <div className="flex items-center justify-between text-slate-700">
-              <span>{isEnglish ? "Section C (Long Derivations):" : "खण्ड स (दीर्घ उत्तरीय प्रश्न):"}</span>
-              <strong className="text-slate-900">{isEnglish ? "60 mins (7.5m / Q)" : "60 मिनट (7.5m / Q)"}</strong>
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-violet-500 shrink-0" />
+                <span>{isEnglish ? "Sec C (Long Derivations)" : "खण्ड स (दीर्घ उत्तरीय)"}</span>
+              </span>
+              <strong className="text-slate-900">60m <span className="text-slate-400 font-normal text-[10px]">(7.5m/q)</span></strong>
             </div>
-            <div className="flex items-center justify-between text-emerald-800 font-bold border-t border-slate-200/70 pt-1">
-              <span>{isEnglish ? "Review & Buffer (Safety Reserve):" : "पुनरीक्षण व जांच (Buffer Reserve):"}</span>
-              <strong>{isEnglish ? "30 mins (Buffer Safety)" : "30 मिनट (स्वर्णिम सुरक्षा)"}</strong>
+            <div className="flex items-center justify-between text-emerald-800 font-bold border-t border-slate-200/70 pt-1.5">
+              <span className="flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span>{isEnglish ? "Review & Buffer" : "पुनरीक्षण व बफर"}</span>
+              </span>
+              <strong>30m</strong>
             </div>
           </div>
         </div>
 
+        {/* Action Button */}
         <button
           type="button"
           onClick={() => {
@@ -235,7 +246,7 @@ export const FatigueAndPacingSection: React.FC<FatigueAndPacingSectionProps> = (
           className="min-h-[44px] w-full py-2.5 px-3 rounded-xl bg-[#796AEF] hover:bg-indigo-700 text-white text-xs font-bold tracking-wide transition-all flex items-center justify-center gap-2 shadow-2xs cursor-pointer active:scale-95"
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          <span>{isEnglish ? "Discuss Exam Strategy with Cherry 🚀" : "परीक्षा रणनीति मैम से समझें 🚀"}</span>
+          <span>{isEnglish ? "Discuss Exam Strategy 🚀" : "परीक्षा रणनीति समझें 🚀"}</span>
         </button>
       </div>
     </div>
