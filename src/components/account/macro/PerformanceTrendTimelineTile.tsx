@@ -15,7 +15,7 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
   const attemptsCount = dashboardStats.subjectAttempts?.length || 0;
 
   return (
-    <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col justify-between space-y-3.5 text-left">
+    <div className="w-full bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col justify-between space-y-3.5 text-left">
       {/* 1. Header - Ultra-Clean */}
       <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
         <div className="flex items-center gap-2.5">

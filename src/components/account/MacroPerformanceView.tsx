@@ -44,7 +44,7 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
         onOpenKiaraVoice={onOpenKiaraVoice}
       />
 
-      {/* Main Bento Grid layout */}
+      {/* Cognitive Radar & Stamina Milestones */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
         {/* TILE 1: Radar Chart (Cognitive Mastery Dimensions) - Spans 2 columns */}
         <MacroRadarChartTile
@@ -62,11 +62,13 @@ export const MacroPerformanceView: React.FC<MacroPerformanceViewProps> = ({
           quizAttempts={quizAttempts}
           masteredCards={masteredCards}
         />
+      </div>
 
-        {/* TILE 3: Performance Trend & Accuracy Timeline - Spans 2 columns */}
-        <PerformanceTrendTimelineTile dashboardStats={dashboardStats} />
+      {/* TILE 3: Performance Trend & Accuracy Timeline (Full-Width) */}
+      <PerformanceTrendTimelineTile dashboardStats={dashboardStats} />
 
-        {/* TILE 4: Conceptual Strengths & TILE 5: Growth Areas */}
+      {/* TILE 4: Conceptual Strengths & TILE 5: Priority Growth Areas */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
         <StrengthsAndGrowthTiles dashboardStats={dashboardStats} />
       </div>
 
