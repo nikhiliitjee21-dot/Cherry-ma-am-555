@@ -126,7 +126,7 @@ export const ProfileRouteTopBar: React.FC<ProfileRouteTopBarProps> = ({
 
   // 3. Standard Hub Sub-Page Header (7-Cards Deck, Profile, Planner, Counselor, Books)
   return (
-    <div className="w-full h-[52px] min-h-[52px] max-h-[52px] px-3.5 sm:px-5 flex items-center justify-between bg-white border-b border-slate-200/80 shrink-0 shadow-2xs z-20">
+    <div className="w-full max-w-full overflow-hidden h-[52px] min-h-[52px] max-h-[52px] px-3 sm:px-5 flex items-center justify-between bg-white border-b border-slate-200/80 shrink-0 shadow-2xs z-20">
       <button
         type="button"
         onClick={onBackToHub}

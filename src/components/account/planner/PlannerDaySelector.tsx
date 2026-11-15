@@ -27,13 +27,18 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const activeBtnRef = useRef<HTMLButtonElement>(null);
 
-  // Auto-scroll active day into center view smoothly on mobile
+  // Auto-scroll active day into center view within the container ONLY (never scroll outer window/page)
   useEffect(() => {
-    if (activeBtnRef.current) {
-      activeBtnRef.current.scrollIntoView({
+    if (activeBtnRef.current && containerRef.current) {
+      const container = containerRef.current;
+      const button = activeBtnRef.current;
+      const containerRect = container.getBoundingClientRect();
+      const buttonRect = button.getBoundingClientRect();
+      const relativeLeft = buttonRect.left - containerRect.left + container.scrollLeft;
+      const targetScroll = relativeLeft - container.clientWidth / 2 + button.clientWidth / 2;
+      container.scrollTo({
+        left: Math.max(0, targetScroll),
         behavior: "smooth",
-        inline: "center",
-        block: "nearest",
       });
     }
   }, [activeDayIndex]);

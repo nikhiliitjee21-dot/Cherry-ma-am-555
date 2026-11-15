@@ -117,7 +117,7 @@ export const ProfileRouteView: React.FC<ProfileRouteViewProps> = ({
       />
 
       {/* Main Content Area: Hub landing page vs isolated sub-page */}
-      <div className="flex-1 overflow-y-auto no-scrollbar bg-[#F6F7FB] overscroll-contain relative">
+      <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar bg-[#F6F7FB] overscroll-contain relative w-full">
         {viewMode === "hub" ? (
           <div className="p-3 xs:p-4 pb-28 sm:pb-24">
             <MyHubLandingView
@@ -131,7 +131,7 @@ export const ProfileRouteView: React.FC<ProfileRouteViewProps> = ({
             />
           </div>
         ) : (
-          <div className="w-full h-full relative">
+          <div className="w-full h-full relative overflow-x-hidden">
             <StudentAccountHub
               onClose={handleBackToHub}
               studentName={studentDetails.name}

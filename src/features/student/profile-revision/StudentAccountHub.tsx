@@ -203,7 +203,7 @@ export const StudentAccountHub: React.FC<StudentAccountHubProps> = ({
                   : activeMobileSubTab === "profile"
                   ? "hidden md:flex"
                   : "flex"
-              } flex-1 p-3.5 sm:p-5 pb-36 sm:pb-10 flex-col space-y-4 overflow-y-auto text-left min-h-0 bg-[#F6F7FB]`}
+              } flex-1 p-3.5 sm:p-5 pb-36 sm:pb-10 flex-col space-y-4 overflow-y-auto overflow-x-hidden text-left min-h-0 bg-[#F6F7FB] w-full max-w-full`}
               ref={statsScrollContainerRef}
             >
               {!hideTopNavbar && (
