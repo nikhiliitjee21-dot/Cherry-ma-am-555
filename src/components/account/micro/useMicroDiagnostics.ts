@@ -18,7 +18,7 @@ export function useMicroDiagnostics(
 ) {
   const [microSubjectFilter, setMicroSubjectFilter] = useState<string>("all");
   const [microMasteryFilter, setMicroMasteryFilter] = useState<
-    "all" | "gaps" | "practicing" | "mastered"
+    "all" | "critical" | "gaps" | "practicing" | "mastered"
   >("all");
   const [microMistakeFilter, setMicroMistakeFilter] = useState<
     "all" | MistakeArchetype
@@ -186,7 +186,9 @@ export function useMicroDiagnostics(
       }
       if (
         microMasteryFilter !== "all" &&
-        sub.masteryStatus !== microMasteryFilter
+        (microMasteryFilter === "gaps" || microMasteryFilter === "critical"
+          ? sub.masteryStatus !== "critical"
+          : sub.masteryStatus !== microMasteryFilter)
       ) {
         return false;
       }
