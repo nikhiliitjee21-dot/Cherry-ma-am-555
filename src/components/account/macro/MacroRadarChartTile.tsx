@@ -83,31 +83,32 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
   const dimensionScore = keys[activeDimensionIndex]?.val ?? 80;
 
   return (
-    <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between text-left space-y-4">
-      {/* Card Header - Unboxed Typographic Hierarchy */}
+    <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col justify-between text-left space-y-3.5">
+      {/* 1. Card Header - Ultra-Clean */}
       <div className="flex items-center justify-between w-full pb-2.5 border-b border-slate-100">
-        <div className="flex items-center gap-2">
-          <Target className="w-4 h-4 text-[#796AEF] shrink-0" />
-          <div>
-            <h4 className="text-sm font-bold text-slate-900 tracking-tight font-sans">
-              {isEnglish ? "Micro-Cognitive Dimensions" : "सूक्ष्म-संज्ञानात्मक आयाम"}
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+            <Target className="w-4 h-4 text-[#796AEF]" />
+          </div>
+          <div className="min-w-0">
+            <h4 className="text-sm sm:text-base font-black text-slate-900 tracking-tight font-sans truncate">
+              {isEnglish ? "Cognitive Radar" : "संज्ञानात्मक रडार"}
             </h4>
-            <p className="text-[11px] text-slate-500 font-medium">
-              {isEnglish ? "5-Axis Cognitive Radar Analysis" : "5-आयामी संज्ञानात्मक विश्लेषण"}
+            <p className="text-[10.5px] sm:text-[11px] text-slate-400 font-medium truncate">
+              {isEnglish ? "5-Axis Mastery Balance" : "5-आयामी दक्षता संतुलन"}
             </p>
           </div>
         </div>
-        {/* Unboxed Status */}
-        <span className="text-xs text-slate-500 font-medium hidden sm:inline">
-          Live Radar · Updated in Real-Time
+        <span className="text-[10.5px] font-bold bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 px-2.5 py-0.5 rounded-full shrink-0 shadow-2xs">
+          5 Pillars
         </span>
       </div>
 
-      {/* Middle section: Radar SVG + Insights Box */}
-      <div className="flex flex-col md:flex-row items-center md:items-stretch gap-4 justify-between flex-1">
+      {/* 2. Middle Section: Responsive Radar SVG + Compact Insights Box */}
+      <div className="flex flex-col md:flex-row items-center md:items-stretch gap-3.5 justify-between flex-1">
         {/* SVG Radar Chart container */}
         <div className="flex-1 flex flex-col items-center justify-center w-full py-1">
-          <div className="w-[250px] h-[250px] sm:w-[270px] sm:h-[270px] relative flex items-center justify-center">
+          <div className="w-[240px] h-[240px] sm:w-[260px] sm:h-[260px] relative flex items-center justify-center">
             <svg
               viewBox={`0 0 ${width} ${height}`}
               className="w-full h-full overflow-visible select-none"
@@ -150,7 +151,7 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
                 );
               })}
 
-              {/* Performance Polygon Area with Clean Indigo Fill */}
+              {/* Performance Polygon Area with Clean Brand Violet Fill */}
               <polygon
                 points={pointsStr}
                 className="fill-[#796AEF]/15 stroke-[#796AEF]"
@@ -224,13 +225,13 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
                   key={idx}
                   type="button"
                   onClick={() => setActiveDimensionIndex(idx)}
-                  className={`min-h-[38px] px-2.5 py-1 rounded-lg text-xs font-sans transition-all flex items-center gap-1 cursor-pointer ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-xl text-xs font-sans transition-all flex items-center gap-1 cursor-pointer active:scale-95 ${
                     isSelected
-                      ? "bg-indigo-50 border border-indigo-200/80 text-[#796AEF] font-bold shadow-2xs"
-                      : "bg-slate-50 hover:bg-slate-100 text-slate-600 border border-transparent font-medium"
+                      ? "bg-[#796AEF] text-white border border-[#796AEF] font-bold shadow-xs"
+                      : "bg-slate-50 hover:bg-[#796AEF]/10 text-slate-700 hover:text-[#796AEF] border border-slate-200/70 font-medium"
                   }`}
                 >
-                  <span>{k.icon}</span>
+                  <span className="text-xs">{k.icon}</span>
                   <span>{k.label}</span>
                 </button>
               );
@@ -238,43 +239,38 @@ export const MacroRadarChartTile: React.FC<MacroRadarChartTileProps> = ({
           </div>
         </div>
 
-        {/* Interactive Dimension Educator Insights box */}
-        <div className="w-full md:w-72 lg:w-80 bg-slate-50/70 border border-slate-200/70 p-4 rounded-xl flex flex-col justify-between space-y-3 min-h-[220px]">
+        {/* Compact Dimension Insights Card (Less Text, High Value) */}
+        <div className="w-full md:w-72 lg:w-80 bg-slate-50/80 border border-slate-200/80 p-3.5 sm:p-4 rounded-2xl flex flex-col justify-between space-y-2.5 shadow-2xs">
           <div className="space-y-1.5">
-            <div className="flex items-center justify-between border-b border-slate-200/60 pb-2">
-              <span className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+            <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/60">
+              <span className="text-xs font-bold text-slate-500 uppercase tracking-wide flex items-center gap-1">
                 <span>{dim.icon}</span>
-                <span>{isEnglish ? "Dimension Details" : "आयाम विवरण"}</span>
+                <span>{isEnglish ? "Active Pillar" : "सक्रिय स्तंभ"}</span>
               </span>
-              <span className="text-sm font-bold text-slate-900 font-sans">
+              <span className="text-sm font-black text-slate-900 font-sans">
                 {dimensionScore}%
               </span>
             </div>
             <h5 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight">
               {dim.name}
             </h5>
-            <p className="text-xs text-slate-600 font-medium leading-relaxed">
-              {dim.description}
-            </p>
           </div>
 
-          <div className="bg-white p-3 rounded-lg border border-slate-200/70 space-y-1 shadow-2xs">
-            <span className="text-[10.5px] font-bold text-emerald-700 flex items-center gap-1">
-              <Sparkles className="w-3 h-3 text-emerald-600 shrink-0" />
-              <span>{isEnglish ? "Teacher's Strategic Advice:" : "मैम की विशेष सलाह:"}</span>
+          {/* Tactical Advice Chip */}
+          <div className="bg-white p-3 rounded-xl border border-slate-200/80 space-y-1 shadow-2xs">
+            <span className="text-[10px] font-bold text-[#796AEF] flex items-center gap-1 uppercase tracking-wider">
+              <Sparkles className="w-3 h-3 text-[#796AEF] shrink-0" />
+              <span>{isEnglish ? "Key Recommendation" : "महत्वपूर्ण सुझाव"}</span>
             </span>
-            <p className="text-xs text-slate-800 font-medium leading-normal italic">
+            <p className="text-xs text-slate-700 font-medium leading-relaxed">
               "{dim.recommendation.replace("{score}", dimensionScore.toString())}"
             </p>
           </div>
 
-          <div className="text-[11px] text-slate-400 font-medium flex items-center gap-1 pt-0.5">
-            <span>💡</span>
-            <span>
-              {isEnglish
-                ? "Tap any dimension to inspect tactical guidance."
-                : "किसी भी आयाम पर टैप करके रणनीति देखें।"}
-            </span>
+          {/* Benefit summary */}
+          <div className="text-[10.5px] text-slate-500 font-medium leading-tight flex items-start gap-1 pt-0.5">
+            <span className="text-emerald-600 font-bold shrink-0">✓</span>
+            <span className="line-clamp-2">{dim.benefit}</span>
           </div>
         </div>
       </div>
