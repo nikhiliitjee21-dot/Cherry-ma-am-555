@@ -1,9 +1,9 @@
 /**
  * ChalkboardFlashcardModal.tsx
- * Interactive flip flashcard modal with KaTeX equation rendering and digital blackboard action.
+ * Ultra-clean Interactive Flip Flashcard Modal with KaTeX equation rendering and digital blackboard action.
  */
 import React from "react";
-import { RotateCw, Sparkles, X } from "lucide-react";
+import { RotateCw, Sparkles, X, AlertTriangle } from "lucide-react";
 import { renderKaTeXHtmlSafe } from "../../../utils/whiteboardPdfCompiler";
 import { RetentionComputedItem } from "./retentionTypes";
 
@@ -27,30 +27,26 @@ interface ChalkboardFlashcardModalProps {
 export const ChalkboardFlashcardModal: React.FC<ChalkboardFlashcardModalProps> = ({
   selectedRetentionFlashcard,
   onClose,
-  isEnglish,
   activeFlashcardFlipped,
   setActiveFlashcardFlipped,
   onDiscussWithCherry,
   onEnterClassroom,
 }) => {
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 animate-fade-in">
-      <div className="bg-white border border-slate-200/80 rounded-2xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden text-left text-slate-900">
+    <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-2.5 sm:p-5 animate-fade-in">
+      <div className="bg-white border border-slate-200/90 rounded-2xl sm:rounded-3xl max-w-lg w-full flex flex-col shadow-2xl overflow-hidden text-left text-slate-900">
         {/* Modal Header */}
-        <div className="px-5 py-4 bg-white border-b border-slate-200/80 flex items-center justify-between shrink-0">
-          <div className="space-y-0.5 min-w-0 pr-2">
-            <div className="flex items-center gap-2">
-              <span className="text-[10px] font-mono font-black uppercase tracking-wider bg-indigo-50 text-[#796AEF] border border-indigo-100/90 px-2 py-0.5 rounded-md shadow-2xs">
-                {selectedRetentionFlashcard.subject} • {isEnglish ? "Flashcard" : "फ्लैशकार्ड"}
+        <div className="px-4 sm:px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between shrink-0">
+          <div className="space-y-1 min-w-0 pr-2">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 px-2 py-0.5 rounded-md">
+                {selectedRetentionFlashcard.subject} • Flashcard
               </span>
-              <span className="text-[10.5px] font-mono text-slate-500">
-                {isEnglish ? "Retention: " : "याददाश्त स्तर: "}
-                <strong className="text-slate-900 font-bold">
-                  {selectedRetentionFlashcard.currentRetention}%
-                </strong>
+              <span className="text-[10.5px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200/70 px-2 py-0.5 rounded-md">
+                Retention: {selectedRetentionFlashcard.currentRetention}%
               </span>
             </div>
-            <h3 className="text-sm font-black text-slate-900 truncate">
+            <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate tracking-tight font-sans">
               {selectedRetentionFlashcard.topicName}
             </h3>
           </div>
@@ -58,41 +54,51 @@ export const ChalkboardFlashcardModal: React.FC<ChalkboardFlashcardModalProps> =
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center hover:bg-slate-100 rounded-full text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
-            title={isEnglish ? "Close" : "बंद करें"}
+            className="w-9 h-9 rounded-xl hover:bg-slate-100 active:bg-slate-200 text-slate-400 hover:text-slate-700 transition-colors flex items-center justify-center cursor-pointer shrink-0"
+            title="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Flashcard Body */}
-        <div className="p-5 sm:p-6 flex flex-col items-center justify-center text-center space-y-3">
+        <div className="p-4 sm:p-5 flex flex-col items-center justify-center text-center space-y-3">
           <div
             onClick={() => setActiveFlashcardFlipped(!activeFlashcardFlipped)}
-            className="w-full bg-slate-50/90 border border-slate-200/80 hover:border-[#796AEF]/60 rounded-2xl p-5 sm:p-6 transition-all cursor-pointer shadow-2xs space-y-3 relative group"
+            className="w-full bg-slate-50/80 border border-slate-200/80 hover:border-[#796AEF]/50 rounded-2xl p-4 sm:p-5 transition-all cursor-pointer shadow-xs space-y-3 relative group active:scale-[0.99]"
           >
-            <div className="text-[10px] font-mono text-[#796AEF] font-bold uppercase tracking-widest flex items-center justify-center gap-1.5">
-              <RotateCw className="w-3 h-3 animate-spin-slow" />
+            {/* Flip Indicator Pill */}
+            <div className="text-[10px] font-mono text-[#796AEF] font-bold uppercase tracking-wider flex items-center justify-center gap-1.5 bg-[#796AEF]/10 py-1 px-3 rounded-full border border-[#796AEF]/20 mx-auto w-fit">
+              <RotateCw className="w-3 h-3" />
               <span>
                 {activeFlashcardFlipped
-                  ? (isEnglish ? "Answer & Explanation (Tap to Flip)" : "उत्तर व व्याख्या • Answer (टैप करें)")
-                  : (isEnglish ? "Question Prompt (Tap to reveal solution)" : "प्रश्न / संकेत • Prompt (टैप करके समाधान देखें)")}
+                  ? "Solution & Explanation (Tap to Flip)"
+                  : "Question Prompt (Tap to Reveal Solution)"}
               </span>
             </div>
 
+            {/* Front / Back Content */}
             {!activeFlashcardFlipped ? (
-              <p className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed py-2">
-                {selectedRetentionFlashcard.flashcardPrompt}
-              </p>
+              <div className="py-4 space-y-2">
+                <p className="text-sm sm:text-base font-bold text-slate-900 leading-relaxed">
+                  {selectedRetentionFlashcard.flashcardPrompt}
+                </p>
+                <span className="text-[10.5px] text-slate-400 font-medium block">
+                  Tap card to see the verified derivation &amp; answer
+                </span>
+              </div>
             ) : (
               <div className="space-y-3 animate-fade-in text-left py-1">
-                <p className="text-sm sm:text-base text-slate-700 font-medium leading-relaxed">
+                <p className="text-xs sm:text-sm text-slate-700 font-medium leading-relaxed">
                   {selectedRetentionFlashcard.flashcardAnswer}
                 </p>
+
+                {/* Trap Warning if detected */}
                 {selectedRetentionFlashcard.trapTag && (
-                  <div className="p-2.5 bg-amber-50/90 rounded-xl border border-amber-200/80 text-left text-xs font-mono text-amber-800 space-y-1">
-                    <span className="font-bold flex items-center gap-1 text-amber-900">
-                      ⚠️ Detected Trap: {selectedRetentionFlashcard.trapTag}
+                  <div className="p-2.5 bg-amber-50/80 rounded-xl border border-amber-200/70 text-left text-xs font-mono text-amber-800 space-y-1">
+                    <span className="font-bold flex items-center gap-1.5 text-amber-900">
+                      <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                      <span>Exam Trap: {selectedRetentionFlashcard.trapTag}</span>
                     </span>
                     {selectedRetentionFlashcard.distractorExplanation && (
                       <p className="text-[11px] text-amber-700 font-sans">
@@ -101,8 +107,10 @@ export const ChalkboardFlashcardModal: React.FC<ChalkboardFlashcardModalProps> =
                     )}
                   </div>
                 )}
+
+                {/* KaTeX formula preview */}
                 {selectedRetentionFlashcard.formulaKatex && (
-                  <div className="p-3 bg-white rounded-xl border border-indigo-100 text-center font-mono text-slate-900 shadow-2xs overflow-x-auto">
+                  <div className="p-2.5 bg-white rounded-xl border border-slate-200/70 text-center font-mono text-slate-900 shadow-2xs overflow-x-auto">
                     <span
                       dangerouslySetInnerHTML={{
                         __html: renderKaTeXHtmlSafe(
@@ -115,20 +123,20 @@ export const ChalkboardFlashcardModal: React.FC<ChalkboardFlashcardModalProps> =
               </div>
             )}
 
-            <div className="text-[10.5px] font-mono text-slate-500 pt-1 font-medium">
-              💡 {isEnglish ? "Active recall strengthens neural retention 3x faster." : "सक्रिय पुनरावृत्ति (Active recall) याददाश्त को 3 गुना तेज़ करती है।"}
+            <div className="text-[10px] font-mono text-slate-400 pt-1">
+              ⚡ Active recall strengthens neural retention 3x faster
             </div>
           </div>
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
+        <div className="px-4 sm:px-5 py-3 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between gap-2 shrink-0">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-mono font-bold text-slate-600 hover:bg-slate-200/60 transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/80 transition-colors cursor-pointer active:scale-95"
           >
-            {isEnglish ? "Close" : "बंद करें (Close)"}
+            Close
           </button>
 
           <button
@@ -152,10 +160,10 @@ export const ChalkboardFlashcardModal: React.FC<ChalkboardFlashcardModalProps> =
                 onEnterClassroom();
               }
             }}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#796AEF] hover:bg-indigo-700 text-white text-xs font-bold font-mono tracking-wide transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-[#796AEF] hover:bg-[#6857DE] text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-[0.98]"
           >
             <Sparkles className="w-3.5 h-3.5 text-white" />
-            <span>{isEnglish ? "Ask Ma'am on Blackboard 🚀" : "मैम से ब्लैकबोर्ड पर पूछें 🚀"}</span>
+            <span>Practice on Blackboard</span>
           </button>
         </div>
       </div>
