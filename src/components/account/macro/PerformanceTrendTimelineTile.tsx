@@ -3,6 +3,7 @@
  * Chronological Accuracy Trendline with smooth Bézier SVG area & hover tooltips.
  */
 import React from "react";
+import { TrendingUp } from "lucide-react";
 
 interface PerformanceTrendTimelineTileProps {
   dashboardStats: any;
@@ -11,20 +12,28 @@ interface PerformanceTrendTimelineTileProps {
 export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTileProps> = ({
   dashboardStats
 }) => {
+  const attemptsCount = dashboardStats.subjectAttempts?.length || 0;
+
   return (
-    <div className="lg:col-span-2 bg-white border border-[#EFF1F5] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4 text-left">
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between border-b border-[#EFF1F5] pb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E293B] font-sans flex items-center gap-1.5">
-            📈 Classroom Quiz Accuracy Trendline
-          </span>
-          <span className="text-[10.5px] font-bold text-[#4A4E5A] font-sans">
-            Timeline Order
-          </span>
+    <div className="lg:col-span-2 bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col justify-between space-y-3.5 text-left">
+      {/* 1. Header - Ultra-Clean */}
+      <div className="flex items-center justify-between pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+            <TrendingUp className="w-4 h-4 text-[#796AEF]" />
+          </div>
+          <div>
+            <h4 className="text-sm sm:text-base font-black text-slate-900 tracking-tight font-sans">
+              Accuracy Trendline
+            </h4>
+            <p className="text-[10.5px] sm:text-[11px] text-slate-400 font-medium">
+              Chronological test progression
+            </p>
+          </div>
         </div>
-        <p className="text-[11px] text-[#4A4E5A] leading-relaxed">
-          Tracks your accuracy percentages chronologically across your class test sittings to visualize your learning trajectory.
-        </p>
+        <span className="text-[10px] font-mono font-bold bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 px-2.5 py-0.5 rounded-full shadow-2xs">
+          {attemptsCount} Test{attemptsCount === 1 ? "" : "s"}
+        </span>
       </div>
 
       {/* Elegant custom inline SVG Line Chart */}
@@ -38,16 +47,14 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
 
           if (count === 0) {
             return (
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center space-y-2 bg-[#F6F7FB] rounded-2xl border border-dashed border-[#EFF1F5] p-4 select-none">
-                <span className="text-lg">⏳</span>
-                <div className="space-y-0.5">
-                  <h6 className="text-[11px] font-bold text-[#1E293B] uppercase tracking-wide">
-                    No Test History Available Yet
-                  </h6>
-                  <p className="text-[11px] text-[#4A4E5A] max-w-xs mx-auto leading-relaxed">
-                    Take your first classroom-aligned Quick Quiz to unlock your dynamic learning accuracy trendline and watch your curve grow!
-                  </p>
-                </div>
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-center space-y-1 bg-slate-50/80 rounded-2xl border border-dashed border-slate-200/80 p-4 select-none">
+                <span className="text-base">⏳</span>
+                <h6 className="text-xs font-bold text-slate-800">
+                  No Test History Yet
+                </h6>
+                <p className="text-[10.5px] text-slate-400 max-w-xs leading-normal">
+                  Complete classroom quizzes to unlock your learning trajectory curve.
+                </p>
               </div>
             );
           }
@@ -140,7 +147,7 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
                       y1={y}
                       x2={w - paddingX}
                       y2={y}
-                      className="stroke-[#EFF1F5]"
+                      className="stroke-slate-200/70"
                       strokeWidth="1"
                       strokeDasharray="2,2"
                     />
@@ -148,7 +155,7 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
                       x={paddingX - 8}
                       y={y + 3}
                       textAnchor="end"
-                      className="text-[9.5px] font-sans font-bold fill-[#4A4E5A]"
+                      className="text-[9.5px] font-sans font-bold fill-slate-400"
                     >
                       {val}%
                     </text>
@@ -198,7 +205,7 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
                     x={p.x}
                     y={h - paddingY + 12}
                     textAnchor="middle"
-                    className="text-[9px] font-sans font-bold fill-[#4A4E5A]"
+                    className="text-[9px] font-sans font-bold fill-slate-400"
                   >
                     #{idx + 1}
                   </text>
@@ -211,7 +218,7 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
                       width="60"
                       height="16"
                       rx="6"
-                      className="fill-[#1E293B]"
+                      className="fill-slate-900"
                     />
                     <text
                       x={p.x}
@@ -229,9 +236,9 @@ export const PerformanceTrendTimelineTile: React.FC<PerformanceTrendTimelineTile
         })()}
       </div>
 
-      <div className="flex items-center justify-between text-[10.5px] font-sans text-[#4A4E5A] pt-2 border-t border-[#EFF1F5]">
-        <span>⬅️ Earlier attempts</span>
-        <span>Latest sittings ➡️</span>
+      <div className="flex items-center justify-between text-[10.5px] font-sans text-slate-400 pt-2 border-t border-slate-100">
+        <span>← Earlier attempts</span>
+        <span>Latest sittings →</span>
       </div>
     </div>
   );

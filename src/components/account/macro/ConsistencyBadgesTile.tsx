@@ -20,127 +20,139 @@ export const ConsistencyBadgesTile: React.FC<ConsistencyBadgesTileProps> = ({
   masteredCards = {}
 }) => {
   return (
-    <div className="bg-white border border-[#EFF1F5] rounded-2xl p-4 sm:p-5 shadow-xs flex flex-col justify-between space-y-4 text-left">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs flex flex-col justify-between space-y-3.5 text-left">
       <div className="space-y-3">
-        <div className="flex items-center justify-between border-b border-[#EFF1F5] pb-2">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#1E293B] font-sans flex items-center gap-1.5">
-            🏆 Consistency Milestone
-          </span>
-          <span className="text-[10.5px] font-bold text-[#4A4E5A] font-sans">
+        {/* Header */}
+        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          <div className="flex items-center gap-2">
+            <span className="text-base">🏆</span>
+            <div>
+              <h4 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight font-sans">
+                Consistency Milestone
+              </h4>
+              <p className="text-[10px] text-slate-400 font-medium">Socratic Stamina Tracking</p>
+            </div>
+          </div>
+          <span className="text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/80 px-2 py-0.5 rounded-full shrink-0">
             Target: Scholar
           </span>
         </div>
 
-        {/* Dynamic Gauge details */}
-        <div className="flex items-center gap-4">
-          <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
+        {/* Dynamic Stamina Gauge Details (Clean & Less Text) */}
+        <div className="flex items-center gap-3.5 bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3 shadow-2xs">
+          <div className="relative w-14 h-14 shrink-0 flex items-center justify-center">
             <svg className="w-full h-full transform -rotate-90">
               <circle
-                cx="32"
-                cy="32"
-                r="28"
-                className="stroke-[#EFF1F5]"
-                strokeWidth="4.5"
+                cx="28"
+                cy="28"
+                r="24"
+                className="stroke-slate-200/70"
+                strokeWidth="4"
                 fill="transparent"
               />
               <circle
-                cx="32"
-                cy="32"
-                r="28"
-                className="stroke-amber-500 transition-all duration-500"
-                strokeWidth="4.5"
+                cx="28"
+                cy="28"
+                r="24"
+                className="stroke-[#796AEF] transition-all duration-500"
+                strokeWidth="4"
                 fill="transparent"
-                strokeDasharray="175.9"
+                strokeDasharray="150.8"
                 strokeDashoffset={
-                  175.9 -
-                  (175.9 * dashboardStats.socraticStamina) / 100
+                  150.8 -
+                  (150.8 * dashboardStats.socraticStamina) / 100
                 }
                 strokeLinecap="round"
               />
             </svg>
-            <span className="absolute text-xs font-bold text-[#1E293B]">
+            <span className="absolute text-xs font-black text-slate-900 font-mono">
               {dashboardStats.socraticStamina}%
             </span>
           </div>
-          <div className="space-y-0.5">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-amber-600 block">
+          <div className="space-y-0.5 min-w-0">
+            <span className="text-xs font-bold text-slate-900 block truncate">
               Socratic Stamina
             </span>
-            <p className="text-[11.5px] text-[#4A4E5A] leading-relaxed">
-              Calculated dynamically based on your classroom attendance, notes saved, and quiz participation.
+            <p className="text-[10.5px] text-slate-400 font-medium leading-tight">
+              Classroom attendance & quiz consistency
             </p>
           </div>
         </div>
 
-        {/* Classroom Real-time sync list */}
-        <div className="grid grid-cols-2 gap-2 pt-1">
-          <div className="bg-[#F6F7FB] border border-[#EFF1F5] rounded-xl p-2.5 text-center">
-            <span className="text-sm font-bold text-[#1E293B] block">
+        {/* Classroom Real-time 4-Stat Strip */}
+        <div className="grid grid-cols-2 gap-2 pt-0.5">
+          <div className="bg-white border border-slate-200/80 rounded-xl p-2 text-center shadow-2xs">
+            <span className="text-sm font-black text-slate-900 font-mono block">
               {pastSessions?.length || 0}
             </span>
-            <span className="text-[10.5px] text-[#4A4E5A] font-bold uppercase tracking-wider block">
-              Classes Done
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              Classes
             </span>
           </div>
-          <div className="bg-[#F6F7FB] border border-[#EFF1F5] rounded-xl p-2.5 text-center">
-            <span className="text-sm font-bold text-[#1E293B] block">
+          <div className="bg-white border border-slate-200/80 rounded-xl p-2 text-center shadow-2xs">
+            <span className="text-sm font-black text-slate-900 font-mono block">
               {snapshots?.length || 0}
             </span>
-            <span className="text-[10.5px] text-[#4A4E5A] font-bold uppercase tracking-wider block">
-              Saved Notes
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              Notes
             </span>
           </div>
-          <div className="bg-[#F6F7FB] border border-[#EFF1F5] rounded-xl p-2.5 text-center">
-            <span className="text-sm font-bold text-[#1E293B] block">
+          <div className="bg-white border border-slate-200/80 rounded-xl p-2 text-center shadow-2xs">
+            <span className="text-sm font-black text-slate-900 font-mono block">
               {quizAttempts?.length || 0}
             </span>
-            <span className="text-[10.5px] text-[#4A4E5A] font-bold uppercase tracking-wider block">
-              Quizzes Taken
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              Quizzes
             </span>
           </div>
-          <div className="bg-[#F6F7FB] border border-[#EFF1F5] rounded-xl p-2.5 text-center">
-            <span className="text-sm font-bold text-[#1E293B] block">
+          <div className="bg-white border border-slate-200/80 rounded-xl p-2 text-center shadow-2xs">
+            <span className="text-sm font-black text-slate-900 font-mono block">
               {
                 Object.keys(masteredCards).filter(
                   (k) => masteredCards[k],
                 ).length
               }
             </span>
-            <span className="text-[10.5px] text-[#4A4E5A] font-bold uppercase tracking-wider block">
-              Decks Mastered
+            <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block">
+              Mastered
             </span>
           </div>
         </div>
       </div>
 
       {/* Unlocked Badges Row */}
-      <div className="pt-3 border-t border-[#EFF1F5] space-y-2">
-        <span className="text-[10.5px] font-bold uppercase text-[#4A4E5A] tracking-wider block">
-          🏆 Earned Scholars Badges:
+      <div className="pt-2.5 border-t border-slate-100 space-y-1.5">
+        <span className="text-[10px] font-bold uppercase text-slate-400 tracking-wider block">
+          Earned Badges
         </span>
-        <div className="flex gap-2 flex-wrap">
+        <div className="flex gap-1.5 flex-wrap">
           {pastSessions?.length > 0 && (
             <span
-              className="bg-emerald-50 text-emerald-800 border border-emerald-200/70 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
-              title="Attended at least 1 live session with Cherry Ma'am"
+              className="bg-emerald-50 text-emerald-700 border border-emerald-200/80 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+              title="Attended live sessions with Cherry Ma'am"
             >
-              🌿 Chalkboard Pioneer
+              🌿 Pioneer
             </span>
           )}
           {snapshots?.length > 0 && (
             <span
-              className="bg-indigo-50 text-[#796AEF] border border-indigo-200/70 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
+              className="bg-[#796AEF]/10 text-[#796AEF] border border-[#796AEF]/20 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
               title="Saved chalkboard whiteboard equations"
             >
-              📸 Formula Archivist
+              📸 Archivist
             </span>
           )}
           {quizAttempts?.length > 0 && (
             <span
-              className="bg-purple-50 text-purple-800 border border-purple-200/70 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold"
-              title="Completed at least 1 practice classroom quiz"
+              className="bg-amber-50 text-amber-700 border border-amber-200/80 rounded-full px-2.5 py-0.5 text-[10px] font-bold"
+              title="Completed practice quizzes"
             >
-              📝 Quiz Conqueror
+              📝 Conqueror
+            </span>
+          )}
+          {!pastSessions?.length && !snapshots?.length && !quizAttempts?.length && (
+            <span className="text-[10.5px] text-slate-400 font-medium italic">
+              Take a session to unlock badges
             </span>
           )}
         </div>
