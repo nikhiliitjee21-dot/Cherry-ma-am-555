@@ -1,6 +1,7 @@
 /**
  * MistakeClassificationMatrix.tsx
- * 4-Way Mistake Classification Matrix (Conceptual, Calculation, Formula, Speed).
+ * Ultra-clean 4-Way Mistake Classification Matrix (Conceptual, Calculation, Formula, Speed).
+ * Mobile-first touch cards with instant filtering, zero text bloat, and vibrant progress indicators.
  */
 import React from "react";
 import { Crosshair, X } from "lucide-react";
@@ -12,6 +13,58 @@ interface MistakeClassificationMatrixProps {
   setMicroMistakeFilter: (filter: "all" | MistakeArchetype) => void;
 }
 
+const ARCHETYPES: {
+  id: MistakeArchetype;
+  label: string;
+  icon: string;
+  remedy: string;
+  activeBorder: string;
+  barColor: string;
+  badgeBg: string;
+  badgeText: string;
+}[] = [
+  {
+    id: "conceptual",
+    label: "Conceptual Gap",
+    icon: "🎯",
+    remedy: "Visual Derivations",
+    activeBorder: "border-rose-500 ring-2 ring-rose-400/40 bg-rose-50/50",
+    barColor: "bg-rose-500",
+    badgeBg: "bg-rose-50 border-rose-200",
+    badgeText: "text-rose-700",
+  },
+  {
+    id: "calculation",
+    label: "Calculation Slip",
+    icon: "🧮",
+    remedy: "Step-by-Step Check",
+    activeBorder: "border-amber-500 ring-2 ring-amber-400/40 bg-amber-50/50",
+    barColor: "bg-amber-500",
+    badgeBg: "bg-amber-50 border-amber-200",
+    badgeText: "text-amber-700",
+  },
+  {
+    id: "formula",
+    label: "Formula Recall",
+    icon: "⚡",
+    remedy: "KaTeX Flashcards",
+    activeBorder: "border-[#796AEF] ring-2 ring-[#796AEF]/40 bg-[#796AEF]/10",
+    barColor: "bg-[#796AEF]",
+    badgeBg: "bg-[#796AEF]/10 border-[#796AEF]/20",
+    badgeText: "text-[#796AEF]",
+  },
+  {
+    id: "speed",
+    label: "Speed Trap",
+    icon: "⏱️",
+    remedy: "45s Pacing Sprints",
+    activeBorder: "border-sky-500 ring-2 ring-sky-400/40 bg-sky-50/50",
+    barColor: "bg-sky-500",
+    badgeBg: "bg-sky-50 border-sky-200",
+    badgeText: "text-sky-700",
+  },
+];
+
 export const MistakeClassificationMatrix: React.FC<MistakeClassificationMatrixProps> = ({
   microDiagnosticsData,
   microMistakeFilter,
@@ -22,210 +75,93 @@ export const MistakeClassificationMatrix: React.FC<MistakeClassificationMatrixPr
   };
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3.5 text-left">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 gap-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-indigo-50 text-[#796AEF] border border-indigo-100/90 flex items-center justify-center text-xs shadow-2xs shrink-0">
-              <Crosshair className="w-3.5 h-3.5 text-[#796AEF]" />
-            </span>
-            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900">
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3 text-left">
+      {/* Header Bar */}
+      <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+            <Crosshair className="w-4 h-4 text-[#796AEF]" />
+          </div>
+          <div>
+            <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight font-sans">
               Error Classification Matrix
             </h4>
+            <p className="text-[10px] sm:text-[10.5px] text-slate-400 font-medium">
+              Tap archetype to isolate vulnerable sub-topics
+            </p>
           </div>
-          <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-            Tap any mistake archetype to filter and target vulnerable sub-topics.
-          </p>
         </div>
 
-        {microMistakeFilter !== "all" && (
+        {microMistakeFilter !== "all" ? (
           <button
             type="button"
             onClick={() => setMicroMistakeFilter("all")}
-            className="text-[11px] font-bold text-[#796AEF] bg-indigo-50 hover:bg-indigo-100 px-3 py-1.5 rounded-xl border border-indigo-200/80 transition-colors flex items-center gap-1.5 self-start sm:self-auto cursor-pointer shadow-2xs min-h-[36px]"
+            className="text-[11px] font-bold text-[#796AEF] bg-[#796AEF]/10 hover:bg-[#796AEF]/20 px-2.5 py-1 rounded-xl border border-[#796AEF]/25 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs min-h-[34px] active:scale-[0.98]"
           >
-            <X className="w-3.5 h-3.5" /> <span>Clear Filter (Reset)</span>
+            <X className="w-3.5 h-3.5" />
+            <span>Clear Filter</span>
           </button>
+        ) : (
+          <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-600 border border-slate-200/70 px-2 py-0.5 rounded-full">
+            4 Archetypes
+          </span>
         )}
       </div>
 
-      {/* 4 Mistake Archetype Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        {/* 1. Conceptual Gap */}
-        <div
-          onClick={() => toggleMistakeFilter("conceptual")}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-[128px] ${
-            microMistakeFilter === "conceptual"
-              ? "bg-rose-50/90 border-rose-500 ring-2 ring-rose-400/40 shadow-xs"
-              : "bg-white hover:bg-rose-50/30 border-slate-200/80 hover:border-rose-300"
-          }`}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base">🎯</span>
-                <span className="text-xs font-bold text-slate-900 tracking-tight">
-                  Conceptual
+      {/* 4 Sleek Archetype Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-3">
+        {ARCHETYPES.map((arch) => {
+          const data = microDiagnosticsData?.mistakeDistribution?.[arch.id];
+          const isActive = microMistakeFilter === arch.id;
+
+          return (
+            <button
+              key={arch.id}
+              type="button"
+              onClick={() => toggleMistakeFilter(arch.id)}
+              className={`p-3 rounded-xl border transition-all text-left flex flex-col justify-between min-h-[96px] cursor-pointer active:scale-[0.98] ${
+                isActive
+                  ? arch.activeBorder
+                  : "bg-white hover:bg-slate-50/80 border-slate-200/80 hover:border-slate-300 shadow-2xs"
+              }`}
+            >
+              {/* Top Row: Icon + Label + Percent Badge */}
+              <div className="flex items-center justify-between gap-1 w-full">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <span className="text-sm shrink-0">{arch.icon}</span>
+                  <span className="text-xs font-bold text-slate-900 tracking-tight truncate">
+                    {arch.label}
+                  </span>
+                </div>
+                <span
+                  className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md border shrink-0 ${arch.badgeBg} ${arch.badgeText}`}
+                >
+                  {data?.percent || 0}%
                 </span>
               </div>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200">
-                {microDiagnosticsData.mistakeDistribution.conceptual.percent}%
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 leading-snug line-clamp-2">
-              Misunderstanding fundamental rules, theorems, or core definitions.
-            </p>
-          </div>
 
-          <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1">
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-rose-500 rounded-full transition-all"
-                style={{
-                  width: `${microDiagnosticsData.mistakeDistribution.conceptual.percent}%`,
-                }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-              <span className="text-rose-600">Visual Derivations</span>
-              {microMistakeFilter === "conceptual" && (
-                <span className="text-[#796AEF] font-black">● Active</span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 2. Calculation Slip */}
-        <div
-          onClick={() => toggleMistakeFilter("calculation")}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-[128px] ${
-            microMistakeFilter === "calculation"
-              ? "bg-amber-50/90 border-amber-500 ring-2 ring-amber-400/40 shadow-xs"
-              : "bg-white hover:bg-amber-50/30 border-slate-200/80 hover:border-amber-300"
-          }`}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base">🧮</span>
-                <span className="text-xs font-bold text-slate-900 tracking-tight">
-                  Calculation
-                </span>
+              {/* Progress Bar */}
+              <div className="my-2 w-full bg-slate-100 h-1.5 rounded-full overflow-hidden border border-slate-200/50">
+                <div
+                  className={`h-full rounded-full transition-all duration-300 ${arch.barColor}`}
+                  style={{ width: `${Math.min(100, Math.max(5, data?.percent || 0))}%` }}
+                />
               </div>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
-                {microDiagnosticsData.mistakeDistribution.calculation.percent}%
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 leading-snug line-clamp-2">
-              Sign errors (+/-), algebraic transposition, or arithmetic oversights.
-            </p>
-          </div>
 
-          <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1">
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-amber-500 rounded-full transition-all"
-                style={{
-                  width: `${microDiagnosticsData.mistakeDistribution.calculation.percent}%`,
-                }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-              <span className="text-amber-600">Step-Checking</span>
-              {microMistakeFilter === "calculation" && (
-                <span className="text-[#796AEF] font-black">● Active</span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Formula Misrecall */}
-        <div
-          onClick={() => toggleMistakeFilter("formula")}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-[128px] ${
-            microMistakeFilter === "formula"
-              ? "bg-indigo-50/90 border-[#796AEF] ring-2 ring-indigo-400/40 shadow-xs"
-              : "bg-white hover:bg-indigo-50/30 border-slate-200/80 hover:border-indigo-300"
-          }`}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base">⚡</span>
-                <span className="text-xs font-bold text-slate-900 tracking-tight">
-                  Formula Recall
+              {/* Bottom Row: Remedy + Filter indicator */}
+              <div className="flex items-center justify-between text-[10px] font-medium w-full">
+                <span className="text-slate-500 font-semibold truncate">
+                  {arch.remedy}
                 </span>
+                {isActive && (
+                  <span className="text-[9.5px] font-bold text-[#796AEF] shrink-0 font-mono">
+                    ● Filtered
+                  </span>
+                )}
               </div>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">
-                {microDiagnosticsData.mistakeDistribution.formula.percent}%
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 leading-snug line-clamp-2">
-              Misremembering standard formulas, exponents, or unit conversions.
-            </p>
-          </div>
-
-          <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1">
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#796AEF] rounded-full transition-all"
-                style={{
-                  width: `${microDiagnosticsData.mistakeDistribution.formula.percent}%`,
-                }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-              <span className="text-[#796AEF]">Formula Cards</span>
-              {microMistakeFilter === "formula" && (
-                <span className="text-[#796AEF] font-black">● Active</span>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* 4. Speed / Panic Trap */}
-        <div
-          onClick={() => toggleMistakeFilter("speed")}
-          className={`p-3.5 rounded-xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between min-h-[128px] ${
-            microMistakeFilter === "speed"
-              ? "bg-sky-50/90 border-sky-500 ring-2 ring-sky-400/40 shadow-xs"
-              : "bg-white hover:bg-sky-50/30 border-slate-200/80 hover:border-sky-300"
-          }`}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1">
-              <div className="flex items-center gap-1.5">
-                <span className="text-base">⏱️</span>
-                <span className="text-xs font-bold text-slate-900 tracking-tight">
-                  Speed Trap
-                </span>
-              </div>
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-                {microDiagnosticsData.mistakeDistribution.speed.percent}%
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 leading-snug line-clamp-2">
-              Rushing under time pressure or misreading problem statements.
-            </p>
-          </div>
-
-          <div className="mt-2.5 pt-2 border-t border-slate-100 space-y-1">
-            <div className="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-sky-500 rounded-full transition-all"
-                style={{
-                  width: `${microDiagnosticsData.mistakeDistribution.speed.percent}%`,
-                }}
-              />
-            </div>
-            <div className="flex items-center justify-between text-[10px] font-mono font-bold">
-              <span className="text-sky-600">45s Pacing Sprints</span>
-              {microMistakeFilter === "speed" && (
-                <span className="text-[#796AEF] font-black">● Active</span>
-              )}
-            </div>
-          </div>
-        </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
