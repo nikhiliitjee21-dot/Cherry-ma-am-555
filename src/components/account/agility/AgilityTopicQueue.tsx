@@ -54,43 +54,31 @@ export const AgilityTopicQueue: React.FC<AgilityTopicQueueProps> = ({
         setStaminaQuadrantFilter={setStaminaQuadrantFilter}
       />
 
-      {/* Topics Cards Grid (Swipe Deck vs Grid) */}
+      {/* Topics Cards (Swipe Deck vs Grid) */}
       {staminaAnalyticsData.topics.length > 0 ? (
-        <>
-          {staminaViewMode === "carousel" && (
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 font-semibold px-1 pb-0.5">
-              <span>
-                {isEnglish
-                  ? `← Swipe Practice Topics (${staminaAnalyticsData.topics.length} topics) →`
-                  : `← स्वाइप करें अभ्यास टॉपिक्स (${staminaAnalyticsData.topics.length} topics) →`}
-              </span>
-              <span>{isEnglish ? "Touch & Drag" : "टच व ड्रैग"}</span>
-            </div>
-          )}
-          <div
-            className={
-              staminaViewMode === "carousel"
-                ? "flex overflow-x-auto gap-3.5 pb-3 pt-0.5 snap-x snap-mandatory scrollbar-thin"
-                : "grid grid-cols-1 md:grid-cols-2 gap-3.5"
-            }
-          >
-            {staminaAnalyticsData.topics.map((item, idx) => (
-              <AgilityTopicCard
-                key={`agility-${idx}-${item.id || idx}`}
-                item={item}
-                isEnglish={isEnglish}
-                staminaViewMode={staminaViewMode}
-                onStartDrill={onStartDrill}
-                onDiscussWithCherry={onDiscussWithCherry}
-                onEnterClassroom={onEnterClassroom}
-              />
-            ))}
-          </div>
-        </>
+        <div
+          className={
+            staminaViewMode === "carousel"
+              ? "flex overflow-x-auto gap-3.5 pb-2 pt-0.5 snap-x snap-mandatory scrollbar-none"
+              : "grid grid-cols-1 md:grid-cols-2 gap-3"
+          }
+        >
+          {staminaAnalyticsData.topics.map((item, idx) => (
+            <AgilityTopicCard
+              key={`agility-${idx}-${item.id || idx}`}
+              item={item}
+              isEnglish={isEnglish}
+              staminaViewMode={staminaViewMode}
+              onStartDrill={onStartDrill}
+              onDiscussWithCherry={onDiscussWithCherry}
+              onEnterClassroom={onEnterClassroom}
+            />
+          ))}
+        </div>
       ) : (
-        <div className="p-8 text-center bg-slate-50/90 rounded-2xl border border-dashed border-slate-200/80 space-y-2">
+        <div className="p-8 text-center bg-slate-50/90 rounded-2xl border border-dashed border-slate-200/80 space-y-3">
           <p className="text-xs text-slate-500 font-medium">
-            {isEnglish ? "No topics found for this quadrant." : "इस क्वाड्रेंट के लिए कोई टॉपिक नहीं मिला।"}
+            {isEnglish ? "No topics found for the selected filter." : "चयनित फ़िल्टर के लिए कोई टॉपिक नहीं मिला।"}
           </p>
           <button
             type="button"
@@ -98,7 +86,7 @@ export const AgilityTopicQueue: React.FC<AgilityTopicQueueProps> = ({
               setStaminaActiveSubject("all");
               setStaminaQuadrantFilter("all");
             }}
-            className="text-[11px] font-mono font-bold text-[#796AEF] hover:underline cursor-pointer"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-mono font-bold border border-slate-200/80 transition-all cursor-pointer shadow-2xs"
           >
             {isEnglish ? "Reset Filters" : "फ़िल्टर रीसेट करें"}
           </button>
