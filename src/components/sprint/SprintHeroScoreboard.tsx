@@ -1,9 +1,9 @@
 /**
  * SprintHeroScoreboard.tsx
- * Hero banner and 3-column live speed bento scoreboard.
+ * Ultra-clean Hero banner and high-contrast bento metrics scoreboard for Exam Speed Sprint.
  */
 import React from "react";
-import { Zap } from "lucide-react";
+import { Zap, Clock, Target, TrendingUp, Award } from "lucide-react";
 import { SprintStats } from "./sprintTypes";
 
 interface SprintHeroScoreboardProps {
@@ -15,88 +15,114 @@ interface SprintHeroScoreboardProps {
 export const SprintHeroScoreboard: React.FC<SprintHeroScoreboardProps> = ({
   isEng,
   totalBoosterMarks,
-  sprintStats
+  sprintStats,
 }) => {
   return (
-    <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 text-slate-900 shadow-xs relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-5 text-left">
-      <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-50/50 rounded-full blur-2xl pointer-events-none" />
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 text-slate-900 shadow-xs relative overflow-hidden space-y-4 text-left">
+      {/* Top Header Row */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-mono font-bold bg-indigo-50 text-[#796AEF] px-2.5 py-0.5 rounded-md border border-indigo-200/70 flex items-center gap-1.5 shadow-2xs">
+              <Zap className="w-3.5 h-3.5 text-[#796AEF]" />
+              <span>{isEng ? "Speed Sprint & 7-Day Booster" : "स्पीड स्प्रिंट व 7-दिवसीय बूस्टर"}</span>
+            </span>
 
-      <div className="space-y-2 min-w-0 z-10">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs bg-indigo-50 text-indigo-700 font-mono px-3 py-1 rounded-full font-bold border border-indigo-200/80 flex items-center gap-1.5 shadow-2xs">
-            <Zap className="w-3.5 h-3.5 text-[#796AEF]" />
+            {sprintStats.isRealTelemetry ? (
+              <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                {isEng
+                  ? `Live Telemetry • ${sprintStats.totalAnswered} Solved`
+                  : `लाइव डेटा • ${sprintStats.totalAnswered} प्रश्न`}
+              </span>
+            ) : (
+              <span className="text-[10.5px] font-mono font-bold text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 shadow-2xs">
+                {isEng ? "Standard Pacing" : "मानक पेसिंग"}
+              </span>
+            )}
+          </div>
+
+          <h2 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
             {isEng
-              ? "Speed Sprint & 7-Day Board Booster • Time Pacing"
-              : "Speed Sprint & 7-Day Board Booster • गति व टाइम-पेसिंग"}
-          </span>
-          <span className="text-[10px] font-mono text-slate-500 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-200">
-            Stopwatch Pacing Analytics
-          </span>
-          {sprintStats.isRealTelemetry ? (
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-md border border-emerald-200 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              {isEng
-                ? `Live Telemetry • ${sprintStats.totalAnswered} Questions`
-                : `लाइव टेलीमेट्री • ${sprintStats.totalAnswered} प्रश्न`}
-            </span>
-          ) : (
-            <span className="text-[10px] font-mono text-slate-600 bg-slate-100 px-2.5 py-0.5 rounded-md border border-slate-200 shadow-2xs">
-              {isEng ? "📊 Benchmark Pacing" : "📊 मानक पेसिंग"}
-            </span>
-          )}
+              ? "Exam Time-Pacing & Board Score Accelerator"
+              : "परीक्षा टाइम-पेसिंग व बोर्ड स्कोर बूस्टर"}
+          </h2>
+          <p className="text-xs text-slate-500 font-medium">
+            {isEng
+              ? `Master rapid blackboard shortcuts to bank 25+ mins and gain up to +${totalBoosterMarks} marks.`
+              : `तेज़ शॉर्टकट सीखें, 25+ मिनट की बचत करें और +${totalBoosterMarks} तक अतिरिक्त बोर्ड अंक हासिल करें।`}
+          </p>
         </div>
-
-        <h3 className="text-base sm:text-lg md:text-xl font-black text-slate-900 tracking-tight flex flex-wrap items-center gap-2">
-          <span>
-            {isEng
-              ? `Exam Time-Management: Bank 25+ mins & gain +${totalBoosterMarks} Board Marks`
-              : `परीक्षा टाइम-मैनेजमेंट: 25+ मिनट की बचत व +${totalBoosterMarks} बोर्ड अंक वृद्धि`}
-          </span>
-        </h3>
-
-        <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed max-w-2xl">
-          {isEng
-            ? "90% of students lose marks not from lack of concepts, but by spending 4 minutes on 45-second MCQs. Learn 10-second blackboard shortcuts and boost your board score with the 7-Day Sprint."
-            : "90% छात्र अवधारणा न जानने से नहीं, बल्कि 45-सेकंड के MCQ पर 4 मिनट व्यर्थ करने के कारण अंक गँवाते हैं। 10-सेकंड के ब्लैकबोर्ड शॉर्टकट सीखें और 7-दिवसीय स्प्रिंट से अपना बोर्ड स्कोर बूस्ट करें।"}
-        </p>
       </div>
 
-      {/* Live Speed Bento Scoreboard - 3-col Grid */}
-      <div className="grid grid-cols-3 gap-2.5 w-full md:w-auto shrink-0 z-10">
-        <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3 text-center shadow-2xs">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500 block">
-            {isEng ? "Avg Time" : "औसत समय"}
-          </span>
-          <span className="text-lg sm:text-xl font-black text-[#796AEF] font-mono">
+      {/* 4 Bento Executive Stat Tiles */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        {/* Tile 1: Avg Speed */}
+        <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-slate-400 mb-1">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+              {isEng ? "Avg Latency" : "औसत गति"}
+            </span>
+            <Clock className="w-3.5 h-3.5 text-slate-400" />
+          </div>
+          <span className="text-lg sm:text-xl font-bold font-mono text-[#796AEF]">
             {sprintStats.avgSeconds > 0 ? `${sprintStats.avgSeconds}s` : "--"}
           </span>
-          <span className="text-[9.5px] text-slate-500 font-medium block">
-            {isEng ? "Per Question" : "प्रति प्रश्न (Speed)"}
+          <span className="text-[10px] text-slate-500 font-medium">
+            {isEng ? "Per Question" : "प्रति प्रश्न"}
           </span>
         </div>
 
-        <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3 text-center shadow-2xs">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 block">
-            {isEng ? "Accuracy" : "सटीकता"}
-          </span>
-          <span className="text-lg sm:text-xl font-black text-emerald-800 font-mono">
+        {/* Tile 2: Accuracy */}
+        <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-emerald-600 mb-1">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800">
+              {isEng ? "Accuracy" : "सटीकता"}
+            </span>
+            <Target className="w-3.5 h-3.5 text-emerald-600" />
+          </div>
+          <span className="text-lg sm:text-xl font-bold font-mono text-emerald-800">
             {sprintStats.totalAnswered > 0 ? `${sprintStats.accuracy}%` : "--"}
           </span>
-          <span className="text-[9.5px] text-emerald-700 font-medium block">Accuracy Rate</span>
+          <span className="text-[10px] text-emerald-700 font-medium">
+            {isEng ? `${sprintStats.totalAnswered} Attempted` : `${sprintStats.totalAnswered} हल किए`}
+          </span>
         </div>
 
-        <div className="bg-amber-50/90 border border-amber-200 rounded-2xl p-3 text-center shadow-2xs">
-          <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-700 block">
-            {isEng ? "Time Banked" : "समय बचत"}
-          </span>
-          <span className="text-lg sm:text-xl font-black text-amber-800 font-mono">
+        {/* Tile 3: Time Banked */}
+        <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-amber-600 mb-1">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-800">
+              {isEng ? "Time Banked" : "समय बचत"}
+            </span>
+            <TrendingUp className="w-3.5 h-3.5 text-amber-600" />
+          </div>
+          <span className="text-lg sm:text-xl font-bold font-mono text-amber-800">
             {sprintStats.timeSavedSeconds > 0
               ? `+${sprintStats.timeSavedSeconds}s`
               : sprintStats.timeSavedSeconds < 0
               ? `${sprintStats.timeSavedSeconds}s`
               : "0s"}
           </span>
-          <span className="text-[9.5px] text-amber-700 font-medium block">Time Banked</span>
+          <span className="text-[10px] text-amber-700 font-medium">
+            {isEng ? "Saved vs Par" : "मानक से बचत"}
+          </span>
+        </div>
+
+        {/* Tile 4: Booster Target */}
+        <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200/80 shadow-2xs flex flex-col justify-between">
+          <div className="flex items-center justify-between text-[#796AEF] mb-1">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-indigo-900">
+              {isEng ? "Target Gain" : "लक्ष्य अंक"}
+            </span>
+            <Award className="w-3.5 h-3.5 text-[#796AEF]" />
+          </div>
+          <span className="text-lg sm:text-xl font-bold font-mono text-[#796AEF]">
+            +{totalBoosterMarks}
+          </span>
+          <span className="text-[10px] text-indigo-700 font-medium">
+            {isEng ? "Board Exam Marks" : "बोर्ड परीक्षा अंक"}
+          </span>
         </div>
       </div>
     </div>
