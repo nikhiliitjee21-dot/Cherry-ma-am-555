@@ -104,8 +104,19 @@ export const ProfileRouteView: React.FC<ProfileRouteViewProps> = ({
     setViewMode("hub");
   };
 
+  // Ensure horizontal alignment stays strictly locked to 0 on any viewMode change
+  useEffect(() => {
+    window.scrollTo({ left: 0 });
+    if (typeof document !== "undefined") {
+      document.documentElement.scrollLeft = 0;
+      document.body.scrollLeft = 0;
+      const frame = document.getElementById("studyverse-mobile-frame");
+      if (frame) frame.scrollLeft = 0;
+    }
+  }, [viewMode]);
+
   return (
-    <div className="flex-1 flex flex-col w-full h-full min-h-0 bg-[#F6F7FB] relative overflow-hidden select-none">
+    <div className="flex-1 flex flex-col w-full max-w-full h-full min-h-0 bg-[#F6F7FB] relative overflow-x-clip overflow-y-hidden select-none">
       {/* 52px Native Single Header: Hub, 7-Tools Deck, or Unified Active Module Subpage */}
       <ProfileRouteTopBar
         viewMode={viewMode}
@@ -117,7 +128,7 @@ export const ProfileRouteView: React.FC<ProfileRouteViewProps> = ({
       />
 
       {/* Main Content Area: Hub landing page vs isolated sub-page */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden no-scrollbar bg-[#F6F7FB] overscroll-contain relative w-full">
+      <div className="flex-1 overflow-y-auto overflow-x-clip no-scrollbar bg-[#F6F7FB] overscroll-contain relative w-full max-w-full">
         {viewMode === "hub" ? (
           <div className="p-3 xs:p-4 pb-28 sm:pb-24">
             <MyHubLandingView
@@ -131,7 +142,7 @@ export const ProfileRouteView: React.FC<ProfileRouteViewProps> = ({
             />
           </div>
         ) : (
-          <div className="w-full h-full relative overflow-x-hidden">
+          <div className="w-full max-w-full h-full relative overflow-x-clip overflow-y-hidden">
             <StudentAccountHub
               onClose={handleBackToHub}
               studentName={studentDetails.name}

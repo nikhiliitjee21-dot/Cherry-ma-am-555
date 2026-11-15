@@ -231,11 +231,13 @@ export const StudyPlannerWorkspaceView: React.FC<StudyPlannerWorkspaceViewProps>
     if (typeof document !== "undefined") {
       document.documentElement.scrollLeft = 0;
       document.body.scrollLeft = 0;
+      const frame = document.getElementById("studyverse-mobile-frame");
+      if (frame) frame.scrollLeft = 0;
     }
   }, []);
 
   return (
-    <div className="space-y-3.5 py-1 animate-fade-in text-left select-none max-w-md sm:max-w-lg mx-auto w-full pb-32 sm:pb-20 overflow-x-hidden px-1">
+    <div className="space-y-3.5 py-1 animate-fade-in text-left select-none max-w-md sm:max-w-lg mx-auto w-full max-w-full pb-32 sm:pb-20 overflow-x-clip px-1">
       {/* 1. Signature Hero Bento Card: 7-Day AI Study Plan (Exact App Brand Violet Theme) */}
       <div className="group relative bg-[#796AEF] rounded-3xl p-5 text-white shadow-md shadow-[#796AEF]/25 transition-all duration-200 overflow-hidden">
         {/* Subtle Ambient Decorative Glow */}

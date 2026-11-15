@@ -114,7 +114,7 @@ export const AppShell: React.FC<AppShellProps> = ({ app }) => {
   }, [setCurrentScreen, authBundle, addToast]);
 
   return (
-    <div className="min-h-screen bg-[#071312] text-[#0a3641] flex flex-col items-center justify-center font-sans relative select-none p-0 md:p-6 transition-all duration-1000 overflow-hidden">
+    <div className="min-h-screen bg-[#071312] text-[#0a3641] flex flex-col items-center justify-center font-sans relative select-none p-0 md:p-6 transition-all duration-1000 overflow-x-clip overflow-y-hidden w-full max-w-full">
       {/* Background decoration for the desktop study room / desk view */}
       <div className="absolute inset-0 bg-[radial-gradient(#152d29_1.5px,transparent_1.5px)] [background-size:24px_24px] pointer-events-none opacity-40 z-0" />
 
@@ -131,10 +131,10 @@ export const AppShell: React.FC<AppShellProps> = ({ app }) => {
       {/* Modern High-Fidelity Mobile Device Frame Mockup */}
       <div
         id="studyverse-mobile-frame"
-        className="relative w-full h-[100dvh] md:h-[860px] md:w-[410px] md:max-w-md bg-[#04110e] md:rounded-[44px] md:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95),0_0_0_12px_#1c2825,0_0_0_13px_#121b19,0_0_30px_5px_rgba(196,245,0,0.12)] flex flex-col overflow-hidden z-10 border border-teal-500/10 transition-all duration-500"
+        className="relative w-full max-w-full h-[100dvh] md:h-[860px] md:w-[410px] md:max-w-md bg-[#04110e] md:rounded-[44px] md:shadow-[0_25px_60px_-15px_rgba(0,0,0,0.95),0_0_0_12px_#1c2825,0_0_0_13px_#121b19,0_0_30px_5px_rgba(196,245,0,0.12)] flex flex-col overflow-x-clip overflow-y-hidden z-10 border border-teal-500/10 transition-all duration-500"
       >
         {/* The App Main Viewport wrapper */}
-        <div className="flex-1 flex flex-col relative overflow-hidden min-h-0 bg-[#f4f7f5] text-[#0a3641]">
+        <div className="flex-1 flex flex-col relative overflow-x-clip overflow-y-hidden min-h-0 bg-[#f4f7f5] text-[#0a3641] w-full max-w-full">
           {/* Admin Student-Preview Quick Return Sticky Banner */}
           {authBundle.isAdmin && !isStandaloneStudent() && authBundle.adminViewMode === "student" && currentScreen !== "admin" && (
             <div className="w-full bg-[#796AEF] text-white px-3 py-1.5 flex items-center justify-between text-xs z-30 shrink-0 shadow-xs select-none">
@@ -174,7 +174,7 @@ export const AppShell: React.FC<AppShellProps> = ({ app }) => {
           )}
 
           {/* Scrolling active viewport box */}
-          <div className="flex-1 flex flex-col min-h-0 relative z-10 overflow-y-auto overflow-x-hidden scroll-smooth">
+          <div className="flex-1 flex flex-col min-h-0 relative z-10 overflow-y-auto overflow-x-clip scroll-smooth w-full max-w-full">
             <AppViewRouter
               currentScreen={currentScreen}
               setCurrentScreen={setCurrentScreen}

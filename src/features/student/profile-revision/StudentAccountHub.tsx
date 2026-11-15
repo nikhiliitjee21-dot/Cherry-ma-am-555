@@ -135,8 +135,8 @@ export const StudentAccountHub: React.FC<StudentAccountHubProps> = ({
   }, [sessionId, topics, topicBoardsContent, customBoardContent, subject, grade, board, studentName]);
 
   return (
-    <div className="absolute inset-0 bg-white flex flex-col z-30 overflow-hidden">
-      <div className="bg-white w-full h-full flex flex-col overflow-hidden relative">
+    <div className="absolute inset-0 bg-white flex flex-col z-30 overflow-x-clip overflow-y-hidden w-full max-w-full">
+      <div className="bg-white w-full max-w-full h-full flex flex-col overflow-x-clip overflow-y-hidden relative">
         {!hideTopNavbar && (
           <AccountTopNavbar
             grade={grade}
@@ -154,7 +154,7 @@ export const StudentAccountHub: React.FC<StudentAccountHubProps> = ({
           />
         )}
 
-        <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-hidden bg-[#F6F7FB]">
+        <div className="flex-1 flex flex-col md:flex-row min-h-0 overflow-x-clip overflow-y-hidden bg-[#F6F7FB] w-full max-w-full">
           {(!hideTopNavbar || activeMobileSubTab === "profile") && (
             <StudentProfileSidebar
               activeMobileSubTab={activeMobileSubTab}
@@ -203,7 +203,7 @@ export const StudentAccountHub: React.FC<StudentAccountHubProps> = ({
                   : activeMobileSubTab === "profile"
                   ? "hidden md:flex"
                   : "flex"
-              } flex-1 p-3.5 sm:p-5 pb-36 sm:pb-10 flex-col space-y-4 overflow-y-auto overflow-x-hidden text-left min-h-0 bg-[#F6F7FB] w-full max-w-full`}
+              } flex-1 p-3.5 sm:p-5 pb-36 sm:pb-10 flex-col space-y-4 overflow-y-auto overflow-x-clip text-left min-h-0 bg-[#F6F7FB] w-full max-w-full`}
               ref={statsScrollContainerRef}
             >
               {!hideTopNavbar && (

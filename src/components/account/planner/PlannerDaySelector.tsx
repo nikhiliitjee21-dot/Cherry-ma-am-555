@@ -27,24 +27,24 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
   const activeBtnRef = useRef<HTMLButtonElement>(null);
 
-  // Auto-scroll active day into center view within the container ONLY (never scroll outer window/page)
+  // Auto-scroll active day into view within the container ONLY (isolated, zero ancestor scroll leak)
   useEffect(() => {
-    if (activeBtnRef.current && containerRef.current) {
-      const container = containerRef.current;
-      const button = activeBtnRef.current;
-      const containerRect = container.getBoundingClientRect();
-      const buttonRect = button.getBoundingClientRect();
-      const relativeLeft = buttonRect.left - containerRect.left + container.scrollLeft;
-      const targetScroll = relativeLeft - container.clientWidth / 2 + button.clientWidth / 2;
-      container.scrollTo({
-        left: Math.max(0, targetScroll),
-        behavior: "smooth",
-      });
-    }
+    const frameId = requestAnimationFrame(() => {
+      if (activeBtnRef.current && containerRef.current) {
+        const container = containerRef.current;
+        const button = activeBtnRef.current;
+        const containerRect = container.getBoundingClientRect();
+        const buttonRect = button.getBoundingClientRect();
+        const relativeLeft = buttonRect.left - containerRect.left + container.scrollLeft;
+        const targetScroll = relativeLeft - container.clientWidth / 2 + button.clientWidth / 2;
+        container.scrollLeft = Math.max(0, targetScroll);
+      }
+    });
+    return () => cancelAnimationFrame(frameId);
   }, [activeDayIndex]);
 
   return (
-    <div className="relative w-full bg-white border border-slate-200/90 rounded-3xl p-2 sm:p-2.5 shadow-2xs">
+    <div className="relative w-full max-w-full overflow-hidden bg-white border border-slate-200/90 rounded-3xl p-2 sm:p-2.5 shadow-2xs">
       {/* Left Edge Fade Mask for scroll affordance on mobile */}
       <div className="pointer-events-none absolute left-2 top-2 bottom-2 w-4 bg-gradient-to-r from-white via-white/80 to-transparent z-10 sm:hidden rounded-l-2xl" />
 
@@ -52,7 +52,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
         ref={containerRef}
         role="tablist"
         aria-label={isEnglish ? "7-Day Study Selector" : "7-दिवसीय अध्ययन चयन"}
-        className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 pt-0.5 px-0.5 scrollbar-none scroll-smooth snap-x snap-mandatory overscroll-x-contain touch-pan-x"
+        className="w-full max-w-full min-w-0 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 pt-0.5 px-0.5 scrollbar-none overscroll-x-contain touch-pan-x"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
         {days.map((d, idx) => {
@@ -71,7 +71,7 @@ export const PlannerDaySelector: React.FC<PlannerDaySelectorProps> = ({
               role="tab"
               aria-selected={isActive}
               onClick={() => onSelectDay(idx)}
-              className={`min-h-[54px] min-w-[68px] sm:min-w-[80px] px-2 py-1.5 rounded-xl sm:rounded-2xl transition-all cursor-pointer flex flex-col items-center justify-between shrink-0 border relative snap-center select-none active:scale-95 ${
+              className={`min-h-[54px] min-w-[68px] sm:min-w-[80px] px-2 py-1.5 rounded-xl sm:rounded-2xl transition-all cursor-pointer flex flex-col items-center justify-between shrink-0 border relative select-none active:scale-95 ${
                 isActive
                   ? "bg-[#796AEF] text-white border-[#796AEF] shadow-sm font-extrabold ring-2 ring-[#796AEF]/25"
                   : "bg-slate-50/90 hover:bg-slate-100 text-slate-700 border-slate-200/80 shadow-2xs"

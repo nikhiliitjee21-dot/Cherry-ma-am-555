@@ -48,7 +48,7 @@ export const AppBottomNav: React.FC<AppBottomNavProps> = ({
 
   return (
     <div
-      className={`w-full px-3.5 sm:px-4 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-1 bg-[#F6F7FB] shrink-0 z-40 select-none ${
+      className={`w-full max-w-full overflow-x-clip px-3.5 sm:px-4 pb-[max(0.65rem,env(safe-area-inset-bottom))] pt-1 bg-[#F6F7FB] shrink-0 z-40 select-none ${
         isFullScreenBoard ? "hidden" : "landscape:hidden"
       }`}
     >

@@ -108,7 +108,7 @@ export const WeeklySmartStudyPlannerTile: React.FC<WeeklySmartStudyPlannerTilePr
     completedInCurrentDay === currentDayPlan.tasks.length;
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-3xl p-3 sm:p-5 shadow-2xs text-left space-y-3.5 sm:space-y-4">
+    <div className="bg-white border border-slate-200/90 rounded-3xl p-3 sm:p-5 shadow-2xs text-left space-y-3.5 sm:space-y-4 w-full max-w-full overflow-hidden">
       {/* 1. Header with Focus pill (hidden when embedded inside workspace to save mobile space) */}
       {!hideHeader && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
