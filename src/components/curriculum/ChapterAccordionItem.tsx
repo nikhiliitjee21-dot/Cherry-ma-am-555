@@ -61,7 +61,7 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
           <button
             type="button"
             aria-label="Toggle Chapter"
-            className="p-1.5 sm:p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors mt-0.5 sm:mt-0 min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0"
+            className="p-1.5 sm:p-2 rounded-lg hover:bg-slate-100 text-slate-500 transition-colors mt-0.5 sm:mt-0 min-h-[36px] min-w-[36px] flex items-center justify-center shrink-0 cursor-pointer"
           >
             {isExpanded ? (
               <ChevronDown className="w-4 h-4 text-[#796AEF]" />
@@ -77,22 +77,20 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
               </span>
 
               <span className="text-[9.5px] font-mono font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200">
-                {isEng
-                  ? `🎯 ${chapter.boardWeightageMarks} Marks in Board`
-                  : `🎯 ${chapter.boardWeightageMarks} Marks in Board • ${chapter.boardWeightageMarks} अंक`}
+                🎯 {chapter.boardWeightageMarks} {isEng ? "Marks in Board" : "अंक"}
               </span>
 
               {chapter.tier === "critical" && (
-                <span className="text-[9px] font-mono font-black text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200 uppercase">
-                  {isEng ? "High-Yield Chapter" : "High-Yield Chapter • मुख्य अध्याय"}
+                <span className="text-[9px] font-mono font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200 uppercase">
+                  {isEng ? "High-Yield" : "मुख्य अध्याय"}
                 </span>
               )}
             </div>
 
-            <h4 className="text-sm sm:text-base font-black text-slate-900 tracking-tight">
+            <h4 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight">
               Chapter {chapter.chapterNumber}: {chapter.title}
               {!isEng && chapter.hindiTitle && (
-                <span className="ml-1.5 text-slate-500 font-semibold text-xs sm:text-sm">
+                <span className="ml-1.5 text-slate-500 font-normal text-xs sm:text-sm">
                   • {chapter.hindiTitle}
                 </span>
               )}
@@ -105,10 +103,10 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
           <div className="space-y-1 text-left sm:text-right min-w-[130px]">
             <div className="flex items-center justify-between text-[10.5px] font-mono">
               <span className="text-slate-500 font-bold">
-                {isEng ? "Coverage:" : "Coverage • पूर्णता:"}
+                {isEng ? "Coverage:" : "पूर्णता:"}
               </span>
               <strong
-                className={`font-black ml-1 ${
+                className={`font-bold ml-1 ${
                   chapter.chapterCompletionPercent >= 80
                     ? "text-emerald-700"
                     : chapter.chapterCompletionPercent > 0
@@ -116,12 +114,11 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
                     : "text-rose-600"
                 }`}
               >
-                {chapter.chapterCompletionPercent}% ({chapter.chapterLockedMarks}/
-                {chapter.boardWeightageMarks} M)
+                {chapter.chapterCompletionPercent}% ({chapter.chapterLockedMarks}/{chapter.boardWeightageMarks} M)
               </strong>
             </div>
 
-            <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+            <div className="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
               <div
                 className={`h-full rounded-full transition-all ${
                   chapter.chapterCompletionPercent >= 80
@@ -140,23 +137,21 @@ export const ChapterAccordionItem: React.FC<ChapterAccordionItemProps> = ({
             onClick={handleChapterReview}
             className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[#796AEF] hover:bg-indigo-700 text-white text-xs font-mono font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs"
           >
-            <Brain className="w-4 h-4 text-white" />
-            <span>{isEng ? "Learn with Cherry 🚀" : "Learn with Cherry • मैम से सीखें 🚀"}</span>
+            <Brain className="w-4 h-4 text-white shrink-0" />
+            <span>{isEng ? "Review Chapter 🚀" : "अध्याय दोहराएं 🚀"}</span>
           </button>
         </div>
       </div>
 
       {/* Subtopics Accordion Content */}
       {isExpanded && (
-        <div className="px-4 sm:px-6 pb-5 pt-3 space-y-3 bg-slate-50/50 border-t border-slate-100">
+        <div className="px-3.5 sm:px-5 pb-4 pt-3 space-y-3 bg-slate-50/50 border-t border-slate-100">
           <div className="text-[11px] font-mono text-slate-500 uppercase tracking-wider flex items-center gap-1.5 font-bold">
             <BookOpen className="w-3.5 h-3.5 text-[#796AEF]" />
-            {isEng
-              ? "Subtopic Blueprint & Board Exam Question Types:"
-              : "Subtopic Blueprint & Board Exam Question Types • उप-विषय ब्लूप्रिंट व प्रश्न प्रकार:"}
+            <span>{isEng ? "Subtopic Blueprint & Board Exam Types" : "उप-विषय ब्लूप्रिंट व प्रश्न प्रकार"}</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             {chapter.subtopics.map((sub) => (
               <SubtopicCard
                 key={sub.id}

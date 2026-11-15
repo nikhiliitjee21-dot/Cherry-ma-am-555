@@ -26,7 +26,7 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
   chapter,
   isEng,
   onDiscussWithCherry,
-  onEnterClassroom
+  onEnterClassroom,
 }) => {
   const isBlindspot = subtopic.status === "blindspot";
   const isMastered = subtopic.status === "mastered";
@@ -37,7 +37,7 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
       return (
         <span
           dangerouslySetInnerHTML={{
-            __html: katex.renderToString(formula, { displayMode: false, throwOnError: false })
+            __html: katex.renderToString(formula, { displayMode: false, throwOnError: false }),
           }}
         />
       );
@@ -53,7 +53,7 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
         subject: chapter.subject,
         conceptTested: subtopic.title,
         hint: subtopic.coreTakeaway,
-        question: `Cherry Ma'am, please explain the concept and board exam questions for "${subtopic.title}" from ${chapter.title} on the chalkboard!`
+        question: `Cherry Ma'am, please explain the concept and board exam questions for "${subtopic.title}" from ${chapter.title} on the chalkboard!`,
       });
     } else if (onEnterClassroom) {
       onEnterClassroom();
@@ -62,7 +62,7 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
 
   return (
     <div
-      className={`p-4 rounded-2xl border flex flex-col justify-between space-y-3.5 transition-all text-left ${
+      className={`p-3.5 sm:p-4 rounded-2xl border flex flex-col justify-between space-y-3 transition-all text-left ${
         isMastered
           ? "bg-white border-emerald-300/80 shadow-2xs"
           : isBlindspot
@@ -74,7 +74,7 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-1.5">
           <span
-            className={`text-[9.5px] font-mono font-bold px-2.5 py-0.5 rounded-md flex items-center gap-1 ${
+            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md flex items-center gap-1 ${
               isMastered
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                 : isBlindspot
@@ -84,28 +84,28 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
           >
             {isMastered ? (
               <>
-                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                <span>{isEng ? "Mastered ✓" : "Mastered • सिद्ध ✓"}</span>
+                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                <span>{isEng ? "Mastered ✓" : "सिद्ध ✓"}</span>
               </>
             ) : isBlindspot ? (
               <>
-                <CircleDashed className="w-3.5 h-3.5 text-rose-500" />
-                <span>{isEng ? "Blindspot!" : "Blindspot • छूटा हुआ!"}</span>
+                <CircleDashed className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <span>{isEng ? "Blindspot!" : "छूटा हुआ!"}</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                <span>{isEng ? "Review Due" : "Review Due • दोहराएं"}</span>
+                <AlertTriangle className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                <span>{isEng ? "Review Due" : "दोहराएं"}</span>
               </>
             )}
           </span>
 
-          <span className="text-[9.5px] font-mono text-slate-500 font-bold">
+          <span className="text-[10px] font-mono text-slate-500 font-bold">
             {subtopic.weightagePercent}% of Ch
           </span>
         </div>
 
-        <h5 className="text-xs sm:text-sm font-black text-slate-900 leading-tight">
+        <h5 className="text-xs sm:text-sm font-bold text-slate-900 leading-snug">
           {subtopic.title}
         </h5>
         {!isEng && subtopic.hindiTitle && (
@@ -114,8 +114,8 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
           </p>
         )}
 
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[9.5px] font-mono text-[#796AEF] bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/60 block w-fit font-bold">
+        <div className="flex items-center gap-1.5 flex-wrap pt-0.5">
+          <span className="text-[9.5px] font-mono text-[#796AEF] bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200/60 font-bold">
             📋 {subtopic.examType}
           </span>
           {typeof subtopic.accuracyPercent === "number" && (
@@ -139,17 +139,17 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
       </div>
 
       {/* Core Takeaway & Formula */}
-      <div className="space-y-1.5 text-[11px] text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200/60">
+      <div className="space-y-1.5 text-[11px] text-slate-600 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200/70">
         {subtopic.keyFormula && (
-          <div className="p-2 bg-amber-50/80 text-amber-900 border border-amber-200/60 rounded-lg font-mono text-[10.5px] text-center overflow-x-auto shadow-2xs">
+          <div className="p-2 bg-amber-50/90 text-amber-900 border border-amber-200/70 rounded-lg font-mono text-[10.5px] text-center overflow-x-auto shadow-2xs">
             {renderFormula(subtopic.keyFormula)}
           </div>
         )}
-        <p className="font-semibold text-slate-800 leading-normal">
+        <p className="font-semibold text-slate-800 leading-snug">
           {subtopic.coreTakeaway}
         </p>
         {!isEng && subtopic.hindiCoreTakeaway && (
-          <p className="font-normal text-slate-600 leading-normal text-[10.5px]">
+          <p className="font-normal text-slate-500 leading-snug text-[10.5px]">
             {subtopic.hindiCoreTakeaway}
           </p>
         )}
@@ -159,19 +159,19 @@ export const SubtopicCard: React.FC<SubtopicCardProps> = ({
       <button
         type="button"
         onClick={handleAction}
-        className={`w-full min-h-[44px] py-2 px-3 rounded-xl font-mono text-[11px] font-bold uppercase transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-95 shadow-2xs ${
+        className={`w-full min-h-[44px] py-2 px-3 rounded-xl font-mono text-[11px] font-bold uppercase transition-all flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 shadow-2xs ${
           isBlindspot
             ? "bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200"
             : "bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200"
         }`}
       >
-        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+        <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
         <span>
           {isBlindspot
-            ? (isEng ? "Solve Blindspot 🚀" : "Solve Blindspot • हल करें 🚀")
+            ? (isEng ? "Solve Blindspot 🚀" : "हल करें 🚀")
             : isMastered
-            ? (isEng ? "Practice Advanced 🎯" : "Practice Advanced • अभ्यास करें 🎯")
-            : (isEng ? "Revise Subtopic ✨" : "Revise Subtopic • दोहराएं ✨")}
+            ? (isEng ? "Practice Advanced 🎯" : "अभ्यास करें 🎯")
+            : (isEng ? "Revise Subtopic ✨" : "दोहराएं ✨")}
         </span>
       </button>
     </div>
