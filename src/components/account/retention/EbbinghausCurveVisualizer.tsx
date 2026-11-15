@@ -1,9 +1,9 @@
 /**
  * EbbinghausCurveVisualizer.tsx
- * Interactive SVG comparison between rapid single-lecture decay vs reinforced spaced repetition curves.
+ * Ultra-clean Interactive SVG comparison between rapid forgetting decay vs reinforced spaced repetition.
  */
 import React from "react";
-import { TrendingUp } from "lucide-react";
+import { TrendingUp, Sparkles } from "lucide-react";
 import { RetentionEngineData } from "./retentionTypes";
 
 interface EbbinghausCurveVisualizerProps {
@@ -12,278 +12,185 @@ interface EbbinghausCurveVisualizerProps {
 }
 
 export const EbbinghausCurveVisualizer: React.FC<EbbinghausCurveVisualizerProps> = ({
-  isEnglish,
   retentionEngineData,
 }) => {
+  const avgRetention = retentionEngineData?.avgRetention || 0;
+  const criticalCount = retentionEngineData?.criticalCount || 0;
+
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5 text-left">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200/80 gap-2">
-        <div>
-          <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-indigo-50 text-[#796AEF] border border-indigo-100/90 flex items-center justify-center shrink-0 text-xs shadow-2xs">
-              <TrendingUp className="w-3.5 h-3.5 text-[#796AEF]" />
-            </span>
-            <span>
-              {isEnglish
-                ? "The Science of Spaced Repetition • Ebbinghaus Forgetting Curve"
-                : "The Science of Spaced Repetition • विस्मृति वक्र व वैज्ञानिक दोहराव"}
-            </span>
-          </h4>
-          <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-            {isEnglish
-              ? "Without spaced reviews, retention drops by up to 70% in 7 days. A timely 3-minute flashcard session resets recall back to 100%."
-              : "बिना रिवीज़न 7 दिनों में 70% तक विस्मृति हो जाती है। समय पर 3-मिनट फ्लैशकार्ड रिवीज़न से याददाश्त 100% पर रीसेट हो जाती है।"}
-          </p>
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3.5 text-left">
+      {/* 1. Header Bar */}
+      <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+            <TrendingUp className="w-4 h-4 text-[#796AEF]" />
+          </div>
+          <div>
+            <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight font-sans">
+              Forgetting Curve & Spaced Reinforcement
+            </h4>
+            <p className="text-[10px] sm:text-[10.5px] text-slate-400 font-medium">
+              Ebbinghaus decay trajectory vs active flashcard resets
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
-          {retentionEngineData.isRealTelemetry && (
-            <span className="text-[10px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/80 flex items-center gap-1.5 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span>Live Solo Quiz Telemetry</span>
-            </span>
-          )}
-          <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shadow-2xs">
-            🧠 Leitner Spacing Active
+
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] font-mono font-bold text-[#796AEF] bg-[#796AEF]/10 border border-[#796AEF]/25 px-2.5 py-1 rounded-full shadow-2xs">
+            🧠 Leitner Intervals Active
           </span>
         </div>
       </div>
 
-      {/* SVG Interactive Forgetting Curve Comparison Graphic */}
-      <div className="bg-slate-50/90 border border-slate-200/70 rounded-xl p-3.5 sm:p-5 text-slate-900 relative overflow-hidden shadow-2xs">
-        <div className="flex flex-wrap items-center justify-between mb-3 text-xs font-mono gap-2">
-          <span className="text-rose-600 font-bold flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
-            {isEnglish ? "Single Lecture (Fast Decay)" : "एकल व्याख्यान (तेज़ विस्मृति)"}
-          </span>
-          <span className="text-emerald-700 font-bold flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-            {isEnglish ? "Spaced Repetition (Reinforced Memory)" : "अंतरालीय पुनरावृत्ति (मजबूत स्मृति)"}
+      {/* 2. Interactive SVG Visualizer */}
+      <div className="bg-slate-50/80 border border-slate-200/70 rounded-xl p-3 sm:p-4 text-slate-900 relative overflow-hidden">
+        {/* Legend Chips */}
+        <div className="flex flex-wrap items-center justify-between mb-3 text-[11px] font-mono gap-2">
+          <div className="flex items-center gap-3">
+            <span className="text-rose-600 font-bold flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
+              <span>Without Review (Decay)</span>
+            </span>
+            <span className="text-emerald-700 font-bold flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
+              <span>With Spaced Review (100% Reset)</span>
+            </span>
+          </div>
+          <span className="text-slate-400 text-[10px] hidden sm:inline font-sans">
+            5-Stage Memory Consolidation
           </span>
         </div>
 
         {/* Responsive SVG Chart */}
-        <div className="w-full h-44 sm:h-52 relative">
+        <div className="w-full h-44 sm:h-48 relative">
           <svg
-            className="w-full h-full overflow-visible"
-            viewBox="0 0 500 160"
+            className="w-full h-full overflow-visible select-none"
+            viewBox="0 0 500 150"
             preserveAspectRatio="none"
           >
-            {/* Grid Lines */}
-            <line
-              x1="40"
-              y1="20"
-              x2="480"
-              y2="20"
-              stroke="#E2E8F0"
-              strokeDasharray="3 3"
-              strokeWidth="0.8"
-            />
-            <line
-              x1="40"
-              y1="55"
-              x2="480"
-              y2="55"
-              stroke="#E2E8F0"
-              strokeDasharray="3 3"
-              strokeWidth="0.8"
-            />
-            <line
-              x1="40"
-              y1="90"
-              x2="480"
-              y2="90"
-              stroke="#E2E8F0"
-              strokeDasharray="3 3"
-              strokeWidth="0.8"
-            />
-            <line
-              x1="40"
-              y1="125"
-              x2="480"
-              y2="125"
-              stroke="#E2E8F0"
-              strokeDasharray="3 3"
-              strokeWidth="0.8"
-            />
+            <defs>
+              <linearGradient id="ebbinghausGreenGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#10B981" stopOpacity="0.2" />
+                <stop offset="100%" stopColor="#10B981" stopOpacity="0.0" />
+              </linearGradient>
+              <linearGradient id="ebbinghausRoseGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#F43F5E" stopOpacity="0.12" />
+                <stop offset="100%" stopColor="#F43F5E" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
 
-            {/* Y Axis Labels */}
-            <text
-              x="5"
-              y="24"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              100%
-            </text>
-            <text
-              x="12"
-              y="59"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              75%
-            </text>
-            <text
-              x="12"
-              y="94"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              50%
-            </text>
-            <text
-              x="12"
-              y="129"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              25%
-            </text>
+            {/* Horizontal Grid Lines */}
+            {[20, 52, 85, 118].map((y, idx) => {
+              const label = [100, 75, 50, 25][idx];
+              return (
+                <g key={y}>
+                  <line
+                    x1="38"
+                    y1={y}
+                    x2="480"
+                    y2={y}
+                    stroke="#E2E8F0"
+                    strokeDasharray="2 2"
+                    strokeWidth="1"
+                  />
+                  <text
+                    x="30"
+                    y={y + 3}
+                    textAnchor="end"
+                    fill="#94A3B8"
+                    fontSize="9.5"
+                    fontFamily="monospace"
+                    fontWeight="bold"
+                  >
+                    {label}%
+                  </text>
+                </g>
+              );
+            })}
 
             {/* X Axis Labels */}
-            <text
-              x="40"
-              y="152"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              Day 0
-            </text>
-            <text
-              x="110"
-              y="152"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              Day 1
-            </text>
-            <text
-              x="190"
-              y="152"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              Day 3
-            </text>
-            <text
-              x="270"
-              y="152"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              Day 7
-            </text>
-            <text
-              x="360"
-              y="152"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              Day 14
-            </text>
-            <text
-              x="450"
-              y="152"
-              fill="#64748B"
-              fontSize="9.5"
-              fontFamily="monospace"
-            >
-              Day 30
-            </text>
+            {[
+              { x: 40, label: "Day 0" },
+              { x: 115, label: "Day 1" },
+              { x: 195, label: "Day 3" },
+              { x: 275, label: "Day 7" },
+              { x: 365, label: "Day 14" },
+              { x: 460, label: "Day 30" },
+            ].map((d) => (
+              <text
+                key={d.label}
+                x={d.x}
+                y="142"
+                textAnchor="middle"
+                fill="#94A3B8"
+                fontSize="9"
+                fontFamily="monospace"
+                fontWeight="bold"
+              >
+                {d.label}
+              </text>
+            ))}
 
-            {/* Curve 1: Rapid Decay without review (Rose) */}
+            {/* Curve 1: Rapid Decay without review (Rose Dashed) */}
             <path
-              d="M 40 20 Q 120 100 270 120 T 480 135"
+              d="M 40 20 Q 120 90 270 115 T 480 126"
               fill="none"
-              stroke="#f43f5e"
-              strokeWidth="3"
-              strokeDasharray="4 2"
+              stroke="#F43F5E"
+              strokeWidth="2.5"
+              strokeDasharray="3 3"
+            />
+            {/* Shaded Area under Decay Curve */}
+            <path
+              d="M 40 20 Q 120 90 270 115 T 480 126 L 480 130 L 40 130 Z"
+              fill="url(#ebbinghausRoseGrad)"
             />
 
-            {/* Curve 2: Spaced Repetition (Reinforced Peaks - Emerald) */}
+            {/* Curve 2: Reinforced Spaced Repetition (Emerald Solid with Peaks) */}
             <path
-              d="M 40 20 Q 80 50 110 65 L 110 20 Q 150 45 190 55 L 190 20 Q 230 35 270 42 L 270 20 Q 320 30 360 35 L 360 20 Q 420 25 480 28"
+              d="M 40 20 Q 80 48 115 62 L 115 20 Q 155 42 195 52 L 195 20 Q 235 34 275 40 L 275 20 Q 320 28 365 32 L 365 20 Q 420 24 475 26"
               fill="none"
               stroke="#10B981"
-              strokeWidth="3"
+              strokeWidth="2.5"
+              strokeLinecap="round"
             />
 
-            {/* Key Review Nodes with Pulsing Glow */}
-            <circle cx="110" cy="20" r="4" fill="#10B981" />
-            <circle cx="190" cy="20" r="4" fill="#10B981" />
-            <circle cx="270" cy="20" r="4" fill="#10B981" />
-            <circle cx="360" cy="20" r="4" fill="#10B981" />
-
-            {/* Annotations */}
-            <text
-              x="115"
-              y="14"
-              fill="#796AEF"
-              fontSize="9"
-              fontWeight="bold"
-              fontFamily="monospace"
-            >
-              1st Review
-            </text>
-            <text
-              x="195"
-              y="14"
-              fill="#796AEF"
-              fontSize="9"
-              fontWeight="bold"
-              fontFamily="monospace"
-            >
-              2nd
-            </text>
-            <text
-              x="275"
-              y="14"
-              fill="#796AEF"
-              fontSize="9"
-              fontWeight="bold"
-              fontFamily="monospace"
-            >
-              3rd
-            </text>
-            <text
-              x="365"
-              y="14"
-              fill="#796AEF"
-              fontSize="9"
-              fontWeight="bold"
-              fontFamily="monospace"
-            >
-              4th (Mastered)
-            </text>
+            {/* Key Review Peak Circles & Labels */}
+            {[
+              { x: 115, y: 20, label: "1st Review" },
+              { x: 195, y: 20, label: "2nd" },
+              { x: 275, y: 20, label: "3rd" },
+              { x: 365, y: 20, label: "4th (Mastered)" },
+            ].map((pt) => (
+              <g key={pt.x}>
+                <circle cx={pt.x} cy={pt.y} r="6" fill="#10B981" fillOpacity="0.25" />
+                <circle cx={pt.x} cy={pt.y} r="3.5" fill="#10B981" stroke="#FFFFFF" strokeWidth="1.5" />
+                <text
+                  x={pt.x}
+                  y={pt.y - 7}
+                  textAnchor="middle"
+                  fill="#796AEF"
+                  fontSize="8.5"
+                  fontWeight="bold"
+                  fontFamily="monospace"
+                >
+                  {pt.label}
+                </text>
+              </g>
+            ))}
           </svg>
         </div>
 
-        <div className="mt-3 text-[11px] text-slate-600 font-mono flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
-          <span className="flex items-center gap-1.5">
-            <span className="text-slate-400">💡</span>{" "}
-            {isEnglish ? "Current Retention: " : "वर्तमान याददाश्त स्तर: "}
-            <strong className="text-slate-900 font-bold">
-              {retentionEngineData.avgRetention}%
-            </strong>{" "}
-            {isEnglish ? "Across All Subjects" : "समग्र विषयों में"}
-          </span>
-          <span className="text-[#796AEF] font-bold">
-            {isEnglish ? "Recommended Review: " : "अनुशंसित रिवीज़न: "}
-            <strong className="underline decoration-[#796AEF]/40 underline-offset-2">
-              {isEnglish
-                ? `${retentionEngineData.criticalCount} Topics Due Today`
-                : `${retentionEngineData.criticalCount} टॉपिक्स आज देय हैं`}
-            </strong>
-          </span>
+        {/* 3. Footer Summary Pill */}
+        <div className="mt-2 text-xs font-mono flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/70 pt-2.5">
+          <div className="flex items-center gap-1.5 text-slate-600">
+            <Sparkles className="w-3.5 h-3.5 text-[#796AEF]" />
+            <span>Average Topic Retention:</span>
+            <strong className="text-slate-900 font-bold">{avgRetention}%</strong>
+          </div>
+
+          <div className="flex items-center gap-1 text-[11px] font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded-md border border-rose-200/70">
+            <span>⚡ {criticalCount} Topics Need Flashcard Review Today</span>
+          </div>
         </div>
       </div>
     </div>
