@@ -1,5 +1,10 @@
+/**
+ * RetentionCardItem.tsx
+ * Ultra-clean Spaced Repetition Card with retention decay meter, Leitner intervals,
+ * KaTeX formula chips, and 44px min-touch action triggers.
+ */
 import React from "react";
-import { Brain, CheckCircle, Sparkles } from "lucide-react";
+import { Brain, CheckCircle, Sparkles, AlertTriangle } from "lucide-react";
 import { renderKaTeXHtmlSafe } from "../../../utils/whiteboardPdfCompiler";
 import { RetentionComputedItem } from "./retentionTypes";
 
@@ -21,7 +26,6 @@ export interface RetentionCardItemProps {
 
 export const RetentionCardItem: React.FC<RetentionCardItemProps> = ({
   item,
-  isEnglish,
   retentionViewMode,
   onOpenFlashcard,
   onDiscussWithCherry,
@@ -30,114 +34,108 @@ export const RetentionCardItem: React.FC<RetentionCardItemProps> = ({
   const isCritical = item.urgency === "critical";
   const isStable = item.urgency === "stable";
 
+  const badgeClasses = isCritical
+    ? "bg-rose-50 text-rose-700 border-rose-200/80"
+    : isStable
+      ? "bg-emerald-50 text-emerald-700 border-emerald-200/80"
+      : "bg-amber-50 text-amber-700 border-amber-200/80";
+
+  const barColor = isCritical
+    ? "bg-rose-500"
+    : isStable
+      ? "bg-emerald-500"
+      : "bg-amber-500";
+
+  const borderStyle = isCritical
+    ? "border-rose-200/90 hover:border-rose-300"
+    : isStable
+      ? "border-emerald-200/90 hover:border-emerald-300"
+      : "border-amber-200/90 hover:border-amber-300";
+
+  const urgencyLabel = isCritical
+    ? "Due Today"
+    : isStable
+      ? "Safe Memory"
+      : "Review Soon";
+
   return (
     <div
-      className={`rounded-2xl border p-4 transition-all flex flex-col justify-between space-y-3 relative overflow-hidden bg-white shadow-2xs hover:shadow-xs ${
+      className={`rounded-2xl border p-3.5 sm:p-4 transition-all flex flex-col justify-between space-y-3 relative overflow-hidden bg-white shadow-xs hover:shadow-sm ${borderStyle} ${
         retentionViewMode === "carousel"
-          ? "w-[85vw] sm:w-[360px] shrink-0 snap-center"
-          : ""
-      } ${
-        isCritical
-          ? "border-rose-200/90 hover:border-rose-300"
-          : isStable
-            ? "border-emerald-200/90 hover:border-emerald-300"
-            : "border-amber-200/90 hover:border-amber-300"
+          ? "w-[85vw] sm:w-[340px] shrink-0 snap-center"
+          : "w-full"
       }`}
     >
-      {/* Header */}
+      {/* 1. Header: Subject chip, Chapter & Urgency Badge */}
       <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
-            <span className="text-[10px] font-mono font-black uppercase tracking-wider bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md border border-slate-200/70 shrink-0">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <span className="text-[10px] font-mono font-bold uppercase tracking-wider bg-[#796AEF]/10 text-[#796AEF] px-2 py-0.5 rounded-md border border-[#796AEF]/20 shrink-0">
               {item.subject}
             </span>
-            <span className="text-[10.5px] font-mono text-slate-500 font-bold truncate">
-              • {item.chapter}
+            <span className="text-[10.5px] font-mono text-slate-400 font-medium truncate">
+              {item.chapter}
             </span>
-            {item.isTelemetryCard && (
-              <span className="text-[9.5px] font-mono font-bold bg-indigo-50 text-[#796AEF] border border-indigo-200/80 px-1.5 py-0.5 rounded flex items-center gap-1 shrink-0">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#796AEF] animate-pulse" />
-                <span>Quiz Telemetry</span>
-              </span>
-            )}
           </div>
 
-          {/* Urgency Badge */}
           <span
-            className={`text-[10px] font-mono font-black px-2 py-0.5 rounded-md border shrink-0 ${
-              isCritical
-                ? "bg-rose-50 text-rose-700 border-rose-200"
-                : isStable
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-amber-50 text-amber-700 border-amber-200"
-            }`}
+            className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 ${badgeClasses}`}
           >
-            {item.urgencyLabel}
+            {urgencyLabel}
           </span>
         </div>
 
-        <h5 className="text-xs sm:text-sm font-black text-slate-900 tracking-tight leading-snug">
+        <h5 className="text-xs sm:text-[13px] font-bold text-slate-900 tracking-tight leading-snug line-clamp-2">
           {item.topicName}
         </h5>
 
         {item.trapTag && (
-          <div className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-700 bg-amber-50/90 border border-amber-200/80 px-2 py-0.5 rounded-md">
-            <span>⚠️ Trap: {item.trapTag}</span>
+          <div className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-amber-800 bg-amber-50/80 border border-amber-200/70 px-2 py-0.5 rounded-md">
+            <AlertTriangle className="w-3 h-3 text-amber-600 shrink-0" />
+            <span className="truncate">Trap: {item.trapTag}</span>
           </div>
         )}
       </div>
 
-      {/* Retention Meter & Spaced Intervals */}
-      <div className="bg-slate-50/90 p-2.5 rounded-xl border border-slate-200/70 space-y-1.5">
-        <div className="flex items-center justify-between text-[10.5px] font-mono">
-          <span className="text-slate-500 font-bold">
-            {isEnglish ? "Estimated Retention:" : "अनुमानित याददाश्त:"}
-          </span>
+      {/* 2. Retention Meter & Spaced Intervals */}
+      <div className="bg-slate-50/80 p-2.5 rounded-xl border border-slate-100 space-y-1.5">
+        <div className="flex items-center justify-between text-[10px] font-medium text-slate-400">
+          <span>Retention Health</span>
           <strong
-            className={`font-black ${isCritical ? "text-rose-600" : isStable ? "text-emerald-700" : "text-amber-600"}`}
+            className={`font-mono font-bold ${
+              isCritical
+                ? "text-rose-600"
+                : isStable
+                  ? "text-emerald-700"
+                  : "text-amber-600"
+            }`}
           >
             {item.currentRetention}%
           </strong>
         </div>
 
-        <div className="w-full bg-slate-200/80 h-1.5 rounded-full overflow-hidden">
+        <div className="w-full bg-slate-200/70 h-1.5 rounded-full overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all ${
-              isCritical
-                ? "bg-rose-500"
-                : isStable
-                  ? "bg-emerald-500"
-                  : "bg-amber-500"
-            }`}
-            style={{
-              width: `${item.currentRetention}%`,
-            }}
+            className={`h-full rounded-full transition-all duration-300 ${barColor}`}
+            style={{ width: `${item.currentRetention}%` }}
           />
         </div>
 
-        <div className="flex items-center justify-between text-[10px] font-mono text-slate-500 pt-1 border-t border-slate-200/60 font-medium">
-          <span>
-            {isEnglish ? "Studied: " : "अध्ययन: "}
-            <strong className="text-slate-700">{item.lastStudiedDaysAgo}d ago</strong>
-          </span>
-          <span>
-            {isEnglish ? "Repetition: " : "दोहराव: "}
-            <strong className="text-slate-700">{item.repetitionCount}/5</strong>
-          </span>
-          <span>
-            {isEnglish ? "Next: " : "अगला: "}
-            <strong className="text-slate-700">Day {item.nextReviewDays}</strong>
-          </span>
+        <div className="flex items-center justify-between text-[9.5px] font-mono text-slate-500 pt-1 border-t border-slate-200/50">
+          <span>Studied: {item.lastStudiedDaysAgo}d ago</span>
+          <span>Interval: {item.repetitionCount}/5</span>
+          <span>Next: Day {item.nextReviewDays}</span>
         </div>
       </div>
 
-      {/* KaTeX Formula preview if available */}
+      {/* 3. KaTeX Formula Anchor if available */}
       {item.formulaKatex && (
-        <div className="bg-amber-50/60 text-slate-800 p-2.5 rounded-xl border border-amber-200/60 text-[11px] font-mono overflow-x-auto shadow-2xs">
-          <div className="text-[9px] font-mono text-amber-800 font-bold uppercase tracking-widest mb-0.5">
-            ⚡ {isEnglish ? "Core Formula Anchor" : "मुख्य फॉर्मूला सूत्र"}
-          </div>
+        <div className="flex items-center gap-2 overflow-x-auto py-1 px-2.5 bg-slate-50/80 rounded-xl border border-slate-200/60 text-[11px] font-mono scrollbar-none">
+          <span className="text-[10px] font-bold text-[#796AEF] shrink-0 font-sans">
+            ∑
+          </span>
           <span
+            className="truncate"
             dangerouslySetInnerHTML={{
               __html: renderKaTeXHtmlSafe(item.formulaKatex),
             }}
@@ -145,28 +143,27 @@ export const RetentionCardItem: React.FC<RetentionCardItemProps> = ({
         </div>
       )}
 
-      {/* Key Points Checklist */}
-      <div className="space-y-1 bg-slate-50/80 p-2.5 rounded-xl border border-slate-200/60 text-[11px] text-slate-700">
-        <span className="text-[9px] font-mono font-bold text-slate-500 uppercase tracking-wider block">
-          📌 {isEnglish ? "Core Memory Anchors" : "मुख्य स्मृति बिंदु"}
-        </span>
-        {item.keyPoints.slice(0, 2).map((kp, kpIdx) => (
-          <div key={kpIdx} className="flex items-start gap-1.5">
-            <CheckCircle className="w-3 h-3 text-emerald-600 shrink-0 mt-0.5" />
-            <span className="leading-snug">{kp}</span>
-          </div>
-        ))}
-      </div>
+      {/* 4. Memory Anchors (Top 2 points) */}
+      {item.keyPoints && item.keyPoints.length > 0 && (
+        <div className="space-y-1 bg-slate-50/80 p-2 rounded-xl border border-slate-100 text-[11px] text-slate-700">
+          {item.keyPoints.slice(0, 2).map((kp, kpIdx) => (
+            <div key={kpIdx} className="flex items-start gap-1.5 truncate">
+              <CheckCircle className="w-3 h-3 text-emerald-600 shrink-0 mt-0.5" />
+              <span className="truncate leading-snug">{kp}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
-      {/* Action Buttons */}
-      <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200/70">
+      {/* 5. Action Buttons: 44px min-touch hitboxes */}
+      <div className="grid grid-cols-2 gap-2 pt-1 border-t border-slate-100">
         <button
           type="button"
           onClick={() => onOpenFlashcard(item)}
-          className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50/80 text-slate-700 hover:text-[#796AEF] border border-slate-200/80 hover:border-indigo-200/80 text-[11px] font-bold font-mono transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs active:scale-95"
+          className="min-h-[44px] px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer border border-slate-200/80 shadow-2xs active:scale-[0.98]"
         >
-          <Brain className="w-3.5 h-3.5 text-indigo-500" />
-          <span>{isEnglish ? "Flashcard" : "फ्लैशकार्ड"}</span>
+          <Brain className="w-3.5 h-3.5 text-[#796AEF]" />
+          <span>Flashcard</span>
         </button>
 
         <button
@@ -187,10 +184,10 @@ export const RetentionCardItem: React.FC<RetentionCardItemProps> = ({
               onEnterClassroom();
             }
           }}
-          className="min-h-[44px] px-3 py-2 rounded-xl bg-[#796AEF] hover:bg-indigo-700 text-white text-[11px] font-bold tracking-wide font-mono transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
+          className="min-h-[44px] px-3 py-2 rounded-xl bg-[#796AEF] hover:bg-[#6857DE] text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-[0.98]"
         >
           <Sparkles className="w-3.5 h-3.5 text-white" />
-          <span>{isEnglish ? "Start Revision 🚀" : "रिवीज़न शुरू 🚀"}</span>
+          <span>Revision 🚀</span>
         </button>
       </div>
     </div>
