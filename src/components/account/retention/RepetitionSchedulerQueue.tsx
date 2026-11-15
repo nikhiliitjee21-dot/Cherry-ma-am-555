@@ -63,13 +63,9 @@ export const RepetitionSchedulerQueue: React.FC<RepetitionSchedulerQueueProps> =
       {retentionEngineData.items.length > 0 ? (
         <>
           {retentionViewMode === "carousel" && (
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 font-semibold px-1 pb-0.5">
-              <span>
-                {isEnglish
-                  ? `← Swipe Repetition Cards (${retentionEngineData.items.length} topics) →`
-                  : `← स्वाइप करें दोहराव कार्ड (${retentionEngineData.items.length} topics) →`}
-              </span>
-              <span>{isEnglish ? "Touch & Drag" : "टच व ड्रैग"}</span>
+            <div className="flex items-center justify-between text-[11px] font-medium text-slate-400 px-1 pb-0.5">
+              <span>Deck view • {retentionEngineData.items.length} cards</span>
+              <span className="text-[10px] font-mono">← Swipe →</span>
             </div>
           )}
           <div
