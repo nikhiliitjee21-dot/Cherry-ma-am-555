@@ -1,9 +1,10 @@
 /**
  * CognitiveQuadrantMatrix.tsx
- * 4-Quadrant Speed vs Accuracy Matrix (Flow State, Overthinking, Impulsive Rushing, Cognitive Roadblock).
+ * Ultra-clean 4-Quadrant Speed vs Accuracy Matrix (Flow State, Overthinking, Impulsive Rushing, Cognitive Roadblock).
+ * Mobile-first 2x2 grid with instant tap filtering and zero text bloat.
  */
 import React from "react";
-import { Gauge } from "lucide-react";
+import { Gauge, X, Sparkles } from "lucide-react";
 import { AgilityQuadrant, StaminaAnalyticsData } from "./agilityTypes";
 
 interface CognitiveQuadrantMatrixProps {
@@ -13,8 +14,69 @@ interface CognitiveQuadrantMatrixProps {
   setStaminaQuadrantFilter: (filter: "all" | AgilityQuadrant) => void;
 }
 
+const QUADRANTS: {
+  id: AgilityQuadrant;
+  num: string;
+  title: string;
+  criteria: string;
+  solution: string;
+  borderClasses: string;
+  activeRing: string;
+  badgeBg: string;
+  badgeText: string;
+  barColor: string;
+}[] = [
+  {
+    id: "flow",
+    num: "Q1",
+    title: "Flow State",
+    criteria: "<45s · High Accuracy (>75%)",
+    solution: "Weekly spaced revision",
+    borderClasses: "border-emerald-200/80 hover:border-emerald-300",
+    activeRing: "ring-2 ring-emerald-400/40 border-emerald-500 bg-emerald-50/50",
+    badgeBg: "bg-emerald-50 border-emerald-200",
+    badgeText: "text-emerald-800",
+    barColor: "bg-emerald-500",
+  },
+  {
+    id: "overthink",
+    num: "Q2",
+    title: "Overthinking",
+    criteria: ">45s · High Accuracy (>75%)",
+    solution: "Direct formula shortcuts",
+    borderClasses: "border-sky-200/80 hover:border-sky-300",
+    activeRing: "ring-2 ring-sky-400/40 border-sky-500 bg-sky-50/50",
+    badgeBg: "bg-sky-50 border-sky-200",
+    badgeText: "text-sky-800",
+    barColor: "bg-sky-500",
+  },
+  {
+    id: "rushing",
+    num: "Q3",
+    title: "Impulsive Rushing",
+    criteria: "<45s · Low Accuracy (<75%)",
+    solution: "5-second pause & re-check rule",
+    borderClasses: "border-amber-200/80 hover:border-amber-300",
+    activeRing: "ring-2 ring-amber-400/40 border-amber-500 bg-amber-50/50",
+    badgeBg: "bg-amber-50 border-amber-200",
+    badgeText: "text-amber-800",
+    barColor: "bg-amber-500",
+  },
+  {
+    id: "roadblock",
+    num: "Q4",
+    title: "Cognitive Roadblock",
+    criteria: ">45s · Low Accuracy (<75%)",
+    solution: "Rebuild core theory on blackboard",
+    borderClasses: "border-rose-200/80 hover:border-rose-300",
+    activeRing: "ring-2 ring-rose-400/40 border-rose-500 bg-rose-50/50",
+    badgeBg: "bg-rose-50 border-rose-200",
+    badgeText: "text-rose-800",
+    barColor: "bg-rose-500",
+  },
+];
+
 export const CognitiveQuadrantMatrix: React.FC<CognitiveQuadrantMatrixProps> = ({
-  isEnglish,
   staminaAnalyticsData,
   staminaQuadrantFilter,
   setStaminaQuadrantFilter,
@@ -23,234 +85,115 @@ export const CognitiveQuadrantMatrix: React.FC<CognitiveQuadrantMatrixProps> = (
     setStaminaQuadrantFilter(staminaQuadrantFilter === q ? "all" : q);
   };
 
+  const getCount = (id: AgilityQuadrant) => {
+    switch (id) {
+      case "flow":
+        return staminaAnalyticsData?.flowCount || 0;
+      case "overthink":
+        return staminaAnalyticsData?.overthinkCount || 0;
+      case "rushing":
+        return staminaAnalyticsData?.rushingCount || 0;
+      case "roadblock":
+        return staminaAnalyticsData?.roadblockCount || 0;
+      default:
+        return 0;
+    }
+  };
+
   return (
-    <div className="bg-white border border-slate-200/80 rounded-2xl p-4 sm:p-5 shadow-xs space-y-3.5 text-left">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-200/80 gap-2">
-        <div>
-          <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-slate-900 flex items-center gap-2">
-            <span className="w-6 h-6 rounded-lg bg-indigo-50 text-[#796AEF] border border-indigo-100/90 flex items-center justify-center shrink-0 text-xs shadow-2xs">
-              <Gauge className="w-3.5 h-3.5 text-[#796AEF]" />
-            </span>
-            <span>
-              {isEnglish
-                ? "Speed vs Accuracy Matrix • 4-Quadrant Diagnostics"
-                : "Speed vs Accuracy Matrix • गति व सटीकता 4-क्वाड्रेंट"}
-            </span>
-          </h4>
-          <p className="text-[11px] text-slate-500 font-medium mt-0.5">
-            {isEnglish
-              ? "High accuracy paired with disciplined speed is essential for board and competitive exams. Identify where you hesitate or rush."
-              : "बोर्ड व प्रतियोगी परीक्षाओं में उच्च सटीकता के साथ उचित गति अनिवार्य है। पहचानें कि आप कहाँ संकोच करते हैं या जल्दबाज़ी।"}
-          </p>
+    <div className="bg-white border border-slate-200/80 rounded-2xl p-3.5 sm:p-5 shadow-xs space-y-3 text-left">
+      {/* 1. Header Bar */}
+      <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-slate-100">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8 rounded-xl bg-[#796AEF]/10 border border-[#796AEF]/20 text-[#796AEF] flex items-center justify-center shrink-0">
+            <Gauge className="w-4 h-4 text-[#796AEF]" />
+          </div>
+          <div>
+            <h4 className="text-xs sm:text-sm font-bold text-slate-900 tracking-tight font-sans">
+              Speed vs Accuracy Matrix
+            </h4>
+            <p className="text-[10px] sm:text-[10.5px] text-slate-400 font-medium">
+              Tap quadrant to isolate topics by pacing profile
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap">
-          {staminaAnalyticsData.isRealTelemetry ? (
-            <span className="inline-flex items-center gap-1.5 text-[10.5px] font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200/90 shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              {isEnglish
-                ? `Live Telemetry • ${staminaAnalyticsData.totalQuestionsAnalyzed || 0} Questions`
-                : `लाइव टेलीमेट्री • ${staminaAnalyticsData.totalQuestionsAnalyzed || 0} प्रश्न`}
-            </span>
-          ) : (
-            <span className="inline-flex items-center gap-1 text-[10.5px] font-mono font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200 shadow-2xs">
-              {isEnglish ? "📊 Standard Benchmark Data" : "📊 मानक बेंचमार्क डेटा"}
-            </span>
-          )}
-          <span className="text-[10.5px] font-mono font-bold text-[#796AEF] bg-indigo-50 px-2.5 py-1 rounded-lg border border-indigo-200/80 shadow-2xs">
-            {isEnglish ? "🎯 Target: 45s / Q" : "🎯 मानक: 45s / Q"}
+
+        {staminaQuadrantFilter !== "all" ? (
+          <button
+            type="button"
+            onClick={() => setStaminaQuadrantFilter("all")}
+            className="text-[11px] font-bold text-[#796AEF] bg-[#796AEF]/10 hover:bg-[#796AEF]/20 px-2.5 py-1 rounded-xl border border-[#796AEF]/25 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs min-h-[34px] active:scale-[0.98]"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Clear Filter</span>
+          </button>
+        ) : (
+          <span className="text-[10px] font-mono font-bold bg-slate-100 text-slate-700 px-2.5 py-1 rounded-full border border-slate-200/70">
+            Target: &lt;45s / Q
           </span>
-        </div>
+        )}
       </div>
 
-      {/* Visual 4-Quadrant Layout - Horizontal Swipe Deck on Mobile */}
-      <div className="flex items-center justify-between md:hidden text-[11px] font-mono text-slate-500 font-semibold px-1 pb-1">
-        <span>{isEnglish ? "← Swipe 4 Quadrants →" : "← स्वाइप करें 4 क्वाड्रेंट →"}</span>
-        <span>{isEnglish ? "Tap to Filter" : "टैप करके फ़िल्टर करें"}</span>
-      </div>
-      <div className="flex md:grid md:grid-cols-2 overflow-x-auto md:overflow-visible gap-3.5 pt-1 pb-2 md:pb-0 snap-x snap-mandatory scrollbar-thin">
-        {/* Quadrant 1: Flow State */}
-        <div
-          onClick={() => toggleFilter("flow")}
-          className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between w-[85vw] sm:w-[360px] md:w-auto shrink-0 md:shrink snap-center shadow-2xs min-h-[145px] ${
-            staminaQuadrantFilter === "flow"
-              ? "bg-emerald-50/90 border-emerald-500 ring-2 ring-emerald-400/40 shadow-sm"
-              : "bg-gradient-to-br from-emerald-50/30 via-white to-white hover:bg-emerald-50/60 border-emerald-200/80"
-          }`}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="p-1 rounded-lg bg-emerald-100 text-emerald-800 font-mono text-xs font-black">
-                  Q1
-                </span>
-                <div>
-                  <h5 className="text-xs font-black text-emerald-950 tracking-tight">
-                    {isEnglish ? "Flow State (Effortless & Confident)" : "Flow State (फ़्लो स्टेट • स्वतः स्फूर्त)"}
-                  </h5>
-                  <span className="text-[10.5px] font-mono text-emerald-800">
-                    {isEnglish ? "Fast (<45s) • High Accuracy (>75%)" : "तेज़ (<45s) • उच्च सटीकता (>75%)"}
-                  </span>
-                </div>
-              </div>
-              <span className="text-[10.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
-                {staminaAnalyticsData.flowCount} Topics
-              </span>
-            </div>
-            <p className="text-[11.5px] text-zinc-600 leading-relaxed">
-              {isEnglish
-                ? "Concepts recalled effortlessly with zero hesitation. Solved naturally even under exam-room pressure."
-                : "कॉन्सेप्ट्स बिना किसी हिचकिचाहट के याद हैं। परीक्षा के दबाव में भी सहजता से हल होते हैं।"}
-            </p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-emerald-200/60 flex items-center justify-between text-[10.5px] font-mono font-bold text-emerald-800">
-            <span>
-              {isEnglish ? "✅ Strategy: Maintain with weekly spaced revision" : "✅ रणनीति: साप्ताहिक रिवीज़न से अभ्यास बनाए रखें"}
-            </span>
-            <span>
-              {staminaQuadrantFilter === "flow"
-                ? (isEnglish ? "Active Filter" : "सक्रिय फ़िल्टर")
-                : (isEnglish ? "Filter →" : "फ़िल्टर करें →")}
-            </span>
-          </div>
-        </div>
+      {/* 2. Responsive 2x2 Grid Layout (Mobile & Desktop) */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3">
+        {QUADRANTS.map((quad) => {
+          const count = getCount(quad.id);
+          const isActive = staminaQuadrantFilter === quad.id;
 
-        {/* Quadrant 2: Overthink / Deep Thinker */}
-        <div
-          onClick={() => toggleFilter("overthink")}
-          className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between w-[85vw] sm:w-[360px] md:w-auto shrink-0 md:shrink snap-center shadow-2xs min-h-[145px] ${
-            staminaQuadrantFilter === "overthink"
-              ? "bg-sky-50/90 border-sky-500 ring-2 ring-sky-400/40 shadow-sm"
-              : "bg-gradient-to-br from-sky-50/30 via-white to-white hover:bg-sky-50/60 border-sky-200/80"
-          }`}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="p-1 rounded-lg bg-sky-100 text-sky-800 font-mono text-xs font-black">
-                  Q2
-                </span>
-                <div>
-                  <h5 className="text-xs font-black text-sky-950 tracking-tight">
-                    {isEnglish ? "Over-Calculation (Hesitation & Overthinking)" : "Over-Calculation (अति-विचार व संकोच)"}
-                  </h5>
-                  <span className="text-[10.5px] font-mono text-sky-800">
-                    {isEnglish ? "Slow (>45s) • High Accuracy (>75%)" : "धीमा (>45s) • उच्च सटीकता (>75%)"}
+          return (
+            <button
+              key={quad.id}
+              type="button"
+              onClick={() => toggleFilter(quad.id)}
+              className={`p-3 sm:p-3.5 rounded-xl border transition-all text-left flex flex-col justify-between min-h-[104px] cursor-pointer active:scale-[0.99] ${
+                isActive
+                  ? quad.activeRing
+                  : `bg-white hover:bg-slate-50/80 ${quad.borderClasses} shadow-xs`
+              }`}
+            >
+              {/* Top Row: Q-badge + Title + Topic Count */}
+              <div className="flex items-center justify-between gap-1 w-full">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span
+                    className={`w-5 h-5 rounded-md text-[10px] font-mono font-black flex items-center justify-center shrink-0 border ${quad.badgeBg} ${quad.badgeText}`}
+                  >
+                    {quad.num}
+                  </span>
+                  <span className="text-xs font-bold text-slate-900 tracking-tight truncate">
+                    {quad.title}
                   </span>
                 </div>
-              </div>
-              <span className="text-[10.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">
-                {staminaAnalyticsData.overthinkCount} Topics
-              </span>
-            </div>
-            <p className="text-[11.5px] text-zinc-600 leading-relaxed">
-              {isEnglish
-                ? "Concept is clear, but writing unnecessarily long derivation steps risks running out of time in the exam."
-                : "सिद्धांत आता है, लेकिन अनावश्यक लंबे स्टेप्स लिखने के कारण परीक्षा में समय समाप्त होने का जोखिम रहता है।"}
-            </p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-sky-200/60 flex items-center justify-between text-[10.5px] font-mono font-bold text-sky-800">
-            <span>
-              {isEnglish ? "⚡ Solution: Practice shortcuts & direct formula recall" : "⚡ समाधान: शॉर्टकट ट्रिक्स व डायरेक्ट फॉर्मूला अभ्यास"}
-            </span>
-            <span>
-              {staminaQuadrantFilter === "overthink"
-                ? (isEnglish ? "Active Filter" : "सक्रिय फ़िल्टर")
-                : (isEnglish ? "Filter →" : "फ़िल्टर करें →")}
-            </span>
-          </div>
-        </div>
 
-        {/* Quadrant 3: Impulsive Rushing */}
-        <div
-          onClick={() => toggleFilter("rushing")}
-          className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between w-[85vw] sm:w-[360px] md:w-auto shrink-0 md:shrink snap-center shadow-2xs min-h-[145px] ${
-            staminaQuadrantFilter === "rushing"
-              ? "bg-amber-50/90 border-amber-500 ring-2 ring-amber-400/40 shadow-sm"
-              : "bg-gradient-to-br from-amber-50/30 via-white to-white hover:bg-amber-50/60 border-amber-200/80"
-          }`}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="p-1 rounded-lg bg-amber-100 text-amber-800 font-mono text-xs font-black">
-                  Q3
+                <span
+                  className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border shrink-0 ${quad.badgeBg} ${quad.badgeText}`}
+                >
+                  {count} Topics
                 </span>
-                <div>
-                  <h5 className="text-xs font-black text-amber-950 tracking-tight">
-                    {isEnglish ? "Impulsive Rushing (Silly Mistakes under Speed)" : "Impulsive Rushing (जल्दबाज़ी में सिली मिस्टेक)"}
-                  </h5>
-                  <span className="text-[10.5px] font-mono text-amber-800">
-                    {isEnglish ? "Fast (<45s) • Low Accuracy (<75%)" : "तेज़ (<45s) • कम सटीकता (<75%)"}
-                  </span>
-                </div>
               </div>
-              <span className="text-[10.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">
-                {staminaAnalyticsData.rushingCount} Topics
-              </span>
-            </div>
-            <p className="text-[11.5px] text-zinc-600 leading-relaxed">
-              {isEnglish
-                ? "Picking wrong options in excitement without reading the full question or checking units and signs."
-                : "प्रश्न को पूरा पढ़े बिना या मात्रक/चिह्न की जांच किए बिना अति-उत्साह में गलत विकल्प चुन लेना।"}
-            </p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-amber-200/60 flex items-center justify-between text-[10.5px] font-mono font-bold text-amber-800">
-            <span>
-              {isEnglish ? "🛑 Solution: 5-second pause & re-check rule" : "🛑 समाधान: 5-सेकंड ठहराव और प्रश्न री-चेक नियम"}
-            </span>
-            <span>
-              {staminaQuadrantFilter === "rushing"
-                ? (isEnglish ? "Active Filter" : "सक्रिय फ़िल्टर")
-                : (isEnglish ? "Filter →" : "फ़िल्टर करें →")}
-            </span>
-          </div>
-        </div>
 
-        {/* Quadrant 4: Cognitive Roadblock */}
-        <div
-          onClick={() => toggleFilter("roadblock")}
-          className={`p-4 rounded-2xl border transition-all cursor-pointer relative overflow-hidden flex flex-col justify-between w-[85vw] sm:w-[360px] md:w-auto shrink-0 md:shrink snap-center shadow-2xs min-h-[145px] ${
-            staminaQuadrantFilter === "roadblock"
-              ? "bg-rose-50/90 border-rose-500 ring-2 ring-rose-400/40 shadow-sm"
-              : "bg-gradient-to-br from-rose-50/30 via-white to-white hover:bg-rose-50/60 border-rose-200/80"
-          }`}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="p-1 rounded-lg bg-rose-100 text-rose-800 font-mono text-xs font-black">
-                  Q4
+              {/* Middle Row: Criteria Tag */}
+              <div className="my-1.5">
+                <span className="text-[10px] font-mono text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200/60 inline-block">
+                  {quad.criteria}
                 </span>
-                <div>
-                  <h5 className="text-xs font-black text-rose-950 tracking-tight">
-                    {isEnglish ? "Cognitive Roadblock (Fundamental Gap)" : "Cognitive Roadblock (गंभीर रुकावट)"}
-                  </h5>
-                  <span className="text-[10.5px] font-mono text-rose-800">
-                    {isEnglish ? "Slow (>45s) • Low Accuracy (<75%)" : "धीमा (>45s) • कम सटीकता (<75%)"}
-                  </span>
-                </div>
               </div>
-              <span className="text-[10.5px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-200">
-                {staminaAnalyticsData.roadblockCount} Topics
-              </span>
-            </div>
-            <p className="text-[11.5px] text-zinc-600 leading-relaxed">
-              {isEnglish
-                ? "Core theory is unclear, leading to high hesitation, confusion, and wrong derivations."
-                : "बुनियादी कॉन्सेप्ट स्पष्ट नहीं है जिससे प्रश्न शुरू करने में भी अत्यधिक समय व गलत उत्तर आते हैं।"}
-            </p>
-          </div>
-          <div className="mt-3 pt-2.5 border-t border-rose-200/60 flex items-center justify-between text-[10.5px] font-mono font-bold text-rose-800">
-            <span>
-              {isEnglish ? "💡 Solution: Master core theory with Cherry on blackboard" : "💡 समाधान: मैम के साथ ब्लैकबोर्ड पर मूल कॉन्सेप्ट समझें"}
-            </span>
-            <span>
-              {staminaQuadrantFilter === "roadblock"
-                ? (isEnglish ? "Active Filter" : "सक्रिय फ़िल्टर")
-                : (isEnglish ? "Filter →" : "फ़िल्टर करें →")}
-            </span>
-          </div>
-        </div>
+
+              {/* Bottom Row: Solution + Filter state */}
+              <div className="flex items-center justify-between text-[10px] font-medium w-full border-t border-slate-100 pt-1.5">
+                <span className="text-slate-500 font-medium truncate flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 text-[#796AEF] shrink-0" />
+                  <span>{quad.solution}</span>
+                </span>
+
+                {isActive && (
+                  <span className="text-[9.5px] font-bold text-[#796AEF] shrink-0 font-mono">
+                    ● Filtered
+                  </span>
+                )}
+              </div>
+            </button>
+          );
+        })}
       </div>
     </div>
   );
