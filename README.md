@@ -1,20 +1,39 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Cherry AI Classroom — Decoupled Source Package (v2.9.0)
 
-# Run and deploy your AI Studio app
+Is package me full source code ko **3 independent, runnable folders** me cleanly separate kiya gaya hai:
 
-This contains everything you need to run your app locally.
+```text
+AI-Classroom-Modular-v2.9.0/
+├── VERSION                 # v2.9.0
+├── student-app/            # Standalone Student Classroom App (Vite + React, port 5173)
+├── admin-dashboard/        # Standalone Admin & Operations Portal (Vite + React, port 5174)
+└── backend/                # Standalone Express + WebSocket + Gemini AI Server (port 3000)
+```
 
-View your app in AI Studio: https://ai.studio/apps/2b2c395d-9eb7-48aa-a720-04f9153b523e
+## Local Development Setup (All 3 Terminals)
 
-## Run Locally
+1. **Terminal 1 — Backend Server (`port 3000`)**
+   ```bash
+   cd backend
+   pnpm install
+   cp .env.example .env   # Add GEMINI_API_KEY
+   pnpm dev
+   ```
 
-**Prerequisites:**  Node.js
+2. **Terminal 2 — Student App (`port 5173`)**
+   ```bash
+   cd student-app
+   pnpm install
+   cp .env.example .env
+   pnpm dev
+   ```
 
+3. **Terminal 3 — Admin Dashboard (`port 5174`)**
+   ```bash
+   cd admin-dashboard
+   pnpm install
+   cp .env.example .env
+   pnpm dev
+   ```
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+> **Note**: `.env` files with live secrets have been excluded for security; configure `.env` from `.env.example` in each folder.

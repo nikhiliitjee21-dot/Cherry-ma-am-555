@@ -1,6 +1,0 @@
-{
-  "summary": "Explainer Mode Teaching & Whiteboard Architecture Overhaul Plan:\n- Same-to-same Content Mirroring (text, formulas, KaTeX equations, XML SVG diagrams) in uploaded order.\n- Meaningful Chunking Engine with progressive Chunk-by-Chunk unlocking (Chunk N must finish before Chunk N+1 is written).\n- Complete deprecation of failure-prone circle/underline marking annotations.\n- Integration of 2 crystal-clear teaching styles: Style 1 ('Write First then Read') and Style 2 ('Voice and Writing simultaneous synchronization').\n- Strict line-by-line verbatim reading and word-by-word decoding pedagogy across backend prompts, typewriter pacing, and websocket orchestration.",
-  "updatedAt": "2026-10-13T19:53:16.661095549Z",
-  "requestFeedback": true,
-  "userFacing": true
-}
